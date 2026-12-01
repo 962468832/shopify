@@ -20,7 +20,7 @@
       "announcement-bar": {
         "type": "announcement-bar",
         "settings": {
-          "default_message": "✨ Meet Softveil Original · Save up to 25% on 3 & 5-Packs",
+          "default_message": "Stock up & save. Free shipping on orders $60+",
           "promo_message": "🎁 FREE Laundry Bag with Orders $100+",
           "shipping_message": "Free shipping on orders over [threshold]"
         }
