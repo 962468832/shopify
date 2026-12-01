@@ -20,7 +20,7 @@
       <p class="eyebrow">{{ 'products.product.essentials' | t }}</p>
       <h1 data-product-title data-base-title="{{ product.title | escape }}">{{ product.title }}</h1>
       <a class="product-review-anchor" href="#product-reviews" aria-label="Read product reviews">{% if rating_value != blank %}<span class="product-review-anchor__stars" aria-hidden="true">★★★★★</span><span>{{ rating_value }}</span>{% if rating_count != blank %}<span>({{ rating_count }})</span>{% endif %}{% else %}{{ 'products.product.reviews' | t }}{% endif %}</a>
-      {%- assign pdp_ship_thresh = settings.cart_progress_threshold | default: 60 | times: 100 | times: cart.currency.rate | round -%}
+      {%- assign pdp_ship_thresh = settings.cart_progress_threshold | default: 60 | times: 100 | round -%}
       <div class="product-price"><span data-product-price>{{ current_variant.price | money }}</span>{% if discount_percent > 0 %}<s data-product-compare>{{ current_variant.compare_at_price | money }}</s><span class="product-price__save" data-product-savings>{{ 'products.product.save' | t }} <span data-product-savings-value>{{ discount_percent }}</span>%</span>{% else %}<s data-product-compare hidden></s><span class="product-price__save" data-product-savings hidden></span>{% endif %}<span class="product-free-shipping-row" data-product-free-shipping{% unless pdp_ship_thresh > 0 and current_variant.price >= pdp_ship_thresh %} hidden{% endunless %}><span class="product-free-shipping"><span aria-hidden="true">✓</span> {% if request.locale.iso_code contains 'zh' %}美国包邮{% else %}Free US Shipping{% endif %}</span></span></div>
       {% form 'product', product, data-product-form: '', data-product-installments: '' %}
         {% capture payment_terms %}{{ form | payment_terms }}{% endcapture %}
@@ -92,7 +92,7 @@
         <p class="product-availability" data-product-availability role="status" aria-live="polite"></p>
       {% endform %}
       {%- assign is_zh_pdp = false -%}{%- if request.locale.iso_code contains 'zh' -%}{%- assign is_zh_pdp = true -%}{%- endif -%}
-      <div class="product-promise"><span>✓</span><p>{% if is_zh_pdp %}柔软亲肤透气，支持无忧退换{% if settings.cart_progress_threshold > 0 %}，订单满 {{ settings.cart_progress_threshold | times: 100 | times: cart.currency.rate | money_without_trailing_zeros }} 免运费{% endif %}。{% else %}{{ 'products.product.promise_base' | t }}{% if settings.cart_progress_threshold > 0 %} {{ 'products.product.promise_shipping' | t }} {{ settings.cart_progress_threshold | times: 100 | times: cart.currency.rate | money_without_trailing_zeros }}{% endif %}.{% endif %}</p></div>
+      <div class="product-promise"><span>✓</span><p>{% if is_zh_pdp %}柔软亲肤透气，支持无忧退换{% if settings.cart_progress_threshold > 0 %}，订单满 {{ settings.cart_progress_threshold | times: 100 | money_without_trailing_zeros }} 免运费{% endif %}。{% else %}{{ 'products.product.promise_base' | t }}{% if settings.cart_progress_threshold > 0 %} {{ 'products.product.promise_shipping' | t }} {{ settings.cart_progress_threshold | times: 100 | money_without_trailing_zeros }}{% endif %}.{% endif %}</p></div>
     </div>
   </div>
   <aside class="product-sticky-atc" data-product-sticky-atc aria-hidden="true" aria-label="Product purchase options">
