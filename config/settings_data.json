@@ -20,7 +20,7 @@
       "announcement-bar": {
         "type": "announcement-bar",
         "settings": {
-          "default_message": "Stock up & save. Free shipping on orders $60+",
+          "default_message": "Stock up & save. Free shipping on orders [threshold]",
           "promo_message": "🎁 FREE Laundry Bag with Orders $100+",
           "shipping_message": "Free shipping on orders over [threshold]"
         }
