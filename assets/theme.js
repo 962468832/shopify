@@ -547,6 +547,7 @@
   const PRODUCT_CACHE_TTL_MS = 5 * 60 * 1000;
   const productCache = new Map();
   let inlinePdpProduct = undefined;
+  let globalProductSeeds = undefined;
   function getInlinePdpProduct() {
     if (inlinePdpProduct !== undefined) return inlinePdpProduct;
     const node = qs('[data-product-json]');
@@ -554,17 +555,27 @@
     try { inlinePdpProduct = JSON.parse(node.textContent); } catch { inlinePdpProduct = null; }
     return inlinePdpProduct;
   }
+  function getGlobalProductSeeds() {
+    if (globalProductSeeds !== undefined) return globalProductSeeds;
+    const node = qs('#pielik-product-seeds');
+    if (!node) { globalProductSeeds = null; return null; }
+    try { globalProductSeeds = JSON.parse(node.textContent); } catch { globalProductSeeds = null; }
+    return globalProductSeeds;
+  }
 
   async function fetchProduct(handle) {
     const key = String(handle || '').trim();
     if (!key) throw new Error('This product is no longer available.');
-    const seeded = getInlinePdpProduct();
-    if (seeded?.handle === key && Array.isArray(seeded.variants)) return seeded;
+    const inlinePdp = getInlinePdpProduct();
+    if (inlinePdp?.handle === key && Array.isArray(inlinePdp.variants)) return inlinePdp;
+    const seeds = getGlobalProductSeeds();
+    if (seeds?.[key] && Array.isArray(seeds[key].variants)) return seeds[key];
     const now = Date.now();
     const hit = productCache.get(key);
     if (hit && hit.expiresAt > now) return hit.promise;
     const root = (window.ShopifyRoutes?.rootUrl || '').replace(/\/$/, '');
-    const promise = fetch(`${root}/products/${encodeURIComponent(key)}.js`, { headers: { Accept: 'application/json' } })
+    const signal = typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined;
+    const promise = fetch(`${root}/products/${encodeURIComponent(key)}.js`, { headers: { Accept: 'application/json' }, signal })
       .then((response) => {
         if (!response.ok) throw new Error('This product is no longer available.');
         return response.json();
@@ -576,13 +587,6 @@
     productCache.set(key, { promise, expiresAt: now + PRODUCT_CACHE_TTL_MS });
     return promise;
   }
-
-  document.addEventListener('pointerenter', (event) => {
-    if (event.pointerType && event.pointerType !== 'mouse') return;
-    const trigger = event.target?.closest?.('[data-quick-open]');
-    const handle = trigger?.dataset?.productHandle;
-    if (handle && !trigger.disabled) fetchProduct(handle).catch(() => {});
-  }, true);
 
   function variantImage(product, variant) {
     const image = variant?.featured_image || product.featured_image || product.images?.[0];
