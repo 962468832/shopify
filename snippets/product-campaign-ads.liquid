@@ -191,7 +191,7 @@
 
   <figure class="pdp-campaign__hero">
     <div class="pdp-campaign__hero-media">
-      <img src="{{ hero_img }}" width="1536" height="1024" loading="lazy" decoding="async" style="object-position: {{ hero_pos }};" alt="{{ hero_title | escape }}">
+      <img src="{{ hero_img }}&width=1200" srcset="{{ hero_img }}&width=640 640w, {{ hero_img }}&width=960 960w, {{ hero_img }}&width=1280 1280w" sizes="(max-width: 767px) 94vw, 960px" width="1536" height="1024" loading="lazy" decoding="async" style="object-position: {{ hero_pos }};" alt="{{ hero_title | escape }}">
       <span class="pdp-campaign__tag">{{ hero_tag }}</span>
     </div>
     <figcaption class="pdp-campaign__caption pdp-campaign__caption--hero">
@@ -203,7 +203,7 @@
   <div class="pdp-campaign__grid">
     <figure class="pdp-campaign__card">
       <div class="pdp-campaign__card-media">
-        <img src="{{ c1_img }}" width="1024" height="1280" loading="lazy" decoding="async" style="object-position: {{ c1_pos }};" alt="{{ c1_title | escape }}">
+        <img src="{{ c1_img }}&width=800" srcset="{{ c1_img }}&width=480 480w, {{ c1_img }}&width=720 720w, {{ c1_img }}&width=960 960w" sizes="(max-width: 767px) 94vw, 520px" width="1024" height="1280" loading="lazy" decoding="async" style="object-position: {{ c1_pos }};" alt="{{ c1_title | escape }}">
         <span class="pdp-campaign__tag">{{ c1_tag }}</span>
       </div>
       <figcaption class="pdp-campaign__caption">
@@ -214,7 +214,7 @@
 
     <figure class="pdp-campaign__card">
       <div class="pdp-campaign__card-media">
-        <img src="{{ c2_img }}" width="1024" height="1280" loading="lazy" decoding="async" style="object-position: {{ c2_pos }};" alt="{{ c2_title | escape }}">
+        <img src="{{ c2_img }}&width=800" srcset="{{ c2_img }}&width=480 480w, {{ c2_img }}&width=720 720w, {{ c2_img }}&width=960 960w" sizes="(max-width: 767px) 94vw, 520px" width="1024" height="1280" loading="lazy" decoding="async" style="object-position: {{ c2_pos }};" alt="{{ c2_title | escape }}">
         <span class="pdp-campaign__tag">{{ c2_tag }}</span>
       </div>
       <figcaption class="pdp-campaign__caption">

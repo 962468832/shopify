@@ -382,13 +382,12 @@
     const latestUrl = new URL(window.location.href);
     latestUrl.pathname = `${latestUrl.pathname.replace(/\/$/, '')}.js`;
     latestUrl.search = '';
-    latestUrl.searchParams.set('_', String(Date.now()));
-    const response = await fetch(latestUrl.toString(), { cache: 'no-store', headers: { Accept: 'application/json' } });
+    const response = await fetch(latestUrl.toString(), { headers: { Accept: 'application/json' } });
     if (!response.ok) throw new Error('Latest product data unavailable');
     const latest = await response.json();
     if (latest?.id && String(latest.id) === String(data.id) && latest.variants?.length) data = latest;
   }
-  async function initializeProduct() {
+  function initializeProduct() {
     const params = new URL(window.location.href).searchParams;
     groups.forEach((group) => {
       const requested = params.get(group.dataset.optionName);
@@ -400,12 +399,15 @@
     const requestedVariant = data.variants.find((candidate) => String(candidate.id) === params.get('variant'));
     if (requestedVariant) groups.forEach((group, index) => group.querySelectorAll('input').forEach((input) => { input.checked = input.value === requestedVariant.options[index]; }));
     syncVariant(null, false);
+  }
+  initializeProduct();
+  window.addEventListener('pageshow', async (event) => {
+    if (!event.persisted) return;
     try {
       await refreshProductData();
       syncVariant(null, false);
     } catch { /* Embedded Liquid data remains the fallback when the fresh product endpoint is unavailable. */ }
-  }
-  initializeProduct();
+  });
   window.addEventListener('popstate', () => {
     const url = new URL(window.location.href);
     const variant = data.variants.find((candidate) => String(candidate.id) === url.searchParams.get('variant'));

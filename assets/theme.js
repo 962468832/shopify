@@ -52,8 +52,14 @@
   const sizedMediaUrl = (value, width = 500) => {
     const url = mediaUrl(value);
     if (!url) return '';
-    if (!/cdn\.shopify\.com|shopifycdn\.com/.test(url)) return url;
-    return `${url}${url.includes('?') ? '&' : '?'}width=${width}`;
+    if (!/cdn\.shopify\.com|shopifycdn\.com|\/cdn\/shop\//.test(url)) return url;
+    try {
+      const parsed = new URL(url, window.location.origin);
+      parsed.searchParams.set('width', String(width));
+      return parsed.toString();
+    } catch {
+      return `${url}${url.includes('?') ? '&' : '?'}width=${width}`;
+    }
   };
   const pricing = window.PielikPricing || {
     details(source) {
@@ -145,7 +151,7 @@
     const existing = (current.discount_codes || []).map((discount) => String(discount.code || '')).filter((existingCode) => existingCode && existingCode.toLowerCase() !== code.toLowerCase());
     const cart = await queueCartUpdate(() => cartRequest(cartEndpoint(routes.cartUpdate, '/cart/update'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ discount: [...existing, code].join(',') }) }));
     const applied = (cart.discount_codes || []).find((discount) => String(discount.code || '').toLowerCase() === code.toLowerCase());
-    await refreshCart();
+    await refreshCart(cart);
     if (!applied) throw new Error(copy.discountInvalid || 'That discount code is not valid.');
     if (!applied.applicable) throw new Error(copy.discountNotApplicable || 'This code is valid but does not apply to the items in your bag yet.');
     if (message) message.textContent = copy.discountApplied || 'Discount code applied.';
@@ -264,7 +270,7 @@
       const showReferencePrice = linePricing.referenceLinePrice > linePricing.finalLinePrice;
       return `
       <article class="drawer-line" data-cart-line="${escapeHtml(item.key)}" data-product-handle="${escapeHtml(item.handle)}" data-product-id="${item.product_id}" data-variant-id="${item.variant_id}" data-quantity="${item.quantity}">
-        <a class="drawer-line__media" href="${escapeHtml(item.url)}"><img src="${escapeHtml(item.image || '')}" alt="${escapeHtml(item.product_title)}"></a>
+        <a class="drawer-line__media" href="${escapeHtml(item.url)}"><img src="${escapeHtml(sizedMediaUrl(item.image || '', 180))}" width="82" height="109" loading="lazy" decoding="async" alt="${escapeHtml(item.product_title)}"></a>
         <div class="drawer-line__details">
           <p class="drawer-line__vendor">${escapeHtml(item.vendor || window.PielikShopName || '')}</p>
           <h3><a href="${escapeHtml(item.url)}">${escapeHtml(item.product_title)}</a></h3>
@@ -328,11 +334,11 @@
   }
 
   function recommendationCard(product) {
-    const image = mediaUrl(product.featured_image || product.images?.[0] || '');
+    const image = sizedMediaUrl(product.featured_image || product.images?.[0] || '', 180);
     const productPricing = pricing.product(product);
     return `
       <article class="cart-recommendation" data-product-handle="${escapeHtml(product.handle)}">
-        <a href="${escapeHtml(product.url)}"><img src="${escapeHtml(image)}" alt="${escapeHtml(product.title)}"></a>
+        <a href="${escapeHtml(product.url)}"><img src="${escapeHtml(image)}" width="62" height="83" loading="lazy" decoding="async" alt="${escapeHtml(product.title)}"></a>
         <div><p>${escapeHtml(product.vendor || window.PielikShopName || '')}</p><h4><a href="${escapeHtml(product.url)}">${escapeHtml(product.title)}</a></h4><strong>${formatMoney(productPricing.price)}</strong>${productPricing.hasDiscount ? `<s>${formatMoney(productPricing.compareAtPrice)}</s><span class="product-card__save">${escapeHtml(copy.save || 'Save')} ${productPricing.discountPercent}%</span>` : ''}</div>
         <button type="button" data-quick-open data-product-handle="${escapeHtml(product.handle)}">${escapeHtml(copy.add || 'Add')}</button>
       </article>
@@ -340,20 +346,33 @@
   }
 
   let recommendationRequestId = 0;
+  let lastRecommendedProductId = null;
+  const recommendationsCache = new Map();
   async function loadRecommendations(productId) {
     const section = qs('[data-cart-recommendations]');
     const grid = qs('[data-cart-recommendation-items]');
-    if (!section || !grid || !productId) { if (section) section.hidden = true; return; }
+    if (!section || !grid || !productId) { if (section) section.hidden = true; lastRecommendedProductId = null; return; }
+    const key = String(productId);
+    if (lastRecommendedProductId === key && grid.querySelector('.cart-recommendation')) return;
+    const cached = recommendationsCache.get(key);
+    if (cached) {
+      lastRecommendedProductId = key;
+      section.hidden = !cached.length;
+      grid.innerHTML = cached.map(recommendationCard).join('');
+      return;
+    }
     const requestId = ++recommendationRequestId;
     section.hidden = false;
     grid.innerHTML = `<p class="empty-state">${escapeHtml(copy.loadingRecs || 'Loading recommendations…')}</p>`;
     try {
       const root = (window.ShopifyRoutes.rootUrl || '').replace(/\/$/, '');
-      const response = await fetch(`${root}/recommendations/products.json?product_id=${encodeURIComponent(productId)}&limit=4&_=${Date.now()}`, { cache: 'no-store' });
+      const response = await fetch(`${root}/recommendations/products.json?product_id=${encodeURIComponent(productId)}&limit=4`);
       if (!response.ok) throw new Error('Recommendations unavailable');
       const data = await response.json();
-      if (requestId !== recommendationRequestId) return;
       const products = (data.products || []).filter((product) => product.available).slice(0, 4);
+      recommendationsCache.set(key, products);
+      if (requestId !== recommendationRequestId) return;
+      lastRecommendedProductId = key;
       section.hidden = !products.length;
       grid.innerHTML = products.map(recommendationCard).join('');
     } catch (error) {
@@ -394,7 +413,7 @@
     if (!productId) return;
     try {
       const root = (window.ShopifyRoutes.rootUrl || '').replace(/\/$/, '');
-      const response = await fetch(`${root}/recommendations/products.json?product_id=${encodeURIComponent(productId)}&limit=8&_=${Date.now()}`, { cache: 'no-store' });
+      const response = await fetch(`${root}/recommendations/products.json?product_id=${encodeURIComponent(productId)}&limit=8`);
       if (!response.ok) throw new Error('Recommendations unavailable');
       const data = await response.json();
       const products = (data.products || []).filter((product) => String(product.id) !== String(productId) && product.available !== false).slice(0, 4);
@@ -409,19 +428,29 @@
 
   loadProductRecommendations();
 
-  async function refreshCart() {
-    const revision = ++cartRevision;
-    const routes = window.ShopifyRoutes || {};
-    const cart = await cartRequest(routes.cartJson || '/cart.js');
-    const pricing = await getCartPricing(cart);
-    if (revision !== cartRevision) return cart;
+  function applyCartDom(cart, pricingData) {
     qsa('[data-cart-count]').forEach((element) => { element.textContent = cart.item_count; element.hidden = !cart.item_count; });
     qsa('[data-cart-open]').forEach((element) => { element.setAttribute('aria-label', `Cart (${cart.item_count} items)`); });
-    renderCartItems(cart, pricing);
-    updateCartSummary(cart, pricing);
+    renderCartItems(cart, pricingData);
+    updateCartSummary(cart, pricingData);
     updateCartProgress(cart);
+  }
+
+  async function refreshCart(prefetchedCart = null) {
+    const revision = ++cartRevision;
+    const routes = window.ShopifyRoutes || {};
+    const cart = prefetchedCart && Array.isArray(prefetchedCart.items) ? prefetchedCart : await cartRequest(routes.cartJson || '/cart.js');
+    if (revision !== cartRevision) return cart;
+    applyCartDom(cart, { lines: new Map(), merchandiseSavings: 0, totalDiscount: cartLevelDiscount(cart) });
     const firstItem = cart.items.find((item) => item.product_id);
     loadRecommendations(firstItem?.product_id);
+    if (cart.items.length) {
+      const pricingData = await getCartPricing(cart);
+      if (revision === cartRevision) {
+        renderCartItems(cart, pricingData);
+        updateCartSummary(cart, pricingData);
+      }
+    }
     return cart;
   }
   const openCart = async () => {
@@ -459,8 +488,8 @@
     controls.forEach((button) => { button.disabled = true; });
     try {
       await queueCartUpdate(async () => {
-        await cartRequest(cartEndpoint((window.ShopifyRoutes || {}).cartChange, '/cart/change'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: key, quantity }) });
-        await refreshCart();
+        const updatedCart = await cartRequest(cartEndpoint((window.ShopifyRoutes || {}).cartChange, '/cart/change'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: key, quantity }) });
+        await refreshCart(updatedCart);
       });
       if (qs('.cart-page')) window.location.reload();
     } catch (error) { showCartFeedback(error.message, true); }
@@ -515,13 +544,45 @@
     });
   }
 
-  async function fetchProduct(handle) {
-    const root = (window.ShopifyRoutes.rootUrl || '').replace(/\/$/, '');
-    const response = await fetch(`${root}/products/${encodeURIComponent(handle)}.js?_=${Date.now()}`, { cache: 'no-store' });
-    if (!response.ok) throw new Error('This product is no longer available.');
-    const product = await response.json();
-    return product;
+  const PRODUCT_CACHE_TTL_MS = 5 * 60 * 1000;
+  const productCache = new Map();
+  let inlinePdpProduct = undefined;
+  function getInlinePdpProduct() {
+    if (inlinePdpProduct !== undefined) return inlinePdpProduct;
+    const node = qs('[data-product-json]');
+    if (!node) { inlinePdpProduct = null; return null; }
+    try { inlinePdpProduct = JSON.parse(node.textContent); } catch { inlinePdpProduct = null; }
+    return inlinePdpProduct;
   }
+
+  async function fetchProduct(handle) {
+    const key = String(handle || '').trim();
+    if (!key) throw new Error('This product is no longer available.');
+    const seeded = getInlinePdpProduct();
+    if (seeded?.handle === key && Array.isArray(seeded.variants)) return seeded;
+    const now = Date.now();
+    const hit = productCache.get(key);
+    if (hit && hit.expiresAt > now) return hit.promise;
+    const root = (window.ShopifyRoutes?.rootUrl || '').replace(/\/$/, '');
+    const promise = fetch(`${root}/products/${encodeURIComponent(key)}.js`, { headers: { Accept: 'application/json' } })
+      .then((response) => {
+        if (!response.ok) throw new Error('This product is no longer available.');
+        return response.json();
+      })
+      .catch((error) => {
+        productCache.delete(key);
+        throw error;
+      });
+    productCache.set(key, { promise, expiresAt: now + PRODUCT_CACHE_TTL_MS });
+    return promise;
+  }
+
+  document.addEventListener('pointerenter', (event) => {
+    if (event.pointerType && event.pointerType !== 'mouse') return;
+    const trigger = event.target?.closest?.('[data-quick-open]');
+    const handle = trigger?.dataset?.productHandle;
+    if (handle && !trigger.disabled) fetchProduct(handle).catch(() => {});
+  }, true);
 
   function variantImage(product, variant) {
     const image = variant?.featured_image || product.featured_image || product.images?.[0];
@@ -560,7 +621,7 @@
     const variant = resolveVariant(product.variants, selected, quickShopState.changedIndex);
     quickShopState.changedIndex = null;
     if (variant) quickShopState.selected = [...variant.options];
-    const image = variantImage(product, variant);
+    const image = sizedMediaUrl(variantImage(product, variant), 800);
     const selectedPricing = pricing.details(variant || product);
     const compare = selectedPricing.compareAtPrice;
     const price = selectedPricing.price;
@@ -568,7 +629,7 @@
     const freeUsShip = progressThreshold > 0 && price >= progressThreshold;
     quickShopBody.innerHTML = `
       <div class="quick-shop-product">
-        <div class="quick-shop-product__media">${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(product.title)}">` : '<span class="media-placeholder"></span>'}</div>
+        <div class="quick-shop-product__media">${image ? `<img src="${escapeHtml(image)}" decoding="async" alt="${escapeHtml(product.title)}">` : '<span class="media-placeholder"></span>'}</div>
         <div class="quick-shop-product__info">
           <p class="quick-shop-product__vendor">${escapeHtml(product.vendor || window.PielikShopName || '')}</p>
           <h2 id="QuickShopTitle">${escapeHtml(product.title)}</h2>
@@ -688,20 +749,55 @@
   let sizeGuidePreference = 0;
   let sizeGuideSuggestion = null;
   let sizeGuideLineProduct = null;
+  const DEFAULT_STORE_SIZES = ['M', 'L', 'XL'];
   function sizeGuideProduct() {
     if (sizeGuideLineProduct) return sizeGuideLineProduct;
     if (quickShopState?.product) return quickShopState.product;
-    const data = qs('[data-product-json]');
-    if (!data) return null;
-    try { return JSON.parse(data.textContent); } catch { return null; }
+    return getInlinePdpProduct();
   }
-  function sizeGuideAvailableSizes(product) {
-    if (!product) return [];
+  function sizeGuideAllSizes(product) {
+    if (!product) return DEFAULT_STORE_SIZES;
     const index = product.options.findIndex((option) => /size/i.test(typeof option === 'string' ? option : option.name));
     if (index < 0) return [];
-    return [...new Set(product.variants.filter((variant) => variant.available).map((variant) => variant.options[index]))];
+    return [...new Set(product.variants.map((variant) => variant.options[index]).filter(Boolean))];
+  }
+  function sizeGuideAvailableSizes(product) {
+    if (!product) return DEFAULT_STORE_SIZES;
+    const index = product.options.findIndex((option) => /size/i.test(typeof option === 'string' ? option : option.name));
+    if (index < 0) return [];
+    return [...new Set(product.variants.filter((variant) => variant.available).map((variant) => variant.options[index]).filter(Boolean))];
+  }
+  function syncSizeGuideChartRows() {
+    if (!sizeGuide) return;
+    const offered = sizeGuideAllSizes(sizeGuideProduct());
+    const rows = qsa('[data-size-row]', sizeGuide);
+    if (rows.length && offered.length) {
+      rows.forEach((row) => {
+        const aliases = sizeAliases[row.dataset.sizeRow] || [row.dataset.sizeRow];
+        row.hidden = !aliases.some((alias) => offered.includes(alias));
+      });
+    } else {
+      rows.forEach((row) => { row.hidden = false; });
+    }
+    const note = qs('[data-size-guide-stock-note]', sizeGuide);
+    if (note) {
+      if (offered.length && offered.length < sizeGuideRanges.length) {
+        const labelPairs = offered.map((sz) => {
+          const marked = GARMENT_LABEL_MAP[String(sz).trim().toUpperCase()];
+          return marked ? `${sz} → ${marked}` : sz;
+        });
+        note.textContent = isZh
+          ? `当前款式在售尺码：${offered.join('、')}（成衣水洗标对应标注为 ${labelPairs.join('，')}）。`
+          : `Available sizes for this style: ${offered.join(', ')} (garment care labels marked ${labelPairs.join(', ')}).`;
+        note.hidden = false;
+      } else {
+        note.hidden = true;
+        note.textContent = '';
+      }
+    }
   }
   function updateSizeGuideSuggestion() {
+    syncSizeGuideChartRows();
     const measurement = Number(qs('[data-size-guide-measurement]', sizeGuide)?.value);
     const available = sizeGuideAvailableSizes(sizeGuideProduct());
     let closest = -1;
@@ -711,14 +807,51 @@
       const gap = measurement < min ? min - measurement : measurement > max ? measurement - max : 0;
       if (gap < distance) { distance = gap; closest = index; }
     });
-    const range = sizeGuideRanges[Math.max(0, Math.min(sizeGuideRanges.length - 1, closest + sizeGuidePreference))];
-    const suggested = closest >= 0 && range && (sizeAliases[range.size] || [range.size]).find((size) => available.includes(size));
+    const targetIdx = Math.max(0, Math.min(sizeGuideRanges.length - 1, closest + sizeGuidePreference));
+    const range = sizeGuideRanges[targetIdx];
+    const exactMatch = closest >= 0 && range && (sizeAliases[range.size] || [range.size]).find((size) => available.includes(size));
+    let fallbackNote = '';
+    let suggested = exactMatch || null;
+    if (!suggested && closest >= 0 && measurement > 0 && available.length) {
+      let nearMatch = null;
+      let nearRange = null;
+      let nearGap = Infinity;
+      sizeGuideRanges.forEach((cand) => {
+        const match = (sizeAliases[cand.size] || [cand.size]).find((size) => available.includes(size));
+        if (!match) return;
+        const [cMin, cMax] = cand[sizeGuideUnit];
+        const cGap = measurement < cMin ? cMin - measurement : measurement > cMax ? measurement - cMax : 0;
+        if (cGap < nearGap) { nearGap = cGap; nearMatch = match; nearRange = cand; }
+      });
+      const maxTolerance = sizeGuideUnit === 'cm' ? 6.5 : 2.5;
+      const unitZh = sizeGuideUnit === 'cm' ? '厘米' : '英寸';
+      if (nearMatch && nearRange && nearGap <= maxTolerance) {
+        suggested = nearMatch;
+        const [nMin] = nearRange[sizeGuideUnit];
+        const isSmallerBody = measurement < nMin;
+        fallbackNote = isZh
+          ? `根据 ${measurement} ${unitZh}臀围推荐最接近的在售尺码 ${nearMatch}（${isSmallerBody ? '体感偏宽松舒适' : '体感偏贴身包裹'}；本款在售尺码为 ${available.join('–')}）。`
+          : `Closest available size for ${measurement} ${sizeGuideUnit} hips (${isSmallerBody ? 'relaxed fit' : 'closer smoothing fit'}; offered in ${available.join('–')}).`;
+      } else {
+        fallbackNote = isZh
+          ? `您对应的标准尺码（${range?.size || '—'}）本款暂未提供，当前在售尺码为 ${available.join('、')}。`
+          : `Chart size ${range?.size || '—'} isn't offered in this style. Available sizes: ${available.join(', ')}.`;
+      }
+    }
     sizeGuideSuggestion = suggested || null;
     const output = qs('[data-size-guide-suggestion]', sizeGuide);
     const status = qs('[data-size-guide-suggestion-status]', sizeGuide);
     const apply = qs('[data-size-guide-apply]', sizeGuide);
     if (output) output.textContent = sizeGuideSuggestion || '—';
-    if (status) status.textContent = !measurement ? (copy.enterHip || 'Enter your hip measurement to find your size.') : sizeGuideSuggestion ? (isZh ? `根据 ${measurement} ${sizeGuideUnit === 'cm' ? '厘米' : '英寸'}臀围推荐。` : (sizeGuideUnit === 'cm' ? `Based on ${measurement} cm hips.` : `Based on ${measurement} in hips.`)) : (isZh ? '该商品暂缺此推荐尺码，请选择其他尺码。' : 'This size is unavailable for the selected product. Please choose another option.');
+    if (status) {
+      status.textContent = !measurement
+        ? (copy.enterHip || 'Enter your hip measurement to find your size.')
+        : fallbackNote
+          ? fallbackNote
+          : sizeGuideSuggestion
+            ? (isZh ? `根据 ${measurement} ${sizeGuideUnit === 'cm' ? '厘米' : '英寸'}臀围推荐。` : (sizeGuideUnit === 'cm' ? `Based on ${measurement} cm hips.` : `Based on ${measurement} in hips.`))
+            : (isZh ? '该商品暂缺此推荐尺码，请选择其他尺码。' : 'This size is unavailable for the selected product. Please choose another option.');
+    }
     if (apply) apply.disabled = !sizeGuideSuggestion;
   }
   function applySizeGuideSuggestion() {
@@ -1081,8 +1214,24 @@
   window.addEventListener('scroll', scheduleFloatSync, { passive: true });
   window.addEventListener('resize', scheduleFloatSync);
   window.addEventListener('pageshow', scheduleFloatSync);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncFloatBar(); });
-  setInterval(() => { if (document.visibilityState === 'visible') syncFloatBar(); }, 1000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') scheduleFloatSync(); });
+  qs('.product-sticky-atc')?.addEventListener('transitionend', scheduleFloatSync);
+  let observedChatHost = null;
+  const bindChatHostObserver = () => {
+    const host = document.querySelector('shopify-chat');
+    if (!host || host === observedChatHost || typeof MutationObserver === 'undefined') return;
+    observedChatHost = host;
+    const obs = new MutationObserver(scheduleFloatSync);
+    obs.observe(host, { attributes: true, childList: true });
+    if (host.shadowRoot) obs.observe(host.shadowRoot, { childList: true, subtree: true });
+  };
+  bindChatHostObserver();
+  if (typeof MutationObserver !== 'undefined' && document.body) {
+    new MutationObserver(() => {
+      bindChatHostObserver();
+      scheduleFloatSync();
+    }).observe(document.body, { childList: true });
+  }
   document.addEventListener('click', (event) => {
     if (event.target.closest('[data-float-toggle]')) { event.preventDefault(); setFloatBarCollapsed(true); return; }
     if (event.target.closest('[data-float-tab]')) { event.preventDefault(); setFloatBarCollapsed(false); return; }
