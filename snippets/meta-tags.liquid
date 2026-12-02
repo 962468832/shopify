@@ -3,18 +3,34 @@
   assign org_id = site_origin | append: '/#organization'
   assign website_id = site_origin | append: '/#website'
   assign return_policy_id = site_origin | append: '/#return-policy'
-  assign og_title = page_title | default: shop.name
+  assign raw_og_title = page_title | default: ''
+  assign raw_og_title_down = raw_og_title | downcase
+  if raw_og_title == blank or raw_og_title_down contains 'fanti'
+    if request.locale.iso_code contains 'zh'
+      assign og_title = 'Pielik – 冰丝无痕内裤与日常舒适贴身衣物'
+    else
+      assign og_title = 'Pielik – Seamless Ice-Silk Underwear & Everyday Comfort'
+    endif
+  else
+    assign og_title = raw_og_title
+  endif
   assign og_url = canonical_url | default: site_origin
   assign og_type = 'website'
   assign default_org_desc = shop.description | strip
-  if default_org_desc == blank
+  assign default_org_desc_down = default_org_desc | downcase
+  if default_org_desc == blank or default_org_desc_down contains 'fanti'
     if request.locale.iso_code contains 'zh'
       assign default_org_desc = 'Pielik 专注打造轻薄透气的冰丝无痕女士内裤，采用激光无痕剪裁与 5A 纯棉底裆，带来全天候无勒痕、不夹臀的裸感舒适体验。'
     else
       assign default_org_desc = 'Pielik crafts ultra-thin seamless ice-silk women’s underwear with bonded no-show edges and a 5A cotton gusset for breathable, zero-digging everyday comfort.'
     endif
   endif
-  assign og_description = page_description | default: default_org_desc | strip_html | strip_newlines | strip | truncate: 200
+  assign raw_og_desc = page_description | default: ''
+  assign raw_og_desc_down = raw_og_desc | downcase
+  if raw_og_desc_down contains 'fanti'
+    assign raw_og_desc = ''
+  endif
+  assign og_description = raw_og_desc | default: default_org_desc | strip_html | strip_newlines | strip | truncate: 200
   assign org_logo = 'pielik-logo-black.svg' | asset_url | prepend: 'https:'
   if settings.logo != blank
     assign org_logo = settings.logo | image_url: width: 600 | prepend: 'https:'

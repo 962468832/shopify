@@ -16,7 +16,12 @@
       <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     {%- endif -%}
     <title>{% liquid
-      assign title_parts = page_title
+      assign clean_page_title = page_title | default: ''
+      assign clean_page_title_down = clean_page_title | downcase
+      if clean_page_title_down contains 'fanti'
+        assign clean_page_title = ''
+      endif
+      assign title_parts = clean_page_title
       if current_tags
         assign title_tags = current_tags | join: ', '
         assign title_parts = title_parts | append: ' – ' | append: title_tags
@@ -25,17 +30,17 @@
         assign title_parts = title_parts | append: ' – Page ' | append: current_page
       endif
       if request.page_type == 'index'
-        if page_title != blank and page_title != shop.name
-          echo page_title
-          unless page_title contains shop.name
+        if clean_page_title != blank and clean_page_title != shop.name
+          echo clean_page_title
+          unless clean_page_title contains shop.name
             echo ' | ' | append: shop.name
           endunless
         elsif request.locale.iso_code contains 'zh'
-          echo shop.name | append: ' – 冰丝无痕内裤与日常舒适贴身衣物'
+          echo 'Pielik – 冰丝无痕内裤与日常舒适贴身衣物'
         else
-          echo shop.name | append: ' – Seamless Ice-Silk Underwear & Everyday Comfort'
+          echo 'Pielik – Seamless Ice-Silk Underwear & Everyday Comfort'
         endif
-      elsif page_title == blank
+      elsif clean_page_title == blank
         echo shop.name
       elsif title_parts contains shop.name
         echo title_parts
@@ -45,14 +50,20 @@
     %}</title>
     {%- liquid
       assign default_shop_desc = shop.description | strip
-      if default_shop_desc == blank
+      assign default_shop_desc_down = default_shop_desc | downcase
+      if default_shop_desc == blank or default_shop_desc_down contains 'fanti'
         if request.locale.iso_code contains 'zh'
           assign default_shop_desc = 'Pielik 专注打造轻薄透气的冰丝无痕女士内裤，采用激光无痕剪裁与 5A 纯棉底裆，带来全天候无勒痕、不夹臀的裸感舒适体验。'
         else
           assign default_shop_desc = 'Pielik crafts ultra-thin seamless ice-silk women’s underwear with bonded no-show edges and a 5A cotton gusset for breathable, zero-digging everyday comfort.'
         endif
       endif
-      assign meta_description = page_description | default: default_shop_desc
+      assign clean_page_desc = page_description | default: ''
+      assign clean_page_desc_down = clean_page_desc | downcase
+      if clean_page_desc_down contains 'fanti'
+        assign clean_page_desc = ''
+      endif
+      assign meta_description = clean_page_desc | default: default_shop_desc
     -%}
     <meta name="description" content="{{ meta_description | strip_html | strip_newlines | strip | truncate: 160 | escape }}">
     {% render 'meta-tags' %}
