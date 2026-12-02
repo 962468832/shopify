@@ -21,7 +21,7 @@
           "settings": {
             "review_data": "sample_data",
             "max_width": 1200,
-            "show_shop_reviews": false,
+            "show_shop_reviews": true,
             "empty_state": "empty_widget"
           }
         }
@@ -29,10 +29,7 @@
       "block_order": [
         "judge_me_reviews_review_widget_nrAEnD"
       ],
-      "settings": {
-        "heading": "What customers are saying",
-        "description": "Independent reviews will appear here once a reviews app is connected."
-      }
+      "settings": {}
     },
     "recommendations": {
       "type": "product-recommendations",
