@@ -130,6 +130,11 @@
     endif
     assign rating_value = product.metafields.reviews.rating.value.rating | default: product.metafields.reviews.rating.value | default: product.metafields.reviews.rating
     assign rating_count = product.metafields.reviews.rating_count.value | default: product.metafields.reviews.rating_count
+    assign judgeme_reviews = product.metafields.judgeme.review_widget_json_ld.value.review
+    assign product_plain_desc = product.description | strip_html | strip_newlines | strip
+    if product_plain_desc == blank
+      assign product_plain_desc = og_description
+    endif
     assign ship_thresh = settings.cart_progress_threshold | default: 60 | plus: 0
     assign ship_thresh_cents = ship_thresh | times: 100
   -%}
@@ -139,7 +144,7 @@
     "@type": "Product",
     "@id": {{ structured_product_url | append: '#product' | json }},
     "name": {{ product.title | json }},
-    "description": {{ product.description | strip_html | strip_newlines | strip | truncate: 5000 | json }},
+    "description": {{ product_plain_desc | truncate: 5000 | json }},
     "url": {{ structured_product_url | json }},
     {%- if structured_product_variant.sku != blank %}
     "sku": {{ structured_product_variant.sku | json }},
@@ -162,6 +167,9 @@
       "bestRating": 5,
       "worstRating": 1
     },
+    {%- endif %}
+    {%- if judgeme_reviews != blank and judgeme_reviews.size > 0 %}
+    "review": {{ judgeme_reviews | json }},
     {%- endif %}
     "offers": {% if product.variants.size > 1 %}{
       "@type": "AggregateOffer",
