@@ -4,6 +4,17 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="{{ canonical_url }}">
+    {%- liquid
+      assign noindex_page = false
+      if request.page_type == 'search' or request.page_type == 'cart' or request.page_type contains 'customers/'
+        assign noindex_page = true
+      endif
+    -%}
+    {%- if noindex_page -%}
+      <meta name="robots" content="noindex, follow">
+    {%- else -%}
+      <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    {%- endif -%}
     <title>{% liquid
       assign title_parts = page_title
       if current_tags
@@ -13,7 +24,18 @@
       if current_page != 1
         assign title_parts = title_parts | append: ' – Page ' | append: current_page
       endif
-      if request.page_type == 'index' or page_title == blank
+      if request.page_type == 'index'
+        if page_title != blank and page_title != shop.name
+          echo page_title
+          unless page_title contains shop.name
+            echo ' | ' | append: shop.name
+          endunless
+        elsif request.locale.iso_code contains 'zh'
+          echo shop.name | append: ' – 冰丝无痕内裤与日常舒适贴身衣物'
+        else
+          echo shop.name | append: ' – Seamless Ice-Silk Underwear & Everyday Comfort'
+        endif
+      elsif page_title == blank
         echo shop.name
       elsif title_parts contains shop.name
         echo title_parts
@@ -21,8 +43,18 @@
         echo title_parts | append: ' | ' | append: shop.name
       endif
     %}</title>
-    {% assign meta_description = page_description | default: shop.description | default: shop.name %}
-    <meta name="description" content="{{ meta_description | strip_html | escape }}">
+    {%- liquid
+      assign default_shop_desc = shop.description | strip
+      if default_shop_desc == blank
+        if request.locale.iso_code contains 'zh'
+          assign default_shop_desc = 'Pielik 专注打造轻薄透气的冰丝无痕女士内裤，采用激光无痕剪裁与 5A 纯棉底裆，带来全天候无勒痕、不夹臀的裸感舒适体验。'
+        else
+          assign default_shop_desc = 'Pielik crafts ultra-thin seamless ice-silk women’s underwear with bonded no-show edges and a 5A cotton gusset for breathable, zero-digging everyday comfort.'
+        endif
+      endif
+      assign meta_description = page_description | default: default_shop_desc
+    -%}
+    <meta name="description" content="{{ meta_description | strip_html | strip_newlines | strip | truncate: 160 | escape }}">
     {% render 'meta-tags' %}
     {% render 'favicon' %}
     <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>

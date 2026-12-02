@@ -1,23 +1,34 @@
 {%- liquid
+  assign site_origin = request.origin
+  assign org_id = site_origin | append: '/#organization'
+  assign website_id = site_origin | append: '/#website'
+  assign return_policy_id = site_origin | append: '/#return-policy'
   assign og_title = page_title | default: shop.name
-  assign og_url = canonical_url | default: request.origin
+  assign og_url = canonical_url | default: site_origin
   assign og_type = 'website'
-  assign og_description = page_description | default: shop.description | default: shop.name
-  assign search_target = request.origin | append: routes.search_url | append: '?q=' | append: '{' | append: 'search_term_string' | append: '}'
-  assign structured_product_variant = product.selected_or_first_available_variant
-  assign structured_product_url = request.origin | append: product.url
-  assign structured_product_availability = 'https://schema.org/InStock'
-  unless structured_product_variant.available
-    assign structured_product_availability = 'https://schema.org/OutOfStock'
-  endunless
-  assign structured_article_url = request.origin | append: article.url
+  assign default_org_desc = shop.description | strip
+  if default_org_desc == blank
+    if request.locale.iso_code contains 'zh'
+      assign default_org_desc = 'Pielik 专注打造轻薄透气的冰丝无痕女士内裤，采用激光无痕剪裁与 5A 纯棉底裆，带来全天候无勒痕、不夹臀的裸感舒适体验。'
+    else
+      assign default_org_desc = 'Pielik crafts ultra-thin seamless ice-silk women’s underwear with bonded no-show edges and a 5A cotton gusset for breathable, zero-digging everyday comfort.'
+    endif
+  endif
+  assign og_description = page_description | default: default_org_desc | strip_html | strip_newlines | strip | truncate: 200
+  assign org_logo = 'pielik-logo-black.svg' | asset_url | prepend: 'https:'
+  if settings.logo != blank
+    assign org_logo = settings.logo | image_url: width: 600 | prepend: 'https:'
+  endif
+  assign search_target = site_origin | append: routes.search_url | append: '?q=' | append: '{' | append: 'search_term_string' | append: '}'
   if request.page_type == 'product'
     assign og_type = 'product'
   elsif request.page_type == 'article'
     assign og_type = 'article'
   endif
+  assign og_locale = request.locale.iso_code | replace: '-', '_'
 -%}
 <meta property="og:site_name" content="{{ shop.name | escape }}">
+<meta property="og:locale" content="{{ og_locale | escape }}">
 <meta property="og:url" content="{{ og_url }}">
 <meta property="og:title" content="{{ og_title | escape }}">
 <meta property="og:type" content="{{ og_type }}">
@@ -27,6 +38,7 @@
 <meta property="og:image:secure_url" content="https:{{ page_image | image_url: width: 1200 }}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="{{ 1200 | divided_by: page_image.aspect_ratio | round }}">
+<meta name="twitter:image" content="https:{{ page_image | image_url: width: 1200 }}">
 {%- endif %}
 {%- if request.page_type == 'product' %}
 <meta property="og:price:amount" content="{{ product.price | money_without_currency | strip_html }}">
@@ -35,61 +47,326 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ og_title | escape }}">
 <meta name="twitter:description" content="{{ og_description | escape }}">
-{%- if request.page_type == 'product' %}
+
 <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Product",
-    "name": {{ product.title | json }},
-    "description": {{ product.description | strip_html | strip_newlines | json }},
-    "url": {{ structured_product_url | json }},
-    {% assign meta_brand = product.vendor | strip %}{% if meta_brand contains 'http' or meta_brand contains 'www.' or meta_brand == '我的商店' %}{% assign meta_brand = shop.name %}{% endif %}
-  "brand": {"@type": "Brand", "name": {{ meta_brand | default: shop.name | json }}},
-    "image": [{% for image in product.images %}{{ image | image_url: width: 1200 | prepend: 'https:' | json }}{% unless forloop.last %},{% endunless %}{% endfor %}],
-    "offers": {
-      "@type": "Offer",
-      "url": {{ structured_product_url | json }},
-      "priceCurrency": {{ cart.currency.iso_code | json }},
-      "price": {{ structured_product_variant.price | divided_by: 100.0 | json }},
-      "availability": {{ structured_product_availability | json }}
+    "@type": "OnlineStore",
+    "@id": {{ org_id | json }},
+    "name": {{ shop.name | json }},
+    "url": {{ site_origin | append: routes.root_url | json }},
+    "logo": {
+      "@type": "ImageObject",
+      "url": {{ org_logo | json }}
+    },
+    "description": {{ default_org_desc | json }},
+    "email": "milly@pielik.com",
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "contactType": "customer support",
+      "email": "milly@pielik.com",
+      "url": {{ site_origin | append: '/pages/contact' | json }},
+      "availableLanguage": ["en", "zh"]
+    },
+    "hasMerchantReturnPolicy": {
+      "@type": "MerchantReturnPolicy",
+      "@id": {{ return_policy_id | json }},
+      "applicableCountry": "US",
+      "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+      "merchantReturnDays": 30,
+      "returnMethod": "https://schema.org/ReturnByMail",
+      "returnFees": "https://schema.org/FreeReturn",
+      "url": {{ site_origin | append: '/policies/refund-policy' | json }}
     }
   }
 </script>
-{%- elsif request.page_type == 'article' %}
-<script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": {{ article.title | json }},
-    "description": {{ article.excerpt_or_content | strip_html | strip_newlines | truncate: 300 | json }},
-    "url": {{ structured_article_url | json }},
-    "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
-    "dateModified": {{ article.updated_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
-    "author": {"@type": "Person", "name": {{ article.author | json }}}{% if article.image %},
-    "image": [{{ article.image | image_url: width: 1200 | prepend: 'https:' | json }}]{% endif %}
-  }
-</script>
-{%- elsif request.page_type == 'index' %}
-<script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": {{ shop.name | json }},
-    "url": {{ request.origin | append: routes.root_url | json }},
-    "logo": {% if settings.logo != blank %}{{ settings.logo | image_url: width: 600 | prepend: 'https:' | json }}{% else %}{{ 'pielik-logo-black.svg' | asset_url | prepend: 'https:' | json }}{% endif %}
-  }
-</script>
+
+{%- if request.page_type == 'index' %}
 <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": {{ website_id | json }},
     "name": {{ shop.name | json }},
-    "url": {{ request.origin | append: routes.root_url | json }},
+    "url": {{ site_origin | append: routes.root_url | json }},
+    "inLanguage": {{ request.locale.iso_code | json }},
+    "publisher": { "@id": {{ org_id | json }} },
     "potentialAction": {
       "@type": "SearchAction",
       "target": {{ search_target | json }},
       "query-input": "required name=search_term_string"
     }
+  }
+</script>
+{%- endif %}
+
+{%- if request.page_type == 'product' %}
+  {%- liquid
+    assign structured_product_variant = product.selected_or_first_available_variant
+    assign structured_product_url = site_origin | append: product.url
+    assign structured_product_availability = 'https://schema.org/InStock'
+    unless product.available
+      assign structured_product_availability = 'https://schema.org/OutOfStock'
+    endunless
+    assign meta_brand = product.vendor | strip
+    if meta_brand contains 'http' or meta_brand contains 'www.' or meta_brand == '我的商店' or meta_brand == blank
+      assign meta_brand = shop.name
+    endif
+    assign rating_value = product.metafields.reviews.rating.value.rating | default: product.metafields.reviews.rating.value | default: product.metafields.reviews.rating
+    assign rating_count = product.metafields.reviews.rating_count.value | default: product.metafields.reviews.rating_count
+    assign ship_thresh = settings.cart_progress_threshold | default: 60 | plus: 0
+    assign ship_thresh_cents = ship_thresh | times: 100
+  -%}
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "@id": {{ structured_product_url | append: '#product' | json }},
+    "name": {{ product.title | json }},
+    "description": {{ product.description | strip_html | strip_newlines | strip | truncate: 5000 | json }},
+    "url": {{ structured_product_url | json }},
+    {%- if structured_product_variant.sku != blank %}
+    "sku": {{ structured_product_variant.sku | json }},
+    {%- endif %}
+    {%- if product.type != blank %}
+    "category": {{ product.type | json }},
+    {%- endif %}
+    "brand": {
+      "@type": "Brand",
+      "name": {{ meta_brand | json }}
+    },
+    {%- if product.images.size > 0 %}
+    "image": [{% for image in product.images limit: 10 %}{{ image | image_url: width: 1200 | prepend: 'https:' | json }}{% unless forloop.last %},{% endunless %}{% endfor %}],
+    {%- endif %}
+    {%- if rating_value != blank and rating_count != blank %}
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": {{ rating_value | plus: 0 }},
+      "reviewCount": {{ rating_count | plus: 0 }},
+      "bestRating": 5,
+      "worstRating": 1
+    },
+    {%- endif %}
+    "offers": {% if product.variants.size > 1 %}{
+      "@type": "AggregateOffer",
+      "url": {{ structured_product_url | json }},
+      "priceCurrency": {{ cart.currency.iso_code | json }},
+      "lowPrice": {{ product.price_min | divided_by: 100.0 }},
+      "highPrice": {{ product.price_max | divided_by: 100.0 }},
+      "offerCount": {{ product.variants.size }},
+      "availability": {{ structured_product_availability | json }},
+      "seller": { "@id": {{ org_id | json }} },
+      "offers": [
+        {%- for variant in product.variants limit: 50 %}
+        {
+          "@type": "Offer",
+          "url": {{ site_origin | append: variant.url | json }},
+          "name": {{ variant.title | json }},
+          {%- if variant.sku != blank %}
+          "sku": {{ variant.sku | json }},
+          {%- endif %}
+          "priceCurrency": {{ cart.currency.iso_code | json }},
+          "price": {{ variant.price | divided_by: 100.0 }},
+          "availability": "{% if variant.available %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}",
+          "itemCondition": "https://schema.org/NewCondition",
+          "seller": { "@id": {{ org_id | json }} },
+          "hasMerchantReturnPolicy": { "@id": {{ return_policy_id | json }} }{% if ship_thresh > 0 and variant.price >= ship_thresh_cents %},
+          "shippingDetails": {
+            "@type": "OfferShippingDetails",
+            "shippingRate": {
+              "@type": "MonetaryAmount",
+              "value": 0,
+              "currency": {{ cart.currency.iso_code | json }}
+            },
+            "shippingDestination": {
+              "@type": "DefinedRegion",
+              "addressCountry": "US"
+            }
+          }{% endif %}
+        }{% unless forloop.last %},{% endunless %}
+        {%- endfor %}
+      ]
+    }{% else %}{
+      "@type": "Offer",
+      "url": {{ structured_product_url | json }},
+      {%- if structured_product_variant.sku != blank %}
+      "sku": {{ structured_product_variant.sku | json }},
+      {%- endif %}
+      "priceCurrency": {{ cart.currency.iso_code | json }},
+      "price": {{ structured_product_variant.price | divided_by: 100.0 }},
+      "availability": "{% if structured_product_variant.available %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}",
+      "itemCondition": "https://schema.org/NewCondition",
+      "seller": { "@id": {{ org_id | json }} },
+      "hasMerchantReturnPolicy": { "@id": {{ return_policy_id | json }} }{% if ship_thresh > 0 and structured_product_variant.price >= ship_thresh_cents %},
+      "shippingDetails": {
+        "@type": "OfferShippingDetails",
+        "shippingRate": {
+          "@type": "MonetaryAmount",
+          "value": 0,
+          "currency": {{ cart.currency.iso_code | json }}
+        },
+        "shippingDestination": {
+          "@type": "DefinedRegion",
+          "addressCountry": "US"
+        }
+      }{% endif %}
+    }{% endif %}
+  }
+</script>
+{%- elsif request.page_type == 'collection' %}
+  {%- assign structured_collection_url = site_origin | append: collection.url -%}
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": {{ structured_collection_url | append: '#collection' | json }},
+    "name": {{ collection.title | json }},
+    "description": {{ collection.description | default: default_org_desc | strip_html | strip_newlines | strip | truncate: 500 | json }},
+    "url": {{ structured_collection_url | json }},
+    "inLanguage": {{ request.locale.iso_code | json }},
+    "isPartOf": { "@id": {{ website_id | json }} },
+    "mainEntity": {
+      "@type": "ItemList",
+      "numberOfItems": {{ collection.products_count | plus: 0 }},
+      "itemListElement": [
+        {%- for item in collection.products limit: 24 %}
+        {
+          "@type": "ListItem",
+          "position": {{ forloop.index }},
+          "url": {{ site_origin | append: item.url | json }},
+          "name": {{ item.title | json }}
+        }{% unless forloop.last %},{% endunless %}
+        {%- endfor %}
+      ]
+    }
+  }
+</script>
+{%- elsif request.page_type == 'article' %}
+  {%- liquid
+    assign structured_article_url = site_origin | append: article.url
+    assign article_word_count = article.content | strip_html | split: ' ' | size
+    assign article_author_name = article.author | strip | default: shop.name
+  -%}
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": {{ structured_article_url | append: '#article' | json }},
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": {{ structured_article_url | json }}
+    },
+    "headline": {{ article.title | json }},
+    "description": {{ article.excerpt_or_content | strip_html | strip_newlines | strip | truncate: 300 | json }},
+    "url": {{ structured_article_url | json }},
+    "inLanguage": {{ request.locale.iso_code | json }},
+    "wordCount": {{ article_word_count | plus: 0 }},
+    "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+    "dateModified": {{ article.updated_at | default: article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+    {%- if article.tags.size > 0 %}
+    "articleSection": {{ article.tags.first | json }},
+    "keywords": {{ article.tags | join: ', ' | json }},
+    {%- endif %}
+    "author": {
+      "@type": "Person",
+      "name": {{ article_author_name | json }}
+    },
+    "publisher": {
+      "@id": {{ org_id | json }}
+    }{% if article.image %},
+    "image": [{{ article.image | image_url: width: 1200 | prepend: 'https:' | json }}]{% endif %}
+  }
+</script>
+{%- elsif request.page_type == 'page' and page.handle == 'faq' %}
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": {{ 'faq.q_size' | t | json }}, "acceptedAnswer": {"@type": "Answer", "text": {{ 'faq.a_size' | t | json }}}},
+      {"@type": "Question", "name": {{ 'faq.q_fits' | t | json }}, "acceptedAnswer": {"@type": "Answer", "text": {{ 'faq.a_fits' | t | json }}}},
+      {"@type": "Question", "name": {{ 'faq.q_between' | t | json }}, "acceptedAnswer": {"@type": "Answer", "text": {{ 'faq.a_between' | t | json }}}},
+      {"@type": "Question", "name": {{ 'faq.q_materials' | t | json }}, "acceptedAnswer": {"@type": "Answer", "text": {{ 'faq.a_materials' | t | json }}}},
+      {"@type": "Question", "name": {{ 'faq.q_care' | t | json }}, "acceptedAnswer": {"@type": "Answer", "text": {{ 'faq.a_care' | t | json }}}},
+      {"@type": "Question", "name": {{ 'faq.q_raw' | t | json }}, "acceptedAnswer": {"@type": "Answer", "text": {{ 'faq.a_raw' | t | json }}}},
+      {"@type": "Question", "name": {{ 'faq.q_shipping' | t | json }}, "acceptedAnswer": {"@type": "Answer", "text": {{ 'faq.a_shipping' | t | json }}}},
+      {"@type": "Question", "name": {{ 'faq.q_track' | t | json }}, "acceptedAnswer": {"@type": "Answer", "text": {{ 'faq.a_track' | t | json }}}},
+      {"@type": "Question", "name": {{ 'faq.q_guarantee' | t | json }}, "acceptedAnswer": {"@type": "Answer", "text": {{ 'faq.a_guarantee' | t | json }}}},
+      {"@type": "Question", "name": {{ 'faq.q_return' | t | json }}, "acceptedAnswer": {"@type": "Answer", "text": {{ 'faq.a_return' | t | json }}}}
+    ]
+  }
+</script>
+{%- endif %}
+
+{%- if request.page_type == 'product' or request.page_type == 'collection' or request.page_type == 'article' or request.page_type == 'blog' or request.page_type == 'page' %}
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": {{ 'general.breadcrumb.home' | t | json }},
+        "item": {{ site_origin | append: routes.root_url | json }}
+      }
+      {%- if request.page_type == 'product' -%}
+        {%- if collection != blank -%}
+      ,{
+        "@type": "ListItem",
+        "position": 2,
+        "name": {{ collection.title | json }},
+        "item": {{ site_origin | append: collection.url | json }}
+      }
+        {%- else -%}
+      ,{
+        "@type": "ListItem",
+        "position": 2,
+        "name": {{ 'general.breadcrumb.shop' | t | json }},
+        "item": {{ site_origin | append: routes.all_products_collection_url | json }}
+      }
+        {%- endif -%}
+      ,{
+        "@type": "ListItem",
+        "position": 3,
+        "name": {{ product.title | json }},
+        "item": {{ site_origin | append: product.url | json }}
+      }
+      {%- elsif request.page_type == 'collection' -%}
+      ,{
+        "@type": "ListItem",
+        "position": 2,
+        "name": {{ collection.title | json }},
+        "item": {{ site_origin | append: collection.url | json }}
+      }
+      {%- elsif request.page_type == 'blog' -%}
+      ,{
+        "@type": "ListItem",
+        "position": 2,
+        "name": {{ blog.title | json }},
+        "item": {{ site_origin | append: blog.url | json }}
+      }
+      {%- elsif request.page_type == 'article' -%}
+      ,{
+        "@type": "ListItem",
+        "position": 2,
+        "name": {{ blog.title | json }},
+        "item": {{ site_origin | append: blog.url | json }}
+      },{
+        "@type": "ListItem",
+        "position": 3,
+        "name": {{ article.title | json }},
+        "item": {{ site_origin | append: article.url | json }}
+      }
+      {%- elsif request.page_type == 'page' -%}
+      ,{
+        "@type": "ListItem",
+        "position": 2,
+        "name": {{ page.title | json }},
+        "item": {{ site_origin | append: page.url | json }}
+      }
+      {%- endif -%}
+    ]
   }
 </script>
 {%- endif %}
