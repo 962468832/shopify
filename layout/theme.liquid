@@ -65,7 +65,7 @@
       endif
       assign meta_description = clean_page_desc | default: default_shop_desc
     -%}
-    <meta name="description" content="{{ meta_description | strip_html | strip_newlines | strip | truncate: 160 | escape }}">
+    <meta name="description" content="{{ meta_description | strip_html | strip_newlines | strip | replace: '&amp;amp;', '&' | replace: '&amp;', '&' | truncate: 160 | escape }}">
     {% render 'meta-tags' %}
     {% render 'favicon' %}
     <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
