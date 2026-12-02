@@ -1,0 +1,48 @@
+{%- assign is_zh_pdp = false -%}
+{%- if request.locale.iso_code contains 'zh' -%}{%- assign is_zh_pdp = true -%}{%- endif -%}
+{%- assign facts_brand = product.vendor | strip -%}
+{%- if facts_brand contains 'http' or facts_brand contains 'www.' or facts_brand == '我的商店' or facts_brand == blank -%}{%- assign facts_brand = shop.name -%}{%- endif -%}
+<section class="page-width product-details product-details--specs" aria-labelledby="product-details-title">
+  <p class="eyebrow">{{ 'products.product.details_eyebrow' | t }}</p>
+  <h2 id="product-details-title">{{ 'products.product.details' | t }}</h2>
+  <dl class="product-facts">
+    <div class="product-facts__item">
+      <dt>{% if is_zh_pdp %}品牌{% else %}Brand{% endif %}</dt>
+      <dd>{{ facts_brand }}</dd>
+    </div>
+    {%- if product.type != blank -%}
+    <div class="product-facts__item">
+      <dt>{% if is_zh_pdp %}品类{% else %}Category{% endif %}</dt>
+      <dd>{% render 'i18n', text: product.type %}</dd>
+    </div>
+    {%- endif -%}
+    {%- unless product.has_only_default_variant -%}
+      {%- for opt in product.options_with_values -%}
+        <div class="product-facts__item">
+          <dt>{% render 'i18n', text: opt.name %}</dt>
+          <dd>{% for val in opt.values %}{% render 'i18n', text: val %}{% unless forloop.last %}, {% endunless %}{% endfor %}</dd>
+        </div>
+      {%- endfor -%}
+    {%- endunless -%}
+    <div class="product-facts__item">
+      <dt>{% if is_zh_pdp %}运费政策{% else %}Shipping{% endif %}</dt>
+      <dd>{% if settings.cart_progress_threshold > 0 %}{% if is_zh_pdp %}订单满 {{ settings.cart_progress_threshold | times: 100 | money_without_trailing_zeros }} 免费包邮{% else %}Free shipping on orders over {{ settings.cart_progress_threshold | times: 100 | money_without_trailing_zeros }}{% endif %}{% else %}{% if is_zh_pdp %}详见运费政策{% else %}See shipping policy{% endif %}{% endif %}</dd>
+    </div>
+    <div class="product-facts__item">
+      <dt>{% if is_zh_pdp %}售后保障{% else %}Returns &amp; Guarantee{% endif %}</dt>
+      <dd><a href="{% render 'locale-url', url: '/pages/the-best-pair-guarantee' %}">{% if is_zh_pdp %}30 天无忧退换 · 首件尺码保障{% else %}30-day easy returns · Best Pair Guarantee{% endif %}</a></dd>
+    </div>
+  </dl>
+</section>
+
+{% schema %}
+{
+  "name": "Product specifications",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Product specifications"
+    }
+  ]
+}
+{% endschema %}

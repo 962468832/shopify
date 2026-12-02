@@ -37,6 +37,10 @@
         "heading": "You may also like"
       }
     },
+    "product_facts": {
+      "type": "product-facts",
+      "settings": {}
+    },
     "product_scene": {
       "type": "product-scene",
       "blocks": {
@@ -82,6 +86,7 @@
     "main",
     "reviews",
     "recommendations",
+    "product_facts",
     "product_scene"
   ]
 }
