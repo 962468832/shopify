@@ -1,15 +1,13 @@
 <section class="page-width page-content">
   <header class="page-content__head">
-    <p class="eyebrow">{{ page.title }}</p>
-    <h1>{{ page.title }}</h1>
+    <p class="eyebrow">{% render 'i18n', text: page.title %}</p>
+    <h1>{% render 'i18n', text: page.title %}</h1>
   </header>
   <div class="page-content__body rte">
-    {% if page.handle == 'faq' %}
-      {% render 'faq-content' %}
-    {% elsif page.content != blank %}
+    {% if page.content != blank %}
       {{ page.content }}
     {% else %}
-      <p>We are updating this page. Please email <a href="mailto:info@nuagewears.com">info@nuagewears.com</a> if you need help.</p>
+      <p>This page is being updated. In the meantime, <a href="/pages/contact">contact us</a> and we'll be happy to help.</p>
     {% endif %}
   </div>
 </section>

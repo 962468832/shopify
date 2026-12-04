@@ -1,1 +1,34 @@
-{"sections":{"main":{"type":"main-product","settings":{}},"reviews":{"type":"product-reviews","settings":{}},"recommendations":{"type":"product-recommendations","settings":{}}},"order":["main","reviews","recommendations"]}
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "settings": {}
+    },
+    "recommendations": {
+      "type": "product-recommendations",
+      "settings": {
+        "heading": "You may also like"
+      }
+    },
+    "product_facts": {
+      "type": "product-facts",
+      "settings": {}
+    },
+    "product_scene": {
+      "type": "product-scene",
+      "blocks": {
+        "scene_walk": { "type": "scene", "settings": { "label": "The walk" } },
+        "scene_cafe": { "type": "scene", "settings": { "label": "Coffee run" } },
+        "scene_cuddle": { "type": "scene", "settings": { "label": "Couch cuddles" } },
+        "scene_away": { "type": "scene", "settings": { "label": "Away together" } }
+      },
+      "block_order": ["scene_walk", "scene_cafe", "scene_cuddle", "scene_away"],
+      "settings": {
+        "eyebrow": "Made to be worn together",
+        "heading": "A little piece of handmade, for every kind of day you share.",
+        "scene_heading": "Made for"
+      }
+    }
+  },
+  "order": ["main", "recommendations", "product_facts", "product_scene"]
+}

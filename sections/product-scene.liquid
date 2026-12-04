@@ -1,0 +1,161 @@
+{% assign fallback_image = product.featured_image %}
+<section id="product-scene" class="product-scene" data-product-scene aria-labelledby="product-scene-title">
+  <div class="product-scene__media" aria-hidden="true">
+    {% for block in section.blocks %}
+      {% assign scene_image = block.settings.image %}
+      {% assign scene_asset_name = blank %}
+      {% assign scene_label = block.settings.label | strip | downcase %}
+      {% case scene_label %}
+        {% when 'walk', 'the walk' %}
+          {% assign scene_asset_name = 'scene-walk.webp' %}
+        {% when 'cafe', 'café', 'coffee run' %}
+          {% assign scene_asset_name = 'scene-cafe.webp' %}
+        {% when 'cuddle', 'couch', 'couch cuddles' %}
+          {% assign scene_asset_name = 'scene-cuddle.webp' %}
+        {% when 'away', 'travel', 'trip' %}
+          {% assign scene_asset_name = 'scene-travel.webp' %}
+        {% else %}
+          {% case forloop.index0 %}
+            {% when 0 %}{% assign scene_asset_name = 'scene-walk.webp' %}
+            {% when 1 %}{% assign scene_asset_name = 'scene-cafe.webp' %}
+            {% when 2 %}{% assign scene_asset_name = 'scene-cuddle.webp' %}
+            {% when 3 %}{% assign scene_asset_name = 'scene-travel.webp' %}
+          {% endcase %}
+      {% endcase %}
+      {% if scene_image %}
+        <img
+          class="product-scene__image{% if forloop.first %} is-active{% endif %}"
+          data-product-scene-image
+          data-scene-index="{{ forloop.index0 }}"
+          src="{{ scene_image | image_url: width: 2400 }}"
+          width="{{ scene_image.width }}"
+          height="{{ scene_image.height }}"
+          alt="{{ block.settings.image_alt | escape }}"
+          loading="lazy"
+          decoding="async"
+          {% unless forloop.first %}aria-hidden="true"{% endunless %}
+        >
+      {% elsif scene_asset_name != blank %}
+        <img
+          class="product-scene__image{% if forloop.first %} is-active{% endif %}"
+          data-product-scene-image
+          data-scene-index="{{ forloop.index0 }}"
+          src="{{ scene_asset_name | asset_url }}"
+          width="1400"
+          height="1867"
+          alt="{{ block.settings.image_alt | default: block.settings.label | escape }}"
+          loading="lazy"
+          decoding="async"
+          {% unless forloop.first %}aria-hidden="true"{% endunless %}
+        >
+      {% elsif fallback_image %}
+        <img
+          class="product-scene__image{% if forloop.first %} is-active{% endif %}"
+          data-product-scene-image
+          data-scene-index="{{ forloop.index0 }}"
+          src="{{ fallback_image | image_url: width: 2400 }}"
+          width="{{ fallback_image.width }}"
+          height="{{ fallback_image.height }}"
+          alt="{{ block.settings.image_alt | default: product.title | escape }}"
+          loading="lazy"
+          decoding="async"
+          {% unless forloop.first %}aria-hidden="true"{% endunless %}
+        >
+      {% endif %}
+    {% endfor %}
+    <span class="product-scene__veil"></span>
+    <span class="product-scene__gradient"></span>
+  </div>
+
+  <div class="product-scene__content page-width">
+    <div class="product-scene__copy">
+      <p class="product-scene__eyebrow">{% render 'i18n', text: section.settings.eyebrow %}</p>
+      <h2 id="product-scene-title">{% render 'i18n', text: section.settings.heading %}</h2>
+    </div>
+
+    <div class="product-scene__nav">
+      <p class="product-scene__label">{% render 'i18n', text: section.settings.scene_heading %}</p>
+      <ul class="product-scene__list" aria-label="{% render 'i18n', text: section.settings.scene_heading %}">
+        {% for block in section.blocks %}
+          <li {{ block.shopify_attributes }}>
+            <button
+              type="button"
+              class="product-scene__tab{% if forloop.first %} is-active{% endif %}"
+              data-product-scene-tab
+              data-scene-index="{{ forloop.index0 }}"
+              aria-controls="product-scene"
+              aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+            >
+              <span class="product-scene__line" aria-hidden="true"></span>
+              <span>{% render 'i18n', text: block.settings.label %}</span>
+            </button>
+          </li>
+        {% endfor %}
+      </ul>
+      <p class="visually-hidden" data-product-scene-status aria-live="polite">{% if section.blocks.first %}{% render 'i18n', text: section.blocks.first.settings.label %}{% endif %}</p>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Product scene",
+  "max_blocks": 4,
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Made to be worn together"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "default": "A little piece of handmade, for every kind of day you share."
+    },
+    {
+      "type": "text",
+      "id": "scene_heading",
+      "label": "Scene heading",
+      "default": "Made for"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "scene",
+      "name": "Scene",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Everyday"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Background image"
+        },
+        {
+          "type": "text",
+          "id": "image_alt",
+          "label": "Image alt text",
+            "default": "Lifestyle scene"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product scene",
+      "blocks": [
+        { "type": "scene", "settings": { "label": "The walk" } },
+        { "type": "scene", "settings": { "label": "Coffee run" } },
+        { "type": "scene", "settings": { "label": "Couch cuddles" } },
+        { "type": "scene", "settings": { "label": "Away together" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

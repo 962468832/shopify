@@ -1,6 +1,6 @@
 <section class="home-section home-community" data-home-carousel><div class="home-container"><div class="home-heading"><div><p class="home-eyebrow">{{ section.settings.eyebrow | escape }}</p><h2>{{ section.settings.heading | escape }}</h2></div><span class="home-hint">{{ section.settings.hint | escape }}</span></div>
 <div class="home-rail home-community-rail" data-home-rail tabindex="0" role="region" aria-label="{{ section.settings.heading | escape }}">
-{% for block in section.blocks %}<article class="home-story" {{ block.shopify_attributes }}>{% render 'home-video', video:block.settings.video, video_url:block.settings.video_url, poster:block.settings.poster, poster_url:block.settings.poster_url, title:block.settings.title, mode:'hover' %}<a href="{{ block.settings.link | default: routes.all_products_collection_url }}"><h3>{{ block.settings.title | escape }}</h3>{% if block.settings.button_label != blank %}<span class="home-text-link">{{ block.settings.button_label | escape }} →</span>{% endif %}</a></article>{% endfor %}
+{% for block in section.blocks %}{% assign story_poster = block.settings.poster_url %}{% if block.settings.asset_file != blank %}{% assign story_poster = block.settings.asset_file | asset_url %}{% endif %}<article class="home-story" {{ block.shopify_attributes }}>{% render 'home-video', video:block.settings.video, video_url:block.settings.video_url, poster:block.settings.poster, poster_url:story_poster, title:block.settings.title, mode:'hover' %}<a href="{{ block.settings.link | default: routes.all_products_collection_url }}"><h3>{{ block.settings.title | escape }}</h3>{% if block.settings.button_label != blank %}<span class="home-text-link">{{ block.settings.button_label | escape }} →</span>{% endif %}</a></article>{% endfor %}
 </div>{% render 'home-rail-controls', label:section.settings.heading %}</div></section>
 {% schema %}
 {
@@ -64,6 +64,12 @@
           "id": "video_url",
           "label": "旧版视频地址",
           "visible_if": "{{ block.settings.show_legacy_media }}"
+        },
+        {
+          "type": "text",
+          "id": "asset_file",
+          "label": "Bundled image file",
+          "info": "Example: story-1.webp"
         },
         {
           "type": "url",

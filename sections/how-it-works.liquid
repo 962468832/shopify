@@ -1,0 +1,55 @@
+<section class="home-section home-how" aria-labelledby="how-title-{{ section.id }}">
+  <div class="home-container">
+    <div class="home-how__head">
+      <div>
+        {% if section.settings.eyebrow != blank %}<p class="home-eyebrow">{% render 'i18n', text: section.settings.eyebrow %}</p>{% endif %}
+        <h2 id="how-title-{{ section.id }}">{% render 'i18n', text: section.settings.heading %}</h2>
+        {% if section.settings.description != blank %}<p class="home-how__intro">{% render 'i18n', text: section.settings.description %}</p>{% endif %}
+      </div>
+      {% if section.settings.link_label != blank %}<a class="home-text-link" href="{% render 'locale-url', url: section.settings.link %}">{% render 'i18n', text: section.settings.link_label %} →</a>{% endif %}
+    </div>
+    <div class="home-how__grid">
+      {% for block in section.blocks %}
+        <article class="home-how__card" {{ block.shopify_attributes }}>
+          <span class="home-how__number">{{ block.settings.number | default: forloop.index | prepend: '0' }}</span>
+          <h3>{% render 'i18n', text: block.settings.title %}</h3>
+          <p>{% render 'i18n', text: block.settings.copy %}</p>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "How it works",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Made simple for beginners" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Three steps to matching outfits" },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "No experience needed. Every kit arrives with the yarn, the hook, the pattern and a video walkthrough you can pause, replay and stitch along with." },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "What's in the kit" },
+    { "type": "url", "id": "link", "label": "Link" }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        { "type": "text", "id": "number", "label": "Number", "default": "01" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Pick your kit" },
+        { "type": "textarea", "id": "copy", "label": "Description", "default": "Choose a matching set for you and your pet, then select their size and your colour story." }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "How it works",
+      "blocks": [
+        { "type": "step" },
+        { "type": "step" },
+        { "type": "step" }
+      ]
+    }
+  ]
+}
+{% endschema %}

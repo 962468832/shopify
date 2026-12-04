@@ -4,67 +4,113 @@
 {% if current_variant.compare_at_price > current_variant.price %}
   {% assign discount_percent = current_variant.compare_at_price | minus: current_variant.price | times: 100.0 | divided_by: current_variant.compare_at_price | round %}
 {% endif %}
+{% assign rating_value = product.metafields.reviews.rating.value.rating | default: product.metafields.reviews.rating.value | default: product.metafields.reviews.rating %}
+{% assign rating_count = product.metafields.reviews.rating_count.value | default: product.metafields.reviews.rating_count %}
 <section class="page-width product-detail" data-product-detail data-currency="{{ cart.currency.iso_code }}">
-  <nav class="product-breadcrumb" aria-label="Breadcrumb"><a href="{{ routes.root_url }}">Home</a><span>/</span><a href="{{ routes.all_products_collection_url }}">Shop</a><span>/</span><span>{{ product.title }}</span></nav>
+  <nav class="product-breadcrumb" aria-label="Breadcrumb"><a href="{{ routes.root_url }}">{{ 'general.breadcrumb.home' | t }}</a><span>/</span>{% if collection != blank %}<a href="{{ collection.url }}">{% render 'i18n', text: collection.title %}</a>{% else %}<a href="{{ routes.all_products_collection_url }}">{{ 'general.breadcrumb.shop' | t }}</a>{% endif %}<span>/</span><span aria-current="page">{{ product.title }}</span></nav>
   <div class="product-page">
     <div class="product-gallery">
       <div class="product-gallery__thumbs" aria-label="Product images">
         {% for image in product.images %}<button type="button" data-product-thumb data-src="{{ image | image_url: width: 1400 }}" data-image-id="{{ image.id }}" data-alt="{{ image.alt | default: product.title | escape }}" aria-label="View image {{ forloop.index }}" aria-pressed="{% if image.id == main_image.id %}true{% else %}false{% endif %}"><img src="{{ image | image_url: width: 180 }}" width="180" height="240" alt="{{ image.alt | default: product.title | escape }}" loading="lazy"></button>{% endfor %}
       </div>
-      <div class="product-gallery__main">{% if main_image %}<button type="button" data-product-gallery-open data-src="{{ main_image | image_url: width: 2200 }}" data-image-id="{{ main_image.id }}" data-alt="{{ main_image.alt | default: product.title | escape }}" aria-label="Enlarge product image"><img data-product-main src="{{ main_image | image_url: width: 1400 }}" width="{{ main_image.width }}" height="{{ main_image.height }}" alt="{{ main_image.alt | default: product.title | escape }}" fetchpriority="high"><span class="product-gallery__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5M10.5 7.5v6M7.5 10.5h6"></path></svg></span></button>{% endif %}</div>
+      <div class="product-gallery__main" data-product-zoom-stage>{% if main_image %}<button type="button" data-product-gallery-open data-src="{{ main_image | image_url: width: 2200 }}" data-image-id="{{ main_image.id }}" data-alt="{{ main_image.alt | default: product.title | escape }}" aria-label="Enlarge product image"><img data-product-main src="{{ main_image | image_url: width: 1400 }}" width="{{ main_image.width }}" height="{{ main_image.height }}" alt="{{ main_image.alt | default: product.title | escape }}" loading="eager" fetchpriority="high"><span class="product-gallery__lens" data-product-zoom-lens aria-hidden="true"></span><span class="product-gallery__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5M10.5 7.5v6M7.5 10.5h6"></path></svg></span></button>{% endif %}</div>
+      <div class="product-gallery__zoom-pane" data-product-zoom-pane aria-hidden="true"></div>
     </div>
     <div class="product-info">
-      <p class="eyebrow">{{ product.vendor }} essentials</p>
-      <h1>{{ product.title }}</h1>
-      <a class="product-review-anchor" href="#product-reviews">Reviews</a>
-      <div class="product-price"><span data-product-price>{{ current_variant.price | money }}</span>{% if discount_percent > 0 %}<s data-product-compare>{{ current_variant.compare_at_price | money }}</s><span class="product-price__save" data-product-savings>Save <span data-product-savings-value>{{ discount_percent }}</span>%</span>{% else %}<s data-product-compare hidden></s><span class="product-price__save" data-product-savings hidden></span>{% endif %}</div>
+      <p class="eyebrow">{{ 'products.product.essentials' | t }}</p>
+      <h1 data-product-title data-base-title="{{ product.title | escape }}">{{ product.title }}</h1>
+      <a class="product-review-anchor" href="#product-reviews" aria-label="Read product reviews">{% if rating_value != blank %}<span class="product-review-anchor__stars" aria-hidden="true">★★★★★</span><span>{{ rating_value }}</span>{% if rating_count != blank %}<span>({{ rating_count }})</span>{% endif %}{% else %}{{ 'products.product.reviews' | t }}{% endif %}</a>
+      {%- assign pdp_ship_thresh = settings.cart_progress_threshold | default: 60 | times: 100 | round -%}
+      <div class="product-price"><span data-product-price>{{ current_variant.price | money }}</span>{% if discount_percent > 0 %}<s data-product-compare>{{ current_variant.compare_at_price | money }}</s><span class="product-price__save" data-product-savings>{{ 'products.product.save' | t }} <span data-product-savings-value>{{ discount_percent }}</span>%</span>{% else %}<s data-product-compare hidden></s><span class="product-price__save" data-product-savings hidden></span>{% endif %}<span class="product-free-shipping-row" data-product-free-shipping{% unless pdp_ship_thresh > 0 and current_variant.price >= pdp_ship_thresh %} hidden{% endunless %}><span class="product-free-shipping"><span aria-hidden="true">✓</span> {% if request.locale.iso_code contains 'zh' %}美国包邮{% else %}Free US Shipping{% endif %}</span></span></div>
       {% form 'product', product, data-product-form: '', data-product-installments: '' %}
         {% capture payment_terms %}{{ form | payment_terms }}{% endcapture %}
         <div class="product-installments"{% if payment_terms == blank %} hidden{% endif %}>{{ payment_terms }}</div>
-        {% unless product.has_only_default_variant %}<div class="variant-options">
+        {% unless product.has_only_default_variant %}<div class="variant-options" data-product-options-target>
           {% for option in product.options_with_values %}
             {% assign option_index = forloop.index0 %}{% assign option_name = option.name | downcase %}
-            <fieldset class="product-option{% if option_name == 'color' or option_name == 'colour' %} product-option--color{% endif %}" data-option-group data-option-index="{{ option_index }}" data-option-name="{{ option.name | escape }}">
-              <legend><span>Select {{ option.name }} <span data-option-label>{{ current_variant.options[option_index] }}</span></span>{% if option_name contains 'size' %}<button class="size-guide-trigger" type="button" data-size-guide-open aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m14.5 4.5 5 5L8 21H3v-5Z"></path><path d="m13 6 5 5M11 8l2 2M8 11l2 2M5 14l2 2"></path></svg>Fit &amp; Size Guide</button>{% endif %}</legend>
+            {% assign current_opt_val = current_variant.options[option_index] %}
+            <fieldset class="product-option{% if option_name contains 'color' or option_name contains 'colour' %} product-option--color{% elsif option_name contains 'package' or option_name contains 'pack' %} product-option--package{% endif %}" data-option-group data-option-index="{{ option_index }}" data-option-name="{{ option.name | escape }}">
+              <legend><span>{{ 'products.product.select' | t }} {% render 'i18n', text: option.name %} <span data-option-label>{% render 'i18n', text: current_opt_val %}</span></span>{% if option_name contains 'size' or option_name contains 'weight' %}<button class="size-guide-trigger" type="button" data-size-guide-open aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m14.5 4.5 5 5L8 21H3v-5Z"></path><path d="m13 6 5 5M11 8l2 2M8 11l2 2M5 14l2 2"></path></svg>{{ 'products.product.size_guide' | t }}</button>{% endif %}</legend>
               <div class="product-option__values">
                 {% for value in option.values %}
                   {% assign option_value = value.name | default: value %}
                   {% assign option_image = false %}
-                  {% if option_name == 'color' or option_name == 'colour' %}{% for variant in product.variants %}{% if variant.options[option_index] == option_value and variant.featured_image %}{% assign option_image = variant.featured_image %}{% break %}{% endif %}{% endfor %}{% endif %}
-                  <label class="product-option__choice{% if option_image %} product-option__choice--image{% endif %}">
-                    <input type="radio" name="options[{{ option.name | escape }}]" value="{{ option_value | escape }}" data-product-option{% if current_variant.options[option_index] == option_value %} checked{% endif %}>
-                    <span class="product-option__tile">{% if option_image %}<img src="{{ option_image | image_url: width: 180 }}" width="90" height="120" alt="{{ option_value | escape }}" loading="lazy">{% endif %}<span>{{ option_value }}</span></span>
+                  {% if option_name contains 'color' or option_name contains 'colour' %}{% for variant in product.variants %}{% if variant.options[option_index] == option_value and variant.featured_image %}{% assign option_image = variant.featured_image %}{% break %}{% endif %}{% endfor %}{% endif %}
+                  {%- assign option_value_exists = true -%}
+                  {%- assign option_value_available = false -%}
+                  {%- if option_index > 0 -%}
+                    {%- assign option_value_exists = false -%}
+                    {%- for variant in product.variants -%}
+                      {%- if variant.options[option_index] == option_value -%}
+                        {%- assign prefix_match = true -%}
+                        {%- for prev_idx in (0..option_index) -%}
+                          {%- if prev_idx < option_index and variant.options[prev_idx] != current_variant.options[prev_idx] -%}
+                            {%- assign prefix_match = false -%}
+                            {%- break -%}
+                          {%- endif -%}
+                        {%- endfor -%}
+                        {%- if prefix_match -%}
+                          {%- assign option_value_exists = true -%}
+                          {%- if variant.available -%}{%- assign option_value_available = true -%}{%- break -%}{%- endif -%}
+                        {%- endif -%}
+                      {%- endif -%}
+                    {%- endfor -%}
+                  {%- else -%}
+                    {%- for variant in product.variants -%}{%- if variant.options[option_index] == option_value and variant.available -%}{%- assign option_value_available = true -%}{%- break -%}{%- endif -%}{%- endfor -%}
+                  {%- endif -%}
+                  <label class="product-option__choice{% if option_image %} product-option__choice--image{% endif %}"{% unless option_value_exists %} hidden{% endunless %}>
+                    <input type="radio" name="options[{{ option.name | escape }}]" value="{{ option_value | escape }}" data-product-option{% if current_variant.options[option_index] == option_value %} checked{% endif %}{% unless option_value_exists %} disabled{% endunless %}{% if option_value_exists and option_value_available == false %} aria-describedby="SoldOutHint-{{ section.id }}"{% endif %}>
+                    <span class="product-option__tile">{% if option_image %}<img src="{{ option_image | image_url: width: 180 }}" width="90" height="120" alt="{% render 'i18n', text: option_value %}" loading="lazy">{% endif %}<span>{% render 'i18n', text: option_value %}</span></span>
                   </label>
                 {% endfor %}
               </div>
+              {% if option_name contains 'color' or option_name contains 'colour' %}<div class="product-pack-includes" data-pack-includes hidden></div>{% endif %}
             </fieldset>
           {% endfor %}
+          <span id="SoldOutHint-{{ section.id }}" class="visually-hidden">{{ 'products.product.sold_out' | t }}</span>
         </div>{% endunless %}
         <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
-        <div class="product-purchase"><label class="quantity-label">Quantity<span class="product-quantity"><button type="button" data-product-quantity="-1" aria-label="Decrease quantity">−</button><input class="quantity-input" type="number" name="quantity" min="1" value="1" aria-label="Quantity"><button type="button" data-product-quantity="1" aria-label="Increase quantity">+</button></span></label><button class="button button--dark button--full" type="submit" data-product-submit{% unless current_variant.available %} disabled{% endunless %}>{% if current_variant.available %}Add to bag{% else %}Sold out{% endif %}</button></div>
+        <div class="product-purchase" data-product-purchase><div class="quantity-label"><label for="Quantity-{{ section.id }}">{{ 'products.product.quantity' | t }}</label><span class="product-quantity" role="group" aria-label="Quantity"><button type="button" data-product-quantity="-1" aria-label="Decrease quantity">−</button><input class="quantity-input" id="Quantity-{{ section.id }}" type="number" name="quantity" min="1" value="1"><button type="button" data-product-quantity="1" aria-label="Increase quantity">+</button></span></div><button class="button button--dark button--full" type="submit" data-product-submit{% unless current_variant.available %} disabled{% endunless %}>{% if current_variant.available %}{{ 'products.product.add_to_cart' | t }}{% else %}{{ 'products.product.sold_out' | t }}{% endif %}</button></div>
         {% if product.available %}
-          <div class="product-payment-buttons"><button class="button button--danger button--full" type="button" data-product-buy-now>Buy now</button></div>
+          <div class="product-payment-buttons"><button class="button button--danger button--full" type="button" data-product-buy-now>{{ 'products.product.buy_now' | t }}</button></div>
         {% endif %}
         <p class="product-availability" data-product-availability role="status" aria-live="polite"></p>
       {% endform %}
-      <div class="product-promise"><span>✓</span><p>Soft, breathable comfort with easy returns and free shipping over $75.</p></div>
+      {%- assign is_zh_pdp = false -%}{%- if request.locale.iso_code contains 'zh' -%}{%- assign is_zh_pdp = true -%}{%- endif -%}
+      <div class="product-promise"><span>✓</span><p>{% if is_zh_pdp %}柔软亲肤透气，支持无忧退换{% if settings.cart_progress_threshold > 0 %}，订单满 {{ settings.cart_progress_threshold | times: 100 | money_without_trailing_zeros }} 免运费{% endif %}。{% else %}{{ 'products.product.promise_base' | t }}{% if settings.cart_progress_threshold > 0 %} {{ 'products.product.promise_shipping' | t }} {{ settings.cart_progress_threshold | times: 100 | money_without_trailing_zeros }}{% endif %}.{% endif %}</p></div>
     </div>
   </div>
-  <section class="product-details" aria-labelledby="product-details-title"><p class="eyebrow">Made for everyday comfort</p><h2 id="product-details-title">Product details</h2><div class="product-description rte">{{ product.description }}</div></section>
+  <aside class="product-sticky-atc" data-product-sticky-atc aria-hidden="true" aria-label="Product purchase options">
+    <div class="product-sticky-atc__inner">
+      <div class="product-sticky-atc__product">
+        <div class="product-sticky-atc__media">{% if main_image %}<img data-product-sticky-image src="{{ main_image | image_url: width: 180 }}" width="90" height="112" alt="{{ main_image.alt | default: product.title | escape }}">{% endif %}</div>
+        <div class="product-sticky-atc__details">
+          <strong class="product-sticky-atc__title" data-product-sticky-title>{{ product.title }}</strong>
+          <span class="product-sticky-atc__variant" data-product-sticky-variant>{% unless current_variant.title == 'Default Title' %}{{ current_variant.title }}{% endunless %}</span>
+          <span class="product-sticky-atc__rating{% unless rating_value != blank %} is-empty{% endunless %}" data-product-sticky-rating{% unless rating_value != blank %} hidden{% endunless %}><span aria-hidden="true">★★★★★</span> <b>{{ rating_value }}</b>{% if rating_count != blank %}<small>({{ rating_count }})</small>{% endif %}</span>
+          <span class="product-sticky-atc__price"><strong data-product-sticky-price>{{ current_variant.price | money }}</strong><s data-product-sticky-compare{% unless discount_percent > 0 %} hidden{% endunless %}>{% if discount_percent > 0 %}{{ current_variant.compare_at_price | money }}{% endif %}</s><em data-product-sticky-savings{% unless discount_percent > 0 %} hidden{% endunless %}>{% if discount_percent > 0 %}{{ 'products.product.save' | t }} {{ discount_percent }}%{% endif %}</em></span>
+        </div>
+      </div>
+      <button class="button button--dark product-sticky-atc__button" type="button" data-product-sticky-button aria-label="Return to product options">{{ 'products.product.add_to_cart' | t }}</button>
+    </div>
+  </aside>
+  <section class="product-details" aria-label="{{ 'products.product.details' | t }}">
+    <div class="product-description rte">{{ product.description }}</div>
+  </section>
   {% if product.images.size > 0 %}
     <section class="product-photo-gallery" aria-labelledby="ProductPhotoGalleryTitle">
-      <header class="product-photo-gallery__header"><div><p class="eyebrow">A closer look</p><h2 id="ProductPhotoGalleryTitle">Product gallery</h2></div><div class="product-photo-gallery__controls"><span>{{ product.images.size }} photos</span><button type="button" data-product-gallery-scroll="-1" aria-label="Previous product images" disabled><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg></button><button type="button" data-product-gallery-scroll="1" aria-label="Next product images"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></button></div></header>
+      <header class="product-photo-gallery__header"><div><p class="eyebrow">{{ 'products.product.gallery_eyebrow' | t }}</p><h2 id="ProductPhotoGalleryTitle">{{ 'products.product.gallery' | t }}</h2></div><div class="product-photo-gallery__controls"><span>{{ product.images.size }} {{ 'products.product.photos' | t }}</span><button type="button" data-product-gallery-scroll="-1" aria-label="Previous product images" disabled><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg></button><button type="button" data-product-gallery-scroll="1" aria-label="Next product images"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></button></div></header>
       <div class="product-photo-gallery__rail" data-product-gallery-rail tabindex="0" aria-label="Scrollable product images">
-        {% for image in product.images %}<button class="product-photo-gallery__card" type="button" data-product-gallery-open data-src="{{ image | image_url: width: 2200 }}" data-image-id="{{ image.id }}" data-alt="{{ image.alt | default: product.title | escape }}" aria-label="Enlarge image {{ forloop.index }} of {{ product.images.size }}"><img src="{{ image | image_url: width: 720 }}" width="720" height="900" alt="{{ image.alt | default: product.title | escape }}" loading="lazy"><span>View {{ forloop.index | prepend: '0' }}</span></button>{% endfor %}
+        {% for image in product.images %}<button class="product-photo-gallery__card" type="button" data-product-gallery-open data-src="{{ image | image_url: width: 2200 }}" data-image-id="{{ image.id }}" data-alt="{{ image.alt | default: product.title | escape }}" aria-label="Enlarge image {{ forloop.index }} of {{ product.images.size }}"><img src="{{ image | image_url: width: 500 }}" width="500" height="625" alt="{{ image.alt | default: product.title | escape }}" loading="lazy" decoding="async"><span>{{ 'products.product.view' | t }} {{ forloop.index | prepend: '0' }}</span></button>{% endfor %}
       </div>
-      <p class="product-photo-gallery__hint">Scroll to explore · Select an image to enlarge</p>
+      <p class="product-photo-gallery__hint">{{ 'products.product.scroll_hint' | t }}</p>
     </section>
   {% endif %}
   <script type="application/json" data-product-json>{{ product | json }}</script>
   <dialog class="product-lightbox" data-product-lightbox aria-labelledby="ProductLightboxTitle">
     <div class="product-lightbox__panel">
       <header><div><h2 id="ProductLightboxTitle">{{ product.title }}</h2><span data-product-lightbox-count></span></div><button class="icon-button" type="button" data-product-lightbox-close aria-label="Close enlarged image">&times;</button></header>
-      <div class="product-lightbox__stage"><button type="button" data-product-lightbox-nav="-1" aria-label="Previous image"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg></button><img data-product-lightbox-image src="{{ main_image | image_url: width: 2200 }}" width="{{ main_image.width }}" height="{{ main_image.height }}" alt="{{ main_image.alt | default: product.title | escape }}"><button type="button" data-product-lightbox-nav="1" aria-label="Next image"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></button></div>
+      <div class="product-lightbox__stage"><button type="button" data-product-lightbox-nav="-1" aria-label="Previous image"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg></button><div class="product-lightbox__viewport" data-product-lightbox-viewport><img data-product-lightbox-image src="{{ main_image | image_url: width: 2200 }}" width="{{ main_image.width }}" height="{{ main_image.height }}" alt="{{ main_image.alt | default: product.title | escape }}" draggable="false"></div><button type="button" data-product-lightbox-nav="1" aria-label="Next image"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></button></div>
     </div>
   </dialog>
 </section>

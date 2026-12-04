@@ -1,34 +1,137 @@
-<header class="site-header{% if template.name == 'index' %} site-header--home{% else %} site-header--solid{% endif %}" data-header>
+<header class="site-header site-header--solid{% if template.name == 'index' %} site-header--home{% endif %}" data-header>
   <div class="site-header__inner">
     <button class="menu-toggle icon-button" data-menu-toggle aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+    {% assign primary_menu = section.settings.menu | default: linklists['main-menu'] %}
     <nav class="site-nav site-nav--left" data-mobile-nav aria-label="Main navigation">
+      {% if section.settings.use_storefront_menu and primary_menu != blank %}
+        {% for link in primary_menu.links %}
+          {% if link.links != blank %}
+            <div class="nav-mega nav-mega--secondary" data-nav-mega>
+              <a class="nav-mega__trigger" href="{{ link.url }}" aria-haspopup="true" aria-expanded="false">{{ link.title }}</a>
+              <div class="mega-menu mega-menu--secondary" aria-label="{{ link.title | escape }}">
+                <div class="mega-menu__mobile-section">
+                  <button class="mega-menu__section-trigger" type="button" data-mobile-submenu-toggle aria-expanded="true">{{ link.title }} <span aria-hidden="true">⌃</span></button>
+                  <div class="mega-menu__mobile-links is-open" data-mobile-submenu>
+                    {% for child_link in link.links %}<a href="{{ child_link.url }}">{{ child_link.title }}</a>{% endfor %}
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% else %}
+            <a class="nav-mega nav-mega--simple" href="{{ link.url }}">{{ link.title }}</a>
+          {% endif %}
+        {% endfor %}
+      {% else %}
+      {%- comment -%} Built-in Mojioo navigation. Collections with no products are hidden automatically. {%- endcomment -%}
+      {% liquid
+        assign all_url = routes.all_products_collection_url
+        assign c_new = collections['new-arrivals']
+        assign c_best = collections['bestsellers']
+        assign c_matching = collections['matching-sets']
+        assign c_pet = collections['pet-outfit-sets']
+        assign c_parent = collections['pet-parent-outfits']
+        assign c_travel = collections['pet-travel-gear']
+        assign c_tools = collections['crocheting-knitting-tools']
+        assign c_beginner = collections['beginner-friendly']
+        assign c_intermediate = collections['intermediate']
+        assign c_advanced = collections['advanced-custom']
+        assign c_tutorial = collections['tutorials-patterns']
+        assign learn_blog = blogs['free-beginner-course']
+        assign news_blog = blogs['news']
+      %}
       <div class="nav-mega nav-mega--underwear" data-nav-mega>
-        <a class="nav-mega__trigger" href="{{ routes.all_products_collection_url }}" aria-haspopup="true" aria-expanded="false">Underwear</a>
-        <div class="mega-menu mega-menu--underwear" aria-label="Underwear collections">
-          <div class="mega-menu__feature"><p class="eyebrow">Featured Collection</p><a href="{{ collections['best-sellers-2026'].url | default: routes.all_products_collection_url }}">Best Sellers</a><a href="{{ collections['new-arrivals-2026'].url | default: routes.all_products_collection_url }}">New Arrivals</a><a href="{{ collections['seasonal-picks'].url | default: routes.all_products_collection_url }}">Seasonal Picks</a><a href="/pages/engineering-lab">Nuage Engineering Lab</a></div>
-          <div class="mega-menu__mobile-section"><button class="mega-menu__section-trigger" type="button" data-mobile-submenu-toggle aria-expanded="true">Shop by Style <span aria-hidden="true">⌃</span></button><p class="eyebrow mega-menu__desktop-label">Shop by Style</p><div class="mega-menu__mobile-links is-open" data-mobile-submenu><a href="{{ routes.all_products_collection_url }}">Shop All Collection</a><a href="{{ collections['mid-rise-brief'].url | default: routes.all_products_collection_url }}">Brief</a><a href="{{ collections['high-rise-2026'].url | default: collections['high-rise'].url | default: routes.all_products_collection_url }}">High Rise</a><a href="{{ collections['bikini-2026'].url | default: routes.all_products_collection_url }}">Bikini</a><a href="{{ collections['cheeky'].url | default: routes.all_products_collection_url }}">Cheeky</a><a href="{{ collections['hipster'].url | default: routes.all_products_collection_url }}">Hipster</a></div></div>
-          <div class="mega-menu__mobile-section"><button class="mega-menu__section-trigger" type="button" data-mobile-submenu-toggle aria-expanded="false">Shop by Solution <span aria-hidden="true">⌄</span></button><p class="eyebrow mega-menu__desktop-label">Shop by Solution</p><div class="mega-menu__mobile-links" data-mobile-submenu><a href="{{ collections['no-vpls'].url | default: routes.all_products_collection_url }}">No VPLs</a><a href="{{ collections['no-wedgies'].url | default: routes.all_products_collection_url }}">No Wedgies</a><a href="{{ collections['anticamel-toe'].url | default: routes.all_products_collection_url }}">Anti Camel Toe</a><a href="{{ collections['breathable-all-day'].url | default: routes.all_products_collection_url }}">Breathable All Day</a><a href="{{ collections['no-digging'].url | default: routes.all_products_collection_url }}">No Digging</a><a href="{{ collections['no-rolling'].url | default: routes.all_products_collection_url }}">No Rolling</a></div></div>
-          {% liquid
-            assign nucloud_image = section.settings.menu_nucloud_image | default: images['1_763bf3bd-c2eb-43a0-b7ab-892c79908c2d.jpg'] | default: collections['2026-nucloud'].image | default: collections['2026-nucloud'].products.first.featured_image
-            assign nuair_image = section.settings.menu_nuair_image | default: images['Untitled_design_38_1fbb0b2c-56f2-4c22-83d0-0c7c03db2d1a.jpg'] | default: collections['2026-nuair'].image | default: collections['2026-nuair'].products.first.featured_image
-          %}
-          <a class="mega-menu__tile{% if nucloud_image != blank %} mega-menu__tile--image{% endif %}" href="{{ collections['2026-nucloud'].url | default: routes.all_products_collection_url }}">{% if nucloud_image != blank %}<img src="{{ nucloud_image | image_url: width: 500 }}" width="340" height="410" alt="" loading="lazy">{% endif %}<span>NuCloud<small>Explore collection →</small></span></a>
-          <a class="mega-menu__tile mega-menu__tile--air{% if nuair_image != blank %} mega-menu__tile--image{% endif %}" href="{{ collections['2026-nuair'].url | default: routes.all_products_collection_url }}">{% if nuair_image != blank %}<img src="{{ nuair_image | image_url: width: 500 }}" width="340" height="410" alt="" loading="lazy">{% endif %}<span>NuAir<small>Explore collection →</small></span></a>
+        <a class="nav-mega__trigger" href="{{ all_url }}" aria-haspopup="true" aria-expanded="false">Shop</a>
+        <div class="mega-menu mega-menu--underwear" aria-label="Shop crochet kits">
+          <div class="mega-menu__feature">
+            <p class="eyebrow">Featured</p>
+            {% if c_new.products_count > 0 %}<a href="{{ c_new.url }}">New Arrivals</a>{% endif %}
+            {% if c_best.products_count > 0 %}<a href="{{ c_best.url }}">Bestsellers</a>{% endif %}
+            {% if c_beginner.products_count > 0 %}<a href="{{ c_beginner.url }}">Beginner Friendly</a>{% endif %}
+            <a href="{{ all_url }}">Shop All Kits</a>
+          </div>
+          <div class="mega-menu__mobile-section">
+            <button class="mega-menu__section-trigger" type="button" data-mobile-submenu-toggle aria-expanded="true">Shop by Category <span aria-hidden="true">⌃</span></button>
+            <p class="eyebrow mega-menu__desktop-label">Shop by Category</p>
+            <div class="mega-menu__mobile-links is-open" data-mobile-submenu>
+              {% if c_matching.products_count > 0 %}<a href="{{ c_matching.url }}">Matching Pet &amp; Owner Sets</a>{% endif %}
+              {% if c_pet.products_count > 0 %}<a href="{{ c_pet.url }}">Dog Sweater Kits</a>{% endif %}
+              {% if c_parent.products_count > 0 %}<a href="{{ c_parent.url }}">Pet Parent Wear</a>{% endif %}
+              {% if c_travel.products_count > 0 %}<a href="{{ c_travel.url }}">Pet Travel Gear</a>{% endif %}
+              {% if c_tools.products_count > 0 %}<a href="{{ c_tools.url }}">Tools &amp; Yarn</a>{% endif %}
+              {% if c_tutorial.products_count > 0 %}<a href="{{ c_tutorial.url }}">Patterns &amp; Tutorials</a>{% endif %}
+            </div>
+          </div>
+          <div class="mega-menu__mobile-section">
+            <button class="mega-menu__section-trigger" type="button" data-mobile-submenu-toggle aria-expanded="false">Shop by Skill <span aria-hidden="true">⌄</span></button>
+            <p class="eyebrow mega-menu__desktop-label">Shop by Skill</p>
+            <div class="mega-menu__mobile-links" data-mobile-submenu>
+              {% if c_beginner.products_count > 0 %}<a href="{{ c_beginner.url }}">Beginner Friendly</a>{% endif %}
+              {% if c_intermediate.products_count > 0 %}<a href="{{ c_intermediate.url }}">Intermediate</a>{% endif %}
+              {% if c_advanced.products_count > 0 %}<a href="{{ c_advanced.url }}">Advanced &amp; Custom</a>{% endif %}
+            </div>
+          </div>
+          <a class="mega-menu__tile mega-menu__tile--image" href="{{ c_matching.url | default: all_url }}">
+            <img src="{{ 'collection-matching.webp' | asset_url }}" width="340" height="410" alt="Matching pet and owner crochet kits" loading="lazy">
+            <span>Matching Sets<small>Shop the look together →</small></span>
+          </a>
+          <a class="mega-menu__tile mega-menu__tile--air mega-menu__tile--image" href="{{ c_beginner.url | default: all_url }}">
+            <img src="{{ 'collection-beginner.webp' | asset_url }}" width="340" height="410" alt="Beginner friendly crochet kits" loading="lazy">
+            <span>Start Here<small>Beginner video tutorials →</small></span>
+          </a>
         </div>
       </div>
-      <div class="nav-mega nav-mega--secondary" data-nav-mega><a class="nav-mega__trigger" href="{{ collections['bras-2026'].url | default: routes.all_products_collection_url }}" aria-haspopup="true" aria-expanded="false">Bra &amp; Bralettes</a><div class="mega-menu mega-menu--secondary" aria-label="Bra and bralette collections"><div class="mega-menu__mobile-section"><button class="mega-menu__section-trigger" type="button" data-mobile-submenu-toggle aria-expanded="false">Shop All Bras <span aria-hidden="true">⌃</span></button><div class="mega-menu__mobile-links" data-mobile-submenu><a href="{{ collections['bras-2026'].url | default: routes.all_products_collection_url }}">Shop All Bras</a><a href="{{ collections['bras-2026'].url | default: routes.all_products_collection_url }}?sort_by=best-selling">Best Selling Bras</a><a href="{{ collections['bras-2026'].url | default: routes.all_products_collection_url }}?sort_by=price-ascending">Lowest Prices</a></div></div></div></div>
-      <div class="nav-mega nav-mega--secondary" data-nav-mega><a class="nav-mega__trigger" href="{{ collections['apparel2026'].url | default: routes.all_products_collection_url }}" aria-haspopup="true" aria-expanded="false">Apparel</a><div class="mega-menu mega-menu--secondary" aria-label="Apparel collections"><div class="mega-menu__mobile-section"><button class="mega-menu__section-trigger" type="button" data-mobile-submenu-toggle aria-expanded="false">Shop All Apparel <span aria-hidden="true">⌃</span></button><div class="mega-menu__mobile-links" data-mobile-submenu><a href="{{ collections['apparel2026'].url | default: routes.all_products_collection_url }}">Shop All Apparel</a><a href="{{ collections['apparel2026'].url | default: routes.all_products_collection_url }}?sort_by=best-selling">Best Sellers</a><a href="{{ collections['apparel2026'].url | default: routes.all_products_collection_url }}?sort_by=price-ascending">Lowest Prices</a></div></div></div></div>
-      <a class="nav-mega nav-mega--simple" href="{{ collections['accessories-2026'].url | default: routes.all_products_collection_url }}">Accessories</a>
-      {% assign sale_collection = collections['sale-2026'] %}
-      <div class="nav-mega nav-mega--sale" data-nav-mega><a class="site-nav__sale nav-mega__trigger" href="{{ sale_collection.url | default: routes.all_products_collection_url }}" aria-haspopup="true" aria-expanded="false">Last Chance</a><div class="mega-menu mega-menu--sale" aria-label="Last Chance offers"><div><p class="eyebrow">Last Chance</p><a href="{{ sale_collection.url | default: routes.all_products_collection_url }}">Shop all sale</a><a href="{{ sale_collection.url | default: routes.all_products_collection_url }}?sort_by=price-ascending">Lowest prices</a><a href="{{ sale_collection.url | default: routes.all_products_collection_url }}?sort_by=best-selling">Sale best sellers</a></div><div class="mega-menu__sale-products"><p class="eyebrow">Final markdowns</p>{% if sale_collection != blank %}{% for product in sale_collection.products limit: 4 %}<a class="sale-product-link" href="{{ product.url }}">{% if product.featured_image %}<img src="{{ product.featured_image | image_url: width: 120 }}" width="120" height="150" alt="" loading="lazy">{% endif %}<span>{{ product.title }}<small>{{ product.price | money }}</small></span></a>{% endfor %}{% else %}<a href="{{ routes.all_products_collection_url }}">Explore all products</a>{% endif %}</div></div></div>
-      <div class="mobile-featured-collection"><p class="mobile-featured-collection__title">Featured Collection</p><div class="mobile-featured-collection__grid">{% assign featured_handles = 'best-sellers-2026,new-arrivals-2026' | split: ',' %}{% for featured_handle in featured_handles %}{% assign featured_collection = collections[featured_handle] %}{% if featured_collection != blank %}{% assign featured_image = featured_collection.image | default: featured_collection.products.first.featured_image %}<a href="{{ featured_collection.url }}">{% if featured_image %}<img src="{{ featured_image | image_url: width: 720 }}" width="720" height="540" alt="{{ featured_collection.title | escape }}" loading="lazy">{% endif %}<span>{{ featured_collection.title }}</span></a>{% endif %}{% endfor %}</div><div class="mobile-featured-collection__links"><a href="{{ collections['seasonal-picks'].url | default: routes.all_products_collection_url }}">Seasonal Picks</a><a href="/pages/engineering-lab">Nuage Engineering Lab</a></div></div>
+      <div class="nav-mega nav-mega--underwear" data-nav-mega>
+        <a class="nav-mega__trigger" href="{{ learn_blog.url | default: '/blogs/free-beginner-course' }}" aria-haspopup="true" aria-expanded="false">Learn</a>
+        <div class="mega-menu mega-menu--learn" aria-label="Learn to crochet">
+          <div class="mega-menu__feature">
+            <p class="eyebrow">Learn to Crochet</p>
+            <a href="/blogs/free-beginner-course">Free Beginner Course</a>
+            <a href="/blogs/full-project-courses">Full Project Tutorials</a>
+            <a href="/blogs/stitch-library">Stitch Library</a>
+            <a href="/pages/whats-in-the-kit">What's in the Kit</a>
+          </div>
+          <div class="mega-menu__mobile-section">
+            <button class="mega-menu__section-trigger" type="button" data-mobile-submenu-toggle aria-expanded="true">Inspiration <span aria-hidden="true">⌃</span></button>
+            <p class="eyebrow mega-menu__desktop-label">Inspiration</p>
+            <div class="mega-menu__mobile-links is-open" data-mobile-submenu>
+              <a href="/blogs/crafts-products">Crochet Guides</a>
+              <a href="/blogs/styling-ideas">Styling Ideas</a>
+              <a href="/blogs/pet-life">Pet Life</a>
+              <a href="/pages/yarn-care-guide">Yarn Care Guide</a>
+            </div>
+          </div>
+          <a class="mega-menu__tile mega-menu__tile--image mega-menu__tile--wide" href="/blogs/free-beginner-course">
+            <img src="{{ 'mojioo-tutorial.webp' | asset_url }}" width="420" height="236" alt="Crochet video tutorial on a phone" loading="lazy">
+            <span>Watch &amp; Make<small>Every kit comes with step-by-step video →</small></span>
+          </a>
+        </div>
+      </div>
+      <a class="nav-mega nav-mega--simple" href="/pages/about-us">Our Story</a>
+      {% if news_blog != blank %}<a class="nav-mega nav-mega--simple" href="{{ news_blog.url }}">Journal</a>{% endif %}
+      <div class="mobile-featured-collection">
+        <p class="mobile-featured-collection__title">Featured</p>
+        <div class="mobile-featured-collection__grid">
+          <a href="{{ c_matching.url | default: all_url }}"><img src="{{ 'collection-matching.webp' | asset_url }}" width="720" height="540" alt="Matching crochet kits" loading="lazy"><span>Matching Sets</span></a>
+          <a href="{{ c_beginner.url | default: all_url }}"><img src="{{ 'collection-beginner.webp' | asset_url }}" width="720" height="540" alt="Beginner crochet kits" loading="lazy"><span>Beginner Friendly</span></a>
+        </div>
+        <div class="mobile-featured-collection__links">
+          <a href="{{ all_url }}">Shop All Kits</a>
+          <a href="/blogs/free-beginner-course">Free Beginner Course</a>
+        </div>
+      </div>
+      {% endif %}
     </nav>
-    <a class="brand" href="{{ routes.root_url }}" aria-label="{{ shop.name }}"><img class="brand-logo brand-logo--light" src="{{ 'new-white-logo.png' | asset_url }}" width="1091" height="1146" alt="Nuage"><img class="brand-logo brand-logo--dark" src="{{ 'new-black-logo.png' | asset_url }}" width="1091" height="1054" alt="Nuage"></a>
-    <nav class="site-nav site-nav--right" aria-label="Store actions"><button class="icon-button" data-search-toggle aria-label="Search" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button><button class="icon-button currency-trigger" data-currency-toggle aria-label="Select currency"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg></button><a class="icon-button account-trigger" href="{{ routes.account_url }}" aria-label="Sign in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></a><button class="icon-button cart-trigger" data-cart-open aria-label="Cart ({{ cart.item_count }} items)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg><sup data-cart-count>{{ cart.item_count }}</sup></button></nav>
+    <a class="brand" href="{{ routes.root_url }}" aria-label="{{ shop.name }}">{% render 'brand-logo', variant: 'dark', class: 'brand-logo brand-logo--dark' %}</a>
+    <nav class="site-nav site-nav--right" aria-label="Store actions">
+      <button class="icon-button" data-search-toggle aria-label="Search" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button>
+      <button class="icon-button currency-trigger" data-currency-toggle aria-label="Select currency"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg></button>
+      <a class="icon-button account-trigger" href="{{ routes.account_url }}" aria-label="Sign in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></a>
+      <button class="icon-button cart-trigger" data-cart-open aria-label="Cart ({{ cart.item_count }} items)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10"></path><path d="m3 10 2-6h14l2 6"></path><path d="M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"></path><path d="M10 20v-5h4v5"></path></svg><sup data-cart-count{% if cart.item_count == 0 %} hidden{% endif %}>{{ cart.item_count }}</sup></button>
+    </nav>
   </div>
-  <div class="currency-panel" data-currency-panel aria-hidden="true">{% form 'localization', id: 'HeaderCurrencyForm', class: 'currency-form' %}<label for="HeaderCountry">Country and currency</label><select id="HeaderCountry" name="country_code" data-currency-select>{% for country in localization.available_countries %}<option value="{{ country.iso_code }}"{% if country.iso_code == localization.country.iso_code %} selected{% endif %}>{{ country.name }} · {{ country.currency.iso_code }}</option>{% endfor %}</select>{% endform %}</div>
-  <div class="search-panel" data-search-panel aria-hidden="true"><form action="{{ routes.search_url }}" method="get" role="search" data-search-form><label for="SearchInput">Search products</label><input id="SearchInput" name="q" type="search" placeholder="Search products..." autocomplete="off" data-predictive-search-input><button class="button button--dark" type="submit">Search</button></form><div class="predictive-results" data-predictive-results aria-live="polite"></div></div>
+  <div class="currency-panel" data-currency-panel aria-hidden="true">{% form 'localization', id: 'HeaderCurrencyForm', class: 'currency-form' %}<label for="HeaderCountry">{{ 'general.country_currency' | t }}</label><select id="HeaderCountry" name="country_code" data-currency-select>{% for country in localization.available_countries %}<option value="{{ country.iso_code }}"{% if country.iso_code == localization.country.iso_code %} selected{% endif %}>{{ country.name }} · {{ country.currency.iso_code }}</option>{% endfor %}</select>{% endform %}</div>
+  <div class="search-panel" data-search-panel aria-hidden="true"><form action="{{ routes.search_url }}" method="get" role="search" data-search-form><label for="SearchInput">{{ 'general.search.search_products' | t }}</label><input id="SearchInput" name="q" type="search" placeholder="{{ 'general.search.search_products' | t }}..." autocomplete="off" data-predictive-search-input><input type="hidden" name="type" value="product,article,page"><button class="button button--dark" type="submit">{{ 'general.search.submit' | t }}</button></form><div class="predictive-results" data-predictive-results aria-live="polite"></div></div>
 </header>
 {% schema %}
-{"name":"Header","settings":[{"type":"header","content":"Underwear 浮动菜单"},{"type":"image_picker","id":"menu_nucloud_image","label":"NuCloud 卡片图片","info":"留空时保留当前系列图片。"},{"type":"image_picker","id":"menu_nuair_image","label":"NuAir 卡片图片","info":"留空时保留当前系列图片。"}]}
+{"name":"Header","settings":[{"type":"checkbox","id":"use_storefront_menu","label":"Use a Shopify menu instead of the built-in navigation","default":false},{"type":"link_list","id":"menu","label":"Shopify menu (optional)"}]}
 {% endschema %}

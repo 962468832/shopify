@@ -1,1 +1,42 @@
-{"current":{"color_ink":"#1d1b1a","color_paper":"#f8f5f2","color_accent":"#f05ba7","color_line":"#ded8d3"},"presets":{"Default":{}}}
+{
+  "current": {
+    "color_ink": "#1B2B7A",
+    "color_paper": "#FFFFFF",
+    "color_accent": "#2D4499",
+    "color_line": "#D9E2F2",
+    "cart_progress_threshold": 100,
+    "cart_progress_label": "You're away from free shipping",
+    "cart_progress_complete_label": "Free shipping unlocked",
+    "sections": {
+      "announcement-bar": {
+        "type": "announcement-bar",
+        "settings": {
+          "default_message": "US Standard Shipping $7.99 · Free on Orders Over $100",
+          "promo_message": "Subscribe & Get Free Shipping on Your First Order",
+          "shipping_message": "Free shipping on orders over [threshold]"
+        }
+      },
+      "header": {
+        "type": "header",
+        "settings": {
+          "use_storefront_menu": false,
+          "menu": ""
+        }
+      },
+      "footer": {
+        "type": "footer",
+        "settings": {
+          "shop_menu": "",
+          "discover_menu": "",
+          "support_menu": "",
+          "shop_heading": "Shop",
+          "discover_heading": "Learn",
+          "support_heading": "Help"
+        }
+      }
+    }
+  },
+  "presets": {
+    "Default": {}
+  }
+}
