@@ -145,20 +145,11 @@
     if (/trio/i.test(packVal)) return 3;
     return 1;
   }
-  function syncSizeLabelNote(variant, current) {
+  function syncSizeLabelNote() {
     const note = root.querySelector('[data-size-label-note]');
     if (!note) return;
-    const sizeIndex = groups.findIndex((g) => /size/i.test(g.dataset.optionName || ''));
-    if (sizeIndex < 0) { note.hidden = true; return; }
-    const sizeVal = String(variant?.options?.[sizeIndex] || current?.[sizeIndex] || '').trim();
-    const key = sizeVal.toUpperCase();
-    const marked = GARMENT_LABEL_MAP[key];
-    const usHint = US_SIZE_HINT_MAP[key] || '';
-    if (!marked) { note.hidden = true; note.textContent = ''; return; }
-    note.textContent = isZh
-      ? `标准美码${usHint ? `（${usHint}）` : ''}，请按平时尺码选购；成衣亚洲水洗标标注为 ${marked} 码，属正常现象。`
-      : `True to US size${usHint ? ` (${usHint})` : ''} — select your usual US size. Garment ships with Asian factory tag ${marked}.`;
-    note.hidden = false;
+    note.hidden = true;
+    note.textContent = '';
   }
   function syncPrice(variant) {
     const compare = root.querySelector('[data-product-compare]');

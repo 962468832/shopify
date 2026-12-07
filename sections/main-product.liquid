@@ -89,20 +89,7 @@
               </div>
               {% if option_name contains 'color' or option_name contains 'colour' %}<div class="product-pack-includes" data-pack-includes hidden></div>{% endif %}
               {% if option_name contains 'size' %}
-                {%- assign cur_sz_up = current_opt_val | strip | upcase -%}
-                {%- assign marked_sz = '' -%}
-                {%- assign cur_us_hint = '' -%}
-                {%- case cur_sz_up -%}
-                  {%- when 'XS' -%}{%- assign marked_sz = 'S' -%}{%- assign cur_us_hint = 'US 0–2' -%}
-                  {%- when 'S' -%}{%- assign marked_sz = 'M' -%}{%- assign cur_us_hint = 'US 2–4' -%}
-                  {%- when 'M' -%}{%- assign marked_sz = 'L' -%}{%- assign cur_us_hint = 'US 4–6' -%}
-                  {%- when 'L' -%}{%- assign marked_sz = 'XL' -%}{%- assign cur_us_hint = 'US 8–10' -%}
-                  {%- when 'XL' -%}{%- assign marked_sz = '2XL' -%}{%- assign cur_us_hint = 'US 12–14' -%}
-                  {%- when '2XL', 'XXL' -%}{%- assign marked_sz = '3XL' -%}{%- assign cur_us_hint = 'US 16–18' -%}
-                  {%- when '3XL', 'XXXL' -%}{%- assign marked_sz = '4XL' -%}
-                  {%- when '4XL' -%}{%- assign marked_sz = '5XL' -%}
-                {%- endcase -%}
-                <p class="product-size-note" data-size-label-note{% if marked_sz == blank %} hidden{% endif %}>{% if marked_sz != blank %}{% if request.locale.iso_code contains 'zh' %}标准美码（{{ cur_us_hint }}），请按平时尺码选购；成衣亚洲水洗标标注为 {{ marked_sz }} 码，属正常现象。{% else %}True to US size{% if cur_us_hint != blank %} ({{ cur_us_hint }}){% endif %} — select your usual US size. Garment ships with Asian factory tag {{ marked_sz }}.{% endif %}{% endif %}</p>
+                <p class="product-size-note" data-size-label-note hidden></p>
               {% endif %}
             </fieldset>
           {% endfor %}
