@@ -183,7 +183,22 @@
     if (exact) return exact;
     if (changedIndex === null) return null;
     const candidates = variants.filter((variant) => variant.options.every((value, index) => index > changedIndex || value === values[index]));
-    return candidates.find((variant) => variant.available) || candidates[0] || null;
+    if (!candidates.length) return null;
+    const score = (variant) => {
+      let matched = 0;
+      for (let i = changedIndex + 1; i < values.length; i++) {
+        if (values[i] != null && variant.options[i] === values[i]) {
+          matched += (i === values.length - 1 ? 4 : 1);
+        }
+      }
+      return matched;
+    };
+    const ranked = [...candidates].sort((a, b) => {
+      const diff = score(b) - score(a);
+      if (diff !== 0) return diff;
+      return Number(Boolean(b.available)) - Number(Boolean(a.available));
+    });
+    return ranked[0] || null;
   }
 
   function progressMessage(totalCents) {
@@ -610,13 +625,16 @@
   }
 
   const GARMENT_LABEL_MAP = { XS: 'S', S: 'M', M: 'L', L: 'XL', XL: '2XL', '2XL': '3XL', XXL: '3XL', '3XL': '4XL', XXXL: '4XL', '4XL': '5XL' };
+  const US_SIZE_HINT_MAP = { XS: 'US 0–2', S: 'US 2–4', M: 'US 4–6', L: 'US 8–10', XL: 'US 12–14', '2XL': 'US 16–18', XXL: 'US 16–18' };
   function formatSizeLabelNote(sizeVal) {
     const clean = String(sizeVal || '').trim();
-    const marked = GARMENT_LABEL_MAP[clean.toUpperCase()];
+    const key = clean.toUpperCase();
+    const marked = GARMENT_LABEL_MAP[key];
+    const usHint = US_SIZE_HINT_MAP[key] || '';
     if (!marked) return '';
     return isZh
-      ? `尺码提示：您选购的 Pielik ${escapeHtml(clean)} 码，成衣水洗标标注为 ${escapeHtml(marked)} 码。`
-      : `Size note: Your Pielik size ${escapeHtml(clean)} comes with a garment label marked ${escapeHtml(marked)}.`;
+      ? `标准美码${usHint ? `（${escapeHtml(usHint)}）` : ''}，请按平时尺码选购；成衣亚洲水洗标标注为 ${escapeHtml(marked)} 码，属正常现象。`
+      : `True to US size${usHint ? ` (${escapeHtml(usHint)})` : ''} — select your usual US size. Garment ships with Asian factory tag ${escapeHtml(marked)}.`;
   }
 
   function renderQuickShopSelection() {
@@ -1208,7 +1226,15 @@
     qs('[data-float-toggle]')?.setAttribute('aria-expanded', String(!collapsed));
     floatEdgeTab?.setAttribute('aria-hidden', String(!collapsed));
   };
-  try { if (localStorage.getItem('pielik:float-bar') === '1') document.documentElement.classList.add('floatbar-collapsed'); } catch (error) {}
+  try {
+    const savedFloatState = localStorage.getItem('pielik:float-bar');
+    const shouldCollapseFloat = savedFloatState === '1' || (savedFloatState === null && window.innerWidth <= 960);
+    if (shouldCollapseFloat) {
+      document.documentElement.classList.add('floatbar-collapsed');
+      qs('[data-float-toggle]')?.setAttribute('aria-expanded', 'false');
+      floatEdgeTab?.setAttribute('aria-hidden', 'false');
+    }
+  } catch (error) {}
   syncFloatBar();
   let floatSyncFrame = 0;
   const scheduleFloatSync = () => {

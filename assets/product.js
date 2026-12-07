@@ -4,7 +4,24 @@
     if (exact) return exact;
     if (changedIndex == null || changedIndex === values.length - 1) return null;
     const candidates = variants.filter((variant) => variant.options.every((value, index) => index > changedIndex || value === values[index]));
-    return candidates.find((variant) => variant.available) || candidates[0] || null;
+    if (!candidates.length) return null;
+    // Preserve user's already-selected choices in later options (e.g. Size when switching Package/Color)
+    const score = (variant) => {
+      let matched = 0;
+      for (let i = changedIndex + 1; i < values.length; i++) {
+        if (values[i] != null && variant.options[i] === values[i]) {
+          // Weight later options (such as Size) higher so Size is preserved across Package switches
+          matched += (i === values.length - 1 ? 4 : 1);
+        }
+      }
+      return matched;
+    };
+    const ranked = [...candidates].sort((a, b) => {
+      const diff = score(b) - score(a);
+      if (diff !== 0) return diff;
+      return Number(Boolean(b.available)) - Number(Boolean(a.available));
+    });
+    return ranked[0] || null;
   }
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = { resolveVariant };
@@ -119,25 +136,48 @@
   };
   const freeShipThreshold = Math.round(Number(window.PielikThemeSettings?.cartProgressThreshold ?? 60) * 100 * (window.PielikMoney?.rate || 1));
   const GARMENT_LABEL_MAP = { XS: 'S', S: 'M', M: 'L', L: 'XL', XL: '2XL', '2XL': '3XL', XXL: '3XL', '3XL': '4XL', XXXL: '4XL', '4XL': '5XL' };
+  const US_SIZE_HINT_MAP = { XS: 'US 0–2', S: 'US 2–4', M: 'US 4–6', L: 'US 8–10', XL: 'US 12–14', '2XL': 'US 16–18', XXL: 'US 16–18' };
+  function getPackCount(variant) {
+    const packIndex = groups.findIndex((g) => /package|pack/i.test(g.dataset.optionName || ''));
+    const packVal = packIndex >= 0 ? String(variant?.options?.[packIndex] || '') : '';
+    const match = packVal.match(/(\d+)\s*[- ]?\s*pack/i);
+    if (match) return Math.max(1, Number(match[1]));
+    if (/trio/i.test(packVal)) return 3;
+    return 1;
+  }
   function syncSizeLabelNote(variant, current) {
     const note = root.querySelector('[data-size-label-note]');
     if (!note) return;
     const sizeIndex = groups.findIndex((g) => /size/i.test(g.dataset.optionName || ''));
     if (sizeIndex < 0) { note.hidden = true; return; }
     const sizeVal = String(variant?.options?.[sizeIndex] || current?.[sizeIndex] || '').trim();
-    const marked = GARMENT_LABEL_MAP[sizeVal.toUpperCase()];
+    const key = sizeVal.toUpperCase();
+    const marked = GARMENT_LABEL_MAP[key];
+    const usHint = US_SIZE_HINT_MAP[key] || '';
     if (!marked) { note.hidden = true; note.textContent = ''; return; }
     note.textContent = isZh
-      ? `尺码提示：您选购的 Pielik ${sizeVal} 码，成衣水洗标标注为 ${marked} 码。`
-      : `Size note: Your Pielik size ${sizeVal} comes with a garment label marked ${marked}.`;
+      ? `标准美码${usHint ? `（${usHint}）` : ''}，请按平时尺码选购；成衣亚洲水洗标标注为 ${marked} 码，属正常现象。`
+      : `True to US size${usHint ? ` (${usHint})` : ''} — select your usual US size. Garment ships with Asian factory tag ${marked}.`;
     note.hidden = false;
   }
   function syncPrice(variant) {
     const compare = root.querySelector('[data-product-compare]');
     const savings = root.querySelector('[data-product-savings]');
+    const perUnit = root.querySelector('[data-product-per-unit]');
     const freeShip = root.querySelector('[data-product-free-shipping]');
     const variantPricing = pricing.details(variant);
     root.querySelector('[data-product-price]').textContent = formatMoney(variantPricing.price);
+    if (perUnit) {
+      const packCount = getPackCount(variant);
+      if (packCount > 1 && variantPricing.price > 0) {
+        const unitMoney = formatMoney(Math.round(variantPricing.price / packCount));
+        perUnit.textContent = isZh ? `（折合 ${unitMoney}/条）` : `(${unitMoney} / pair)`;
+        perUnit.hidden = false;
+      } else {
+        perUnit.textContent = '';
+        perUnit.hidden = true;
+      }
+    }
     compare.hidden = !variantPricing.hasDiscount;
     compare.textContent = variantPricing.hasDiscount ? formatMoney(variantPricing.compareAtPrice) : '';
     savings.hidden = !variantPricing.hasDiscount;
@@ -186,6 +226,7 @@
   syncInstallmentsVisibility();
   function showImage(src, imageId, alt) {
     if (!mainImage || !src) return;
+    mainImage.removeAttribute('srcset');
     mainImage.src = src;
     mainImage.alt = alt || data.title;
     const opener = mainImage.closest('[data-product-gallery-open]');
@@ -211,13 +252,13 @@
       return url.toString();
     } catch { return src; }
   }
+  const canHoverZoom = () => window.innerWidth > 960 && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
   function syncZoomSource(src) {
-    if (!zoomPane || !src) return;
+    if (!zoomPane || !src || !canHoverZoom()) return;
     zoomPane.style.backgroundImage = `url("${highResUrl(src)}")`;
   }
   if (mainImage?.src) syncZoomSource(mainImage.src);
   if (galleryRoot && zoomStage && zoomLens && zoomPane && mainImage) {
-    const canHoverZoom = () => window.innerWidth > 960 && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
     const stopZoom = () => galleryRoot.classList.remove('is-zooming');
     const updateZoom = (event) => {
       if (!canHoverZoom() || !mainImage.naturalWidth || !mainImage.naturalHeight) { stopZoom(); return; }
@@ -333,12 +374,20 @@
     const sizeGroup = groups.find((group) => /size/i.test(group.dataset.optionName || ''));
     return sizeGroup?.querySelector('[data-product-option]:not(:disabled)') || submit;
   }
-  stickyButton?.addEventListener('click', () => {
+  function scrollToProductOptions() {
     const target = optionsTarget || purchaseBlock;
     if (!target) return;
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
     window.setTimeout(() => focusProductOption()?.focus({ preventScroll: true }), reducedMotion ? 0 : 450);
+  }
+  sticky?.querySelector('.product-sticky-atc__product')?.addEventListener('click', scrollToProductOptions);
+  stickyButton?.addEventListener('click', () => {
+    if (submit && !submit.disabled && id?.value && !id.disabled) {
+      submit.click();
+      return;
+    }
+    scrollToProductOptions();
   });
   function setStickyVisible(visible) {
     if (!sticky) return;
@@ -347,12 +396,16 @@
     document.body.classList.toggle('product-sticky-active', visible);
   }
   if (sticky && purchaseBlock && 'IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(([entry]) => setStickyVisible(!entry.isIntersecting), { threshold: 0.05, rootMargin: '-80px 0px 0px' });
+    const observer = new IntersectionObserver(([entry]) => {
+      // Only show sticky bar after user scrolls past the main purchase block (not above the fold on load)
+      const scrolledPast = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+      setStickyVisible(scrolledPast);
+    }, { threshold: 0.05, rootMargin: '-80px 0px 0px' });
     observer.observe(purchaseBlock);
   } else if (sticky && purchaseBlock) {
     const updateStickyVisibility = () => {
       const rect = purchaseBlock.getBoundingClientRect();
-      setStickyVisible(rect.bottom < 80 || rect.top > window.innerHeight);
+      setStickyVisible(rect.bottom < 80);
     };
     window.addEventListener('scroll', updateStickyVisibility, { passive: true });
     updateStickyVisibility();

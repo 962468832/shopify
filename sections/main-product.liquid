@@ -13,7 +13,7 @@
       <div class="product-gallery__thumbs" aria-label="Product images">
         {% for image in product.images %}<button type="button" data-product-thumb data-src="{{ image | image_url: width: 1400 }}" data-image-id="{{ image.id }}" data-alt="{{ image.alt | default: product.title | escape }}" aria-label="View image {{ forloop.index }}" aria-pressed="{% if image.id == main_image.id %}true{% else %}false{% endif %}"><img src="{{ image | image_url: width: 180 }}" width="180" height="240" alt="{{ image.alt | default: product.title | escape }}" loading="lazy"></button>{% endfor %}
       </div>
-      <div class="product-gallery__main" data-product-zoom-stage>{% if main_image %}<button type="button" data-product-gallery-open data-src="{{ main_image | image_url: width: 2200 }}" data-image-id="{{ main_image.id }}" data-alt="{{ main_image.alt | default: product.title | escape }}" aria-label="Enlarge product image"><img data-product-main src="{{ main_image | image_url: width: 1400 }}" width="{{ main_image.width }}" height="{{ main_image.height }}" alt="{{ main_image.alt | default: product.title | escape }}" loading="eager" fetchpriority="high"><span class="product-gallery__lens" data-product-zoom-lens aria-hidden="true"></span><span class="product-gallery__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5M10.5 7.5v6M7.5 10.5h6"></path></svg></span></button>{% endif %}</div>
+      <div class="product-gallery__main" data-product-zoom-stage>{% if main_image %}<button type="button" data-product-gallery-open data-src="{{ main_image | image_url: width: 2200 }}" data-image-id="{{ main_image.id }}" data-alt="{{ main_image.alt | default: product.title | escape }}" aria-label="Enlarge product image"><img data-product-main src="{{ main_image | image_url: width: 960 }}" srcset="{{ main_image | image_url: width: 480 }} 480w, {{ main_image | image_url: width: 720 }} 720w, {{ main_image | image_url: width: 960 }} 960w, {{ main_image | image_url: width: 1400 }} 1400w" sizes="(max-width: 960px) 92vw, 52vw" width="{{ main_image.width }}" height="{{ main_image.height }}" alt="{{ main_image.alt | default: product.title | escape }}" loading="eager" fetchpriority="high" decoding="sync"><span class="product-gallery__lens" data-product-zoom-lens aria-hidden="true"></span><span class="product-gallery__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5M10.5 7.5v6M7.5 10.5h6"></path></svg></span></button>{% endif %}</div>
       <div class="product-gallery__zoom-pane" data-product-zoom-pane aria-hidden="true"></div>
     </div>
     <div class="product-info">
@@ -21,7 +21,18 @@
       <h1 data-product-title data-base-title="{{ product.title | escape }}">{{ product.title }}</h1>
       <a class="product-review-anchor" href="#product-reviews" aria-label="Read product reviews">{% if rating_value != blank %}<span class="product-review-anchor__stars" aria-hidden="true">★★★★★</span><span>{{ rating_value }}</span>{% if rating_count != blank %}<span>({{ rating_count }})</span>{% endif %}{% else %}{{ 'products.product.reviews' | t }}{% endif %}</a>
       {%- assign pdp_ship_thresh = settings.cart_progress_threshold | default: 60 | times: 100 | round -%}
-      <div class="product-price"><span data-product-price>{{ current_variant.price | money }}</span>{% if discount_percent > 0 %}<s data-product-compare>{{ current_variant.compare_at_price | money }}</s><span class="product-price__save" data-product-savings>{{ 'products.product.save' | t }} <span data-product-savings-value>{{ discount_percent }}</span>%</span>{% else %}<s data-product-compare hidden></s><span class="product-price__save" data-product-savings hidden></span>{% endif %}<span class="product-free-shipping-row" data-product-free-shipping{% unless pdp_ship_thresh > 0 and current_variant.price >= pdp_ship_thresh %} hidden{% endunless %}><span class="product-free-shipping"><span aria-hidden="true">✓</span> {% if request.locale.iso_code contains 'zh' %}美国包邮{% else %}Free US Shipping{% endif %}</span></span></div>
+      <div class="product-price"><span data-product-price>{{ current_variant.price | money }}</span><span class="product-price__per-unit" data-product-per-unit hidden></span>{% if discount_percent > 0 %}<s data-product-compare>{{ current_variant.compare_at_price | money }}</s><span class="product-price__save" data-product-savings>{{ 'products.product.save' | t }} <span data-product-savings-value>{{ discount_percent }}</span>%</span>{% else %}<s data-product-compare hidden></s><span class="product-price__save" data-product-savings hidden></span>{% endif %}<span class="product-free-shipping-row" data-product-free-shipping{% unless pdp_ship_thresh > 0 and current_variant.price >= pdp_ship_thresh %} hidden{% endunless %}><span class="product-free-shipping"><span aria-hidden="true">✓</span> {% if request.locale.iso_code contains 'zh' %}美国包邮{% else %}Free US Shipping{% endif %}</span></span></div>
+      <ul class="product-highlights" aria-label="{% if request.locale.iso_code contains 'zh' %}核心卖点{% else %}Key highlights{% endif %}">
+        {%- if request.locale.iso_code contains 'zh' -%}
+          <li>✓ 激光裁切零勒痕</li>
+          <li>✓ 冰丝凉感高弹</li>
+          <li>✓ 5A抑菌纯棉底裆</li>
+        {%- else -%}
+          <li>✓ Laser-Cut Zero VPL</li>
+          <li>✓ Cooling Ice-Silk</li>
+          <li>✓ 5A Cotton Gusset</li>
+        {%- endif -%}
+      </ul>
       {% form 'product', product, data-product-form: '', data-product-installments: '' %}
         {% capture payment_terms %}{{ form | payment_terms }}{% endcapture %}
         <div class="product-installments"{% if payment_terms == blank %} hidden{% endif %}>{{ payment_terms }}</div>
@@ -58,9 +69,21 @@
                   {%- else -%}
                     {%- for variant in product.variants -%}{%- if variant.options[option_index] == option_value and variant.available -%}{%- assign option_value_available = true -%}{%- break -%}{%- endif -%}{%- endfor -%}
                   {%- endif -%}
-                  <label class="product-option__choice{% if option_image %} product-option__choice--image{% endif %}"{% unless option_value_exists %} hidden{% endunless %}>
+                  {%- assign us_size_hint = '' -%}
+                  {%- if option_name contains 'size' -%}
+                    {%- assign ov_up = option_value | strip | upcase -%}
+                    {%- case ov_up -%}
+                      {%- when 'XS' -%}{%- assign us_size_hint = 'US 0–2' -%}
+                      {%- when 'S' -%}{%- assign us_size_hint = 'US 2–4' -%}
+                      {%- when 'M' -%}{%- assign us_size_hint = 'US 4–6' -%}
+                      {%- when 'L' -%}{%- assign us_size_hint = 'US 8–10' -%}
+                      {%- when 'XL' -%}{%- assign us_size_hint = 'US 12–14' -%}
+                      {%- when '2XL', 'XXL' -%}{%- assign us_size_hint = 'US 16–18' -%}
+                    {%- endcase -%}
+                  {%- endif -%}
+                  <label class="product-option__choice{% if option_image %} product-option__choice--image{% endif %}{% if us_size_hint != blank %} product-option__choice--size{% endif %}"{% unless option_value_exists %} hidden{% endunless %}>
                     <input type="radio" name="options[{{ option.name | escape }}]" value="{{ option_value | escape }}" data-product-option{% if current_variant.options[option_index] == option_value %} checked{% endif %}{% unless option_value_exists %} disabled{% endunless %}{% if option_value_exists and option_value_available == false %} aria-describedby="SoldOutHint-{{ section.id }}"{% endif %}>
-                    <span class="product-option__tile">{% if option_image %}<img src="{{ option_image | image_url: width: 180 }}" width="90" height="120" alt="{% render 'i18n', text: option_value %}" loading="lazy">{% endif %}<span>{% render 'i18n', text: option_value %}</span></span>
+                    <span class="product-option__tile">{% if option_image %}<img src="{{ option_image | image_url: width: 180 }}" width="90" height="120" alt="{% render 'i18n', text: option_value %}" loading="lazy">{% endif %}<span>{% render 'i18n', text: option_value %}</span>{% if us_size_hint != blank %}<small class="product-option__us-hint">{{ us_size_hint }}</small>{% endif %}</span>
                   </label>
                 {% endfor %}
               </div>
@@ -68,17 +91,18 @@
               {% if option_name contains 'size' %}
                 {%- assign cur_sz_up = current_opt_val | strip | upcase -%}
                 {%- assign marked_sz = '' -%}
+                {%- assign cur_us_hint = '' -%}
                 {%- case cur_sz_up -%}
-                  {%- when 'XS' -%}{%- assign marked_sz = 'S' -%}
-                  {%- when 'S' -%}{%- assign marked_sz = 'M' -%}
-                  {%- when 'M' -%}{%- assign marked_sz = 'L' -%}
-                  {%- when 'L' -%}{%- assign marked_sz = 'XL' -%}
-                  {%- when 'XL' -%}{%- assign marked_sz = '2XL' -%}
-                  {%- when '2XL', 'XXL' -%}{%- assign marked_sz = '3XL' -%}
+                  {%- when 'XS' -%}{%- assign marked_sz = 'S' -%}{%- assign cur_us_hint = 'US 0–2' -%}
+                  {%- when 'S' -%}{%- assign marked_sz = 'M' -%}{%- assign cur_us_hint = 'US 2–4' -%}
+                  {%- when 'M' -%}{%- assign marked_sz = 'L' -%}{%- assign cur_us_hint = 'US 4–6' -%}
+                  {%- when 'L' -%}{%- assign marked_sz = 'XL' -%}{%- assign cur_us_hint = 'US 8–10' -%}
+                  {%- when 'XL' -%}{%- assign marked_sz = '2XL' -%}{%- assign cur_us_hint = 'US 12–14' -%}
+                  {%- when '2XL', 'XXL' -%}{%- assign marked_sz = '3XL' -%}{%- assign cur_us_hint = 'US 16–18' -%}
                   {%- when '3XL', 'XXXL' -%}{%- assign marked_sz = '4XL' -%}
                   {%- when '4XL' -%}{%- assign marked_sz = '5XL' -%}
                 {%- endcase -%}
-                <p class="product-size-note" data-size-label-note{% if marked_sz == blank %} hidden{% endif %}>{% if marked_sz != blank %}{% if request.locale.iso_code contains 'zh' %}尺码提示：您选购的 Pielik {{ current_opt_val }} 码，成衣水洗标标注为 {{ marked_sz }} 码。{% else %}Size note: Your Pielik size {{ current_opt_val }} comes with a garment label marked {{ marked_sz }}.{% endif %}{% endif %}</p>
+                <p class="product-size-note" data-size-label-note{% if marked_sz == blank %} hidden{% endif %}>{% if marked_sz != blank %}{% if request.locale.iso_code contains 'zh' %}标准美码（{{ cur_us_hint }}），请按平时尺码选购；成衣亚洲水洗标标注为 {{ marked_sz }} 码，属正常现象。{% else %}True to US size{% if cur_us_hint != blank %} ({{ cur_us_hint }}){% endif %} — select your usual US size. Garment ships with Asian factory tag {{ marked_sz }}.{% endif %}{% endif %}</p>
               {% endif %}
             </fieldset>
           {% endfor %}
@@ -126,7 +150,7 @@
   <dialog class="product-lightbox" data-product-lightbox aria-labelledby="ProductLightboxTitle">
     <div class="product-lightbox__panel">
       <header><div><h2 id="ProductLightboxTitle">{{ product.title }}</h2><span data-product-lightbox-count></span></div><button class="icon-button" type="button" data-product-lightbox-close aria-label="Close enlarged image">&times;</button></header>
-      <div class="product-lightbox__stage"><button type="button" data-product-lightbox-nav="-1" aria-label="Previous image"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg></button><div class="product-lightbox__viewport" data-product-lightbox-viewport><img data-product-lightbox-image src="{{ main_image | image_url: width: 2200 }}" width="{{ main_image.width }}" height="{{ main_image.height }}" alt="{{ main_image.alt | default: product.title | escape }}" draggable="false"></div><button type="button" data-product-lightbox-nav="1" aria-label="Next image"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></button></div>
+      <div class="product-lightbox__stage"><button type="button" data-product-lightbox-nav="-1" aria-label="Previous image"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg></button><div class="product-lightbox__viewport" data-product-lightbox-viewport><img data-product-lightbox-image src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-initial-src="{{ main_image | image_url: width: 2200 }}" width="{{ main_image.width }}" height="{{ main_image.height }}" alt="{{ main_image.alt | default: product.title | escape }}" loading="lazy" decoding="async" draggable="false"></div><button type="button" data-product-lightbox-nav="1" aria-label="Next image"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></button></div>
     </div>
   </dialog>
 </section>

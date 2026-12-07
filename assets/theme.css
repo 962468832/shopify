@@ -1368,3 +1368,33 @@ body.product-sticky-active .product-recommendations{padding-bottom:56px}
   body.product-sticky-active .product-recommendations{padding-bottom:40px}
 }
 .article-breadcrumb{margin-bottom:16px}
+
+/* === CRO & Mobile Above-the-Fold Optimization (Clarity Audit) === */
+.product-price__per-unit{font-size:14px;font-weight:500;color:#6f5a4e;white-space:nowrap}
+.product-highlights{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;margin:10px 0 16px;padding:0;font-size:12.5px;color:#4f3f36;line-height:1.4}
+.product-highlights li{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.product-option__choice--size .product-option__tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:68px;padding:8px 10px}
+.product-option__us-hint{display:block;font-size:10px;font-weight:400;letter-spacing:.02em;opacity:.76;text-transform:none;line-height:1.1}
+.product-sticky-atc__product{cursor:pointer}
+.cart-drawer__foot .cart-summary{padding:0 0 10px;border-top:0}
+.cart-drawer__foot .cart-summary>div{padding:3px 0;font-size:13px}
+.cart-drawer__foot .cart-summary>div:last-of-type{font-size:16px}
+.cart-drawer__foot .cart-summary p{margin:4px 0 0;font-size:11px;text-align:left}
+.cart-trust-badges{margin:2px 0 0;font-size:11px;line-height:1.4;color:#6f5a4e;text-align:center;letter-spacing:.01em}
+.cart-drawer__foot{gap:8px;padding:14px 20px calc(18px + env(safe-area-inset-bottom))}
+@media(max-width:960px){
+  .product-detail .product-breadcrumb{margin-bottom:8px;font-size:11px}
+  .product-detail .product-page{gap:16px;padding-top:10px;padding-bottom:56px}
+  .product-detail .product-gallery{gap:8px}
+  .product-detail .product-gallery__main{aspect-ratio:1/1;max-height:46vh}
+  .product-detail .product-gallery__main img{object-fit:contain}
+  .product-detail .product-gallery__thumbs{gap:6px;margin-top:4px}
+  .product-detail .product-gallery__thumbs button{width:50px}
+  .product-detail .product-gallery__thumbs img{height:62px}
+  .product-detail .product-info{padding-top:0}
+  .product-detail .product-info .eyebrow{margin-bottom:4px}
+  .product-detail .product-info h1{font-size:clamp(26px,7vw,34px);margin-bottom:6px}
+  .product-detail .product-price{padding-bottom:10px}
+  .product-highlights{margin:8px 0 12px;gap:5px 10px;font-size:12px}
+}
+
