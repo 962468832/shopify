@@ -19,6 +19,13 @@
     assign course_is_parent = true
   endif
 
+  assign back_article_key = ''
+  if back_url contains '/blogs/'
+    assign back_article_key = back_url | split: '/blogs/' | last | split: '?' | first | split: '#' | first | strip
+  endif
+  assign linked_article = articles[back_article_key]
+  assign linked_unlock_products = linked_article.metafields.custom.course_unlock_products.value
+
   assign has_course_access = false
   if section.settings.require_purchase == false
     assign has_course_access = true
@@ -27,38 +34,47 @@
       unless order.cancelled
         if order.financial_status == 'paid' or order.financial_status == 'partially_paid' or order.financial_status == 'authorized'
           for line_item in order.line_items
-            assign li_title = line_item.title | downcase
-            assign li_handle = line_item.product.handle | default: '' | downcase
-            assign li_text = li_title | append: ' ' | append: li_handle
-            if li_text contains series_short
-              assign li_is_pet = false
-              assign li_is_parent = false
-              assign li_is_combo = false
-              if li_text contains 'pet' or li_text contains 'dog' or li_text contains 'cat'
-                assign li_is_pet = true
-              endif
-              if li_text contains 'parent' or li_text contains 'adult' or li_text contains 'human' or li_text contains 'owner'
-                assign li_is_parent = true
-              endif
-              if li_text contains 'matching' or li_text contains 'combo' or li_text contains 'bundle' or li_text contains 'both'
-                assign li_is_combo = true
-              endif
-              if li_is_combo
-                assign has_course_access = true
-              elsif course_is_pet and course_is_parent == false
-                if li_is_pet or li_is_parent == false
+            if linked_unlock_products != blank
+              for req_product in linked_unlock_products
+                if line_item.product_id == req_product.id
+                  assign has_course_access = true
+                  break
+                endif
+              endfor
+            else
+              assign li_title = line_item.title | downcase
+              assign li_handle = line_item.product.handle | default: '' | downcase
+              assign li_text = li_title | append: ' ' | append: li_handle
+              if li_text contains series_short
+                assign li_is_pet = false
+                assign li_is_parent = false
+                assign li_is_combo = false
+                if li_text contains 'pet' or li_text contains 'dog' or li_text contains 'cat'
+                  assign li_is_pet = true
+                endif
+                if li_text contains 'parent' or li_text contains 'adult' or li_text contains 'human' or li_text contains 'owner'
+                  assign li_is_parent = true
+                endif
+                if li_text contains 'matching' or li_text contains 'combo' or li_text contains 'bundle' or li_text contains 'both'
+                  assign li_is_combo = true
+                endif
+                if li_is_combo
+                  assign has_course_access = true
+                elsif course_is_pet and course_is_parent == false
+                  if li_is_pet or li_is_parent == false
+                    assign has_course_access = true
+                  endif
+                elsif course_is_parent and course_is_pet == false
+                  if li_is_parent or li_is_pet == false
+                    assign has_course_access = true
+                  endif
+                else
                   assign has_course_access = true
                 endif
-              elsif course_is_parent and course_is_pet == false
-                if li_is_parent or li_is_pet == false
-                  assign has_course_access = true
-                endif
-              else
-                assign has_course_access = true
               endif
-              if has_course_access
-                break
-              endif
+            endif
+            if has_course_access
+              break
             endif
           endfor
         endif
