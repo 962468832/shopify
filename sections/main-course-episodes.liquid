@@ -10,6 +10,15 @@
     assign series_short = series_keyword
   endif
 
+  assign course_is_pet = false
+  assign course_is_parent = false
+  if series_keyword contains 'pet' or series_keyword contains 'dog' or series_keyword contains 'cat'
+    assign course_is_pet = true
+  endif
+  if series_keyword contains 'parent' or series_keyword contains 'adult' or series_keyword contains 'human'
+    assign course_is_parent = true
+  endif
+
   assign has_course_access = false
   if section.settings.require_purchase == false
     assign has_course_access = true
@@ -20,9 +29,36 @@
           for line_item in order.line_items
             assign li_title = line_item.title | downcase
             assign li_handle = line_item.product.handle | default: '' | downcase
-            if li_title contains series_short or li_handle contains series_short
-              assign has_course_access = true
-              break
+            assign li_text = li_title | append: ' ' | append: li_handle
+            if li_text contains series_short
+              assign li_is_pet = false
+              assign li_is_parent = false
+              assign li_is_combo = false
+              if li_text contains 'pet' or li_text contains 'dog' or li_text contains 'cat'
+                assign li_is_pet = true
+              endif
+              if li_text contains 'parent' or li_text contains 'adult' or li_text contains 'human' or li_text contains 'owner'
+                assign li_is_parent = true
+              endif
+              if li_text contains 'matching' or li_text contains 'combo' or li_text contains 'bundle' or li_text contains 'both'
+                assign li_is_combo = true
+              endif
+              if li_is_combo
+                assign has_course_access = true
+              elsif course_is_pet and course_is_parent == false
+                if li_is_pet or li_is_parent == false
+                  assign has_course_access = true
+                endif
+              elsif course_is_parent and course_is_pet == false
+                if li_is_parent or li_is_pet == false
+                  assign has_course_access = true
+                endif
+              else
+                assign has_course_access = true
+              endif
+              if has_course_access
+                break
+              endif
             endif
           endfor
         endif
