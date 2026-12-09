@@ -196,7 +196,13 @@
   {% endif %}
 
   {%- assign has_legacy_course_markup = false -%}
-  {%- if article.content contains 'course-hero' or article.content contains 'ep-list' or article.content contains 'video-wrap' -%}
+  {%- if article.content contains 'course-hero'
+    or article.content contains 'ep-list'
+    or article.content contains 'video-wrap'
+    or article.content contains 'player.vimeo.com'
+    or article.content contains 'Episode 1 is free for everyone'
+    or article.content contains 'Purchase to unlock'
+  -%}
     {%- assign has_legacy_course_markup = true -%}
   {%- endif -%}
   {% if article.content != blank and has_legacy_course_markup == false %}
