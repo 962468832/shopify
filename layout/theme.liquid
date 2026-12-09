@@ -39,19 +39,19 @@
     {%- endcase -%}
     <title>
       {%- if mj_title != blank -%}
-        {{- mj_title -}}
+        {{- mj_title | replace: 'themojioo.com', 'petpartylab.com' | replace: 'mojioo.co', 'petpartylab.com' | replace: 'MOJIOO', 'PetPartyLab' | replace: 'Mojioo', 'PetPartyLab' | replace: 'mojioo', 'PetPartyLab' -}}
       {%- else -%}
-        {{ page_title | replace: 'Mojioo', 'petpartylab' | replace: 'mojioo', 'petpartylab' | replace: 'MOJIOO', 'petpartylab' }}
+        {{ page_title | replace: 'themojioo.com', 'petpartylab.com' | replace: 'mojioo.co', 'petpartylab.com' | replace: 'MOJIOO', 'PetPartyLab' | replace: 'Mojioo', 'PetPartyLab' | replace: 'mojioo', 'PetPartyLab' }}
         {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
         {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
-        {%- unless page_title contains shop.name %} &ndash; {{ shop.name | replace: 'Mojioo', 'petpartylab' | replace: 'mojioo', 'petpartylab' | replace: 'MOJIOO', 'petpartylab' }}{% endunless -%}
+        {%- unless page_title contains shop.name %} &ndash; {{ shop.name | replace: 'MOJIOO', 'PetPartyLab' | replace: 'Mojioo', 'PetPartyLab' | replace: 'mojioo', 'PetPartyLab' }}{% endunless -%}
       {%- endif -%}
     </title>
 
     {%- if mj_desc != blank -%}
-      <meta name="description" content="{{ mj_desc | escape }}">
+      <meta name="description" content="{{ mj_desc | replace: 'themojioo.com', 'petpartylab.com' | replace: 'mojioo.co', 'petpartylab.com' | replace: 'MOJIOO', 'PetPartyLab' | replace: 'Mojioo', 'PetPartyLab' | replace: 'mojioo', 'PetPartyLab' | escape }}">
     {%- elsif page_description -%}
-      <meta name="description" content="{{ page_description | escape }}">
+      <meta name="description" content="{{ page_description | replace: 'themojioo.com', 'petpartylab.com' | replace: 'mojioo.co', 'petpartylab.com' | replace: 'MOJIOO', 'PetPartyLab' | replace: 'Mojioo', 'PetPartyLab' | replace: 'mojioo', 'PetPartyLab' | escape }}">
     {%- endif -%}
 
     {% render 'meta-tags' %}

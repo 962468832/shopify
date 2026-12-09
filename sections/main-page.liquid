@@ -19,7 +19,7 @@
     {{ page.title | escape }}
   </h1>
   <div class="rte{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
-    {{ page.content }}
+    {{ page.content | replace: 'themojioo.com', 'petpartylab.com' | replace: 'mojioo.co', 'petpartylab.com' | replace: 'MOJIOO', 'PetPartyLab' | replace: 'Mojioo', 'PetPartyLab' | replace: 'mojioo', 'PetPartyLab' }}
   </div>
 </div>
 
