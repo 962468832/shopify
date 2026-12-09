@@ -111,7 +111,9 @@
     <p class="product-card__subtitle">{% if is_pack5 %}{{ 'products.card.value_5pack' | t }}{% if discount_percent > 0 %} · {{ 'products.product.save' | t }} {{ discount_percent }}%{% endif %}{% else %}{% if card_fabric != blank %}{{ card_fabric }} · {% endif %}{{ card_type_label | strip }}{% endif %}</p>
     <div class="product-card__price">{% render 'price', product: product, variant: card_variant %}</div>
     {%- assign card_ship_thresh = settings.cart_progress_threshold | default: 60 | times: 100 | round -%}
-    {%- if card_ship_thresh > 0 and card_price >= card_ship_thresh -%}
+    {%- if card_variant.requires_shipping == false -%}
+      <p class="product-card__digital"><span aria-hidden="true">▶</span> {% if request.locale.iso_code contains 'zh' %}数字视频 · 无需发货{% else %}{{ 'products.card.digital_badge' | t }}{% endif %}</p>
+    {%- elsif card_ship_thresh > 0 and card_price >= card_ship_thresh -%}
       <p class="product-card__free-ship"><span aria-hidden="true">✓</span> {% if request.locale.iso_code contains 'zh' %}美国包邮{% else %}Free US Shipping{% endif %}</p>
     {%- endif -%}
     {% if show_color_options and color_opt_index >= 0 %}

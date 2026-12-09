@@ -126,13 +126,26 @@
     const compare = root.querySelector('[data-product-compare]');
     const savings = root.querySelector('[data-product-savings]');
     const freeShip = root.querySelector('[data-product-free-shipping]');
+    const digitalBadge = root.querySelector('[data-product-digital-badge]');
+    const eyebrow = root.querySelector('[data-product-eyebrow]');
+    const promise = root.querySelector('[data-product-promise]');
+    const isDigital = variant?.requires_shipping === false;
     const variantPricing = pricing.details(variant);
     root.querySelector('[data-product-price]').textContent = formatMoney(variantPricing.price);
     compare.hidden = !variantPricing.hasDiscount;
     compare.textContent = variantPricing.hasDiscount ? formatMoney(variantPricing.compareAtPrice) : '';
     savings.hidden = !variantPricing.hasDiscount;
     savings.textContent = variantPricing.hasDiscount ? `${copy.save || (isZh ? '立省' : 'Save')} ${variantPricing.discountPercent}%` : '';
-    if (freeShip) freeShip.hidden = !(freeShipThreshold > 0 && variantPricing.price >= freeShipThreshold);
+    if (freeShip) freeShip.hidden = isDigital || !(freeShipThreshold > 0 && variantPricing.price >= freeShipThreshold);
+    if (digitalBadge) digitalBadge.hidden = !isDigital;
+    if (eyebrow) {
+      const nextEyebrow = isDigital ? eyebrow.dataset.digitalEyebrow : eyebrow.dataset.kitEyebrow;
+      if (nextEyebrow) eyebrow.textContent = nextEyebrow;
+    }
+    if (promise) {
+      const nextPromise = isDigital ? promise.dataset.promiseDigital : promise.dataset.promisePhysical;
+      if (nextPromise) promise.textContent = nextPromise;
+    }
   }
   function getVariantLabel(variant) {
     if (!variant || variant.title === 'Default Title') return '';

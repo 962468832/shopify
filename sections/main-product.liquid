@@ -17,11 +17,12 @@
       <div class="product-gallery__zoom-pane" data-product-zoom-pane aria-hidden="true"></div>
     </div>
     <div class="product-info">
-      <p class="eyebrow">{{ 'products.product.essentials' | t }}</p>
+      {%- assign is_digital_variant = false -%}{%- if current_variant.requires_shipping == false -%}{%- assign is_digital_variant = true -%}{%- endif -%}
+      <p class="eyebrow" data-product-eyebrow data-kit-eyebrow="{{ 'products.product.essentials' | t | escape }}" data-digital-eyebrow="{{ 'products.product.digital_eyebrow' | t | escape }}">{% if is_digital_variant %}{{ 'products.product.digital_eyebrow' | t }}{% else %}{{ 'products.product.essentials' | t }}{% endif %}</p>
       <h1 data-product-title data-base-title="{{ product.title | escape }}">{{ product.title }}</h1>
       <a class="product-review-anchor" href="#product-reviews" aria-label="Read product reviews">{% if rating_value != blank %}<span class="product-review-anchor__stars" aria-hidden="true">★★★★★</span><span>{{ rating_value }}</span>{% if rating_count != blank %}<span>({{ rating_count }})</span>{% endif %}{% else %}{{ 'products.product.reviews' | t }}{% endif %}</a>
       {%- assign pdp_ship_thresh = settings.cart_progress_threshold | default: 60 | times: 100 | round -%}
-      <div class="product-price"><span data-product-price>{{ current_variant.price | money }}</span>{% if discount_percent > 0 %}<s data-product-compare>{{ current_variant.compare_at_price | money }}</s><span class="product-price__save" data-product-savings>{{ 'products.product.save' | t }} <span data-product-savings-value>{{ discount_percent }}</span>%</span>{% else %}<s data-product-compare hidden></s><span class="product-price__save" data-product-savings hidden></span>{% endif %}<span class="product-free-shipping-row" data-product-free-shipping{% unless pdp_ship_thresh > 0 and current_variant.price >= pdp_ship_thresh %} hidden{% endunless %}><span class="product-free-shipping"><span aria-hidden="true">✓</span> {% if request.locale.iso_code contains 'zh' %}美国包邮{% else %}Free US Shipping{% endif %}</span></span></div>
+      <div class="product-price"><span data-product-price>{{ current_variant.price | money }}</span>{% if discount_percent > 0 %}<s data-product-compare>{{ current_variant.compare_at_price | money }}</s><span class="product-price__save" data-product-savings>{{ 'products.product.save' | t }} <span data-product-savings-value>{{ discount_percent }}</span>%</span>{% else %}<s data-product-compare hidden></s><span class="product-price__save" data-product-savings hidden></span>{% endif %}<span class="product-free-shipping-row" data-product-free-shipping{% unless is_digital_variant == false and pdp_ship_thresh > 0 and current_variant.price >= pdp_ship_thresh %} hidden{% endunless %}><span class="product-free-shipping"><span aria-hidden="true">✓</span> {% if request.locale.iso_code contains 'zh' %}美国包邮{% else %}Free US Shipping{% endif %}</span></span><span class="product-digital-row" data-product-digital-badge{% unless is_digital_variant %} hidden{% endunless %}><span class="product-digital-badge"><span aria-hidden="true">▶</span> {% if request.locale.iso_code contains 'zh' %}数字视频 · 无需发货与收货地址{% else %}{{ 'products.product.digital_badge' | t }}{% endif %}</span></span></div>
       {% form 'product', product, data-product-form: '', data-product-installments: '' %}
         {% capture payment_terms %}{{ form | payment_terms }}{% endcapture %}
         <div class="product-installments"{% if payment_terms == blank %} hidden{% endif %}>{{ payment_terms }}</div>
@@ -77,7 +78,20 @@
         <p class="product-availability" data-product-availability role="status" aria-live="polite"></p>
       {% endform %}
       {%- assign is_zh_pdp = false -%}{%- if request.locale.iso_code contains 'zh' -%}{%- assign is_zh_pdp = true -%}{%- endif -%}
-      <div class="product-promise"><span>✓</span><p>{% if is_zh_pdp %}柔软亲肤透气，支持无忧退换{% if settings.cart_progress_threshold > 0 %}，订单满 {{ settings.cart_progress_threshold | times: 100 | money_without_trailing_zeros }} 免运费{% endif %}。{% else %}{{ 'products.product.promise_base' | t }}{% if settings.cart_progress_threshold > 0 %} {{ 'products.product.promise_shipping' | t }} {{ settings.cart_progress_threshold | times: 100 | money_without_trailing_zeros }}{% endif %}.{% endif %}</p></div>
+      {%- capture physical_promise_text -%}{% if is_zh_pdp %}柔软亲肤透气，支持无忧退换{% if settings.cart_progress_threshold > 0 %}，订单满 {{ settings.cart_progress_threshold | times: 100 | money_without_trailing_zeros }} 免运费{% endif %}。{% else %}{{ 'products.product.promise_base' | t }}{% if settings.cart_progress_threshold > 0 %} {{ 'products.product.promise_shipping' | t }} {{ settings.cart_progress_threshold | times: 100 | money_without_trailing_zeros }}{% endif %}.{% endif %}{%- endcapture -%}
+      {%- capture digital_promise_text -%}{% if is_zh_pdp %}付款后即时获取高清教学视频权限，无需发实体货物，也无需填写收货地址。{% else %}{{ 'products.product.digital_promise' | t }}{% endif %}{%- endcapture -%}
+      <div class="product-promise"><span>✓</span><p data-product-promise data-promise-physical="{{ physical_promise_text | strip | escape }}" data-promise-digital="{{ digital_promise_text | strip | escape }}">{% if is_digital_variant %}{{ digital_promise_text | strip }}{% else %}{{ physical_promise_text | strip }}{% endif %}</p></div>
+      {%- assign linked_course_url = product.metafields.custom.course_url.value | default: '' | strip -%}
+      {%- if linked_course_url != blank -%}
+        <a class="product-course-link" href="{{ linked_course_url }}">
+          <span class="product-course-link__icon" aria-hidden="true">▶</span>
+          <span>
+            <strong>{% if is_zh_pdp %}免费试看第 1 集 · 进入完整视频课程{% else %}Watch Episode 1 Free · View Video Course{% endif %}</strong>
+            <small>{% if is_zh_pdp %}已购用户用下单邮箱登录即可自动解锁全集{% else %}Already purchased? Log in with your checkout email to unlock all episodes{% endif %}</small>
+          </span>
+          <span aria-hidden="true">→</span>
+        </a>
+      {%- endif -%}
     </div>
   </div>
   <aside class="product-sticky-atc" data-product-sticky-atc aria-hidden="true" aria-label="Product purchase options">

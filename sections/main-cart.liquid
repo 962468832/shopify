@@ -14,7 +14,14 @@
       {% endif %}
     {% endfor %}
     {%- assign ship_thresh_num = settings.cart_progress_threshold | default: 60 -%}
-    {%- if ship_thresh_num > 0 -%}
+    {%- assign is_digital_cart = false -%}
+    {%- if cart.requires_shipping == false -%}{%- assign is_digital_cart = true -%}{%- endif -%}
+    {%- if is_digital_cart -%}
+      <div class="cart-digital-notice cart-digital-notice--page" data-cart-digital-notice>
+        <span aria-hidden="true">▶</span>
+        <p>{% if request.locale.iso_code contains 'zh' %}数字产品订单 · 支付后即时解锁，无需发实体货物或填写收货地址。{% else %}{{ 'cart.digital_notice' | t }}{% endif %}</p>
+      </div>
+    {%- elsif ship_thresh_num > 0 -%}
       {%- assign ship_thresh_cents = ship_thresh_num | times: 100 -%}
       {%- assign ship_thresh_str = ship_thresh_cents | money_without_trailing_zeros -%}
       {%- assign ship_unlocked = false -%}
@@ -60,6 +67,7 @@
               {% assign item_vendor = item.vendor | strip %}{% if item_vendor contains 'http' or item_vendor contains 'www.' or item_vendor == '我的商店' %}{% assign item_vendor = shop.name %}{% endif %}<p class="cart-page__vendor">{{ item_vendor }}</p>
               <h2><a href="{{ item.url }}">{{ item.product.title }}</a></h2>
               {% unless item.product.has_only_default_variant %}<p class="cart-page__variant">{{ item.variant.title }}</p>{% endunless %}
+              {% if item.requires_shipping == false %}<p class="cart-page__digital"><span aria-hidden="true">▶</span> {% if request.locale.iso_code contains 'zh' %}数字产品 · 无需物流{% else %}{{ 'cart.digital_badge' | t }}{% endif %}</p>{% endif %}
               {% assign item_compare_line_price = item.variant.compare_at_price | times: item.quantity %}
               {% assign item_reference_line_price = item.original_line_price %}
               {% if item_compare_line_price > item_reference_line_price %}{% assign item_reference_line_price = item_compare_line_price %}{% endif %}
@@ -83,10 +91,10 @@
         <h2>{{ 'cart.order_summary' | t }}</h2>
         <div class="cart-page__summary-row"><span>{{ 'cart.subtotal' | t }} ({{ cart.item_count }} {{ 'cart.items' | t }})</span><strong>{{ cart.items_subtotal_price | money }}</strong></div>
         {% for discount_application in cart.cart_level_discount_applications %}<div class="cart-page__summary-row cart-page__discount"><span>{{ discount_application.title | escape }}</span><strong>−{{ discount_application.total_allocated_amount | money }}</strong></div>{% endfor %}
-        <div class="cart-page__summary-row cart-page__shipping"><span>{{ 'cart.shipping' | t }}</span><span>{% if ship_unlocked %}<strong class="cart-shipping-free">{% if request.locale.iso_code contains 'zh' %}免运费（满 {{ ship_thresh_str }} 包邮）{% else %}FREE{% endif %}</strong>{% else %}{{ 'cart.shipping_note' | t }}{% endif %}</span></div>
+        <div class="cart-page__summary-row cart-page__shipping"><span>{{ 'cart.shipping' | t }}</span><span>{% if is_digital_cart %}<strong class="cart-shipping-free">{% if request.locale.iso_code contains 'zh' %}数字交付 · 免运费{% else %}{{ 'cart.digital_shipping_value' | t }}{% endif %}</strong>{% elsif ship_unlocked %}<strong class="cart-shipping-free">{% if request.locale.iso_code contains 'zh' %}免运费（满 {{ ship_thresh_str }} 包邮）{% else %}FREE{% endif %}</strong>{% else %}{{ 'cart.shipping_note' | t }}{% endif %}</span></div>
         <div class="cart-page__summary-row cart-page__total"><span>{{ 'cart.total' | t }}</span><strong>{{ cart.total_price | money }}</strong></div>
         {% if cart_merchandise_discount > 0 %}<p class="cart-page__savings">{{ 'cart.you_save_sale' | t }} {{ cart_merchandise_discount | money }} {{ 'cart.on_sale_items' | t }}</p>{% endif %}
-        <p class="cart-page__tax-note">{{ 'cart.taxes_note' | t }}</p>
+        <p class="cart-page__tax-note">{% if is_digital_cart %}{% if request.locale.iso_code contains 'zh' %}无需填写收货地址，税费将在结账时计算。{% else %}{{ 'cart.digital_taxes_note' | t }}{% endif %}{% else %}{{ 'cart.taxes_note' | t }}{% endif %}</p>
         <button class="button button--dark button--full" name="checkout" type="submit">{{ 'cart.checkout' | t }}</button>
         {% if additional_checkout_buttons %}<div class="additional-checkout-buttons">{{ content_for_additional_checkout_buttons }}</div>{% endif %}
         <p class="cart-page__secure"><span aria-hidden="true">✓</span> {{ 'cart.secure_checkout' | t }}</p>

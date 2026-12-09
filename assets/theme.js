@@ -275,6 +275,7 @@
           <p class="drawer-line__vendor">${escapeHtml(item.vendor || window.MojiooShopName || '')}</p>
           <h3><a href="${escapeHtml(item.url)}">${escapeHtml(item.product_title)}</a></h3>
           ${item.variant_title && item.variant_title !== 'Default Title' ? `<p>${escapeHtml(trOpt(item.variant_title))}</p>` : ''}
+          ${item.requires_shipping === false ? `<p class="drawer-line__digital"><span aria-hidden="true">▶</span> ${escapeHtml(isZh ? '数字产品 · 无需物流' : (copy.digitalLineBadge || 'Digital · No shipping'))}</p>` : ''}
           <div class="drawer-line__controls">
             <div class="drawer-quantity"><button type="button" data-cart-quantity="-1" aria-label="Decrease quantity">−</button><span>${item.quantity}</span><button type="button" data-cart-quantity="1" aria-label="Increase quantity">+</button></div>
             <button class="drawer-edit" type="button" data-cart-edit>${escapeHtml(copy.edit || 'Edit')}</button>
@@ -306,6 +307,13 @@
     if (savingsTotal) savingsTotal.textContent = formatMoney(merchandiseSavings);
     const summary = qs('[data-cart-summary]');
     if (summary) summary.classList.toggle('is-empty', !cart.items.length);
+    const taxesNote = qs('[data-cart-taxes-note]');
+    if (taxesNote) {
+      const isDigitalOnly = cart.items.length > 0 && cart.requires_shipping === false;
+      taxesNote.textContent = isDigitalOnly
+        ? (isZh ? '无需填写收货地址，税费将在结账时计算。' : (copy.digitalTaxesNote || 'No shipping address required. Taxes calculated at checkout.'))
+        : (copy.taxesNote || 'Taxes and shipping calculated at checkout.');
+    }
     const discount = qs('[data-cart-discount]');
     if (discount) discount.classList.toggle('is-empty', !cart.items.length);
     const checkout = qs('[data-cart-checkout]');
@@ -316,12 +324,17 @@
   }
 
   function updateCartProgress(cart) {
+    const isDigitalOnly = Boolean(cart.items && cart.items.length > 0 && cart.requires_shipping === false);
+    const digitalNotices = qsa('[data-cart-digital-notice]');
+    digitalNotices.forEach((notice) => {
+      notice.hidden = !isDigitalOnly;
+    });
     const widgets = qsa('[data-cart-progress]');
     if (!widgets.length) return;
     const totalAmount = typeof cart.total_price === 'number' ? cart.total_price : Number(cart.items_subtotal_price || 0);
     const data = progressMessage(totalAmount);
     widgets.forEach((progress) => {
-      progress.hidden = !progressThreshold;
+      progress.hidden = !progressThreshold || isDigitalOnly;
       progress.classList.toggle('is-unlocked', data.unlocked);
       const headline = qs('[data-cart-progress-headline]', progress);
       if (headline) headline.innerHTML = data.headlineHtml;
@@ -622,7 +635,8 @@
     const compare = selectedPricing.compareAtPrice;
     const price = selectedPricing.price;
     const savings = selectedPricing.discountPercent;
-    const freeUsShip = progressThreshold > 0 && price >= progressThreshold;
+    const isDigital = variant?.requires_shipping === false;
+    const freeUsShip = !isDigital && progressThreshold > 0 && price >= progressThreshold;
     quickShopBody.innerHTML = `
       <div class="quick-shop-product">
         <div class="quick-shop-product__media">${image ? `<img src="${escapeHtml(image)}" decoding="async" alt="${escapeHtml(product.title)}">` : '<span class="media-placeholder"></span>'}</div>
@@ -630,7 +644,7 @@
           <p class="quick-shop-product__vendor">${escapeHtml(product.vendor || window.MojiooShopName || '')}</p>
           <h2 id="QuickShopTitle">${escapeHtml(product.title)}</h2>
           <div class="quick-shop-product__price"><strong>${formatMoney(price)}</strong>${savings ? `<s>${formatMoney(compare)}</s><span class="product-price__save">${escapeHtml(copy.save || 'Save')} ${savings}%</span>` : ''}</div>
-          ${freeUsShip ? `<p class="product-free-shipping"><span aria-hidden="true">✓</span> ${isZh ? '美国包邮' : 'Free US Shipping'}</p>` : ''}
+          ${isDigital ? `<p class="product-digital-badge"><span aria-hidden="true">▶</span> ${escapeHtml(isZh ? '数字视频 · 无需发货与收货地址' : (copy.digitalBadge || 'Instant digital access · No shipping required'))}</p>` : (freeUsShip ? `<p class="product-free-shipping"><span aria-hidden="true">✓</span> ${isZh ? '美国包邮' : 'Free US Shipping'}</p>` : '')}
           ${product.options.length && !(product.variants.length === 1 && /^default title$/i.test(product.variants[0].title || '')) ? product.options.map((option, index) => { const name = typeof option === 'string' ? option : option.name; const isSizeOpt = /size|weight/i.test(name); const sizeNoteHtml = ''; const scopedVariants = index > 0 ? product.variants.filter((v) => v.options.every((val, pos) => pos >= index || val === quickShopState.selected[pos])) : product.variants; return `
             <fieldset class="quick-option-group"><legend><span>${escapeHtml(copy.select || 'Select')} ${escapeHtml(trOpt(name))}</span>${isSizeOpt ? `<button class="size-guide-trigger" type="button" data-size-guide-open aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m14.5 4.5 5 5L8 21H3v-5Z"></path><path d="m13 6 5 5M11 8l2 2M8 11l2 2M5 14l2 2"></path></svg>${escapeHtml(copy.sizeGuide || 'Fit & Size Guide')}</button>` : ''}</legend><div>${scopedVariants.map((variant) => variant.options[index]).filter((value, idx, values) => value && values.indexOf(value) === idx).map((value) => optionButton(product, name, value, index)).join('')}</div>${sizeNoteHtml ? `<p class="product-size-note">${sizeNoteHtml}</p>` : ''}</fieldset>
           `; }).join('') : ''}
