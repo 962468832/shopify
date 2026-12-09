@@ -1,1 +1,173 @@
-{"sections":{"main":{"type":"main-product","settings":{}},"reviews":{"type":"product-reviews","settings":{}},"recommendations":{"type":"product-recommendations","settings":{}}},"order":["main","reviews","recommendations"]}
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "title": {
+          "type": "title",
+          "settings": {}
+        },
+        "caption": {
+          "type": "custom_liquid",
+          "settings": {
+            "custom_liquid": "<p class=\"product__text inline-richtext caption-with-letter-spacing\">BEGINNER / BEGINNER+ LEVEL</p><hr style=\"border: none; border-top: 1px solid #2D4499; margin: 8px 0;\">"
+          }
+        },
+        "tabs": {
+          "type": "custom_liquid",
+          "settings": {
+            "custom_liquid": "<style>\n  .mj-nav-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border-bottom:1px solid #e8e8e8;margin-bottom:25px;}\n  .mj-nav-wrap::-webkit-scrollbar{display:none;}\n  .mj-nav-inner{display:flex;justify-content:flex-start;align-items:center;gap:20px;width:100%;min-width:280px;padding-bottom:10px;}\n  .mj-nav-inner button{background:none;border:none;cursor:pointer;color:#2D4499;font-size:11px;font-weight:bold;text-transform:uppercase;border-bottom:2px solid #2D4499;padding:0 0 4px 0;font-family:inherit;white-space:nowrap;}\n  @media screen and (max-width:450px){.mj-nav-inner button{font-size:9px;}.mj-nav-inner{gap:12px;}}\n  .mj-full-overlay{position:fixed !important;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.7);z-index:9999999;display:none;align-items:center;justify-content:center;backdrop-filter:blur(3px);}\n  .mj-full-modal{background:white;width:95%;max-width:900px;max-height:95vh;padding:60px 40px;position:relative;overflow-y:auto;box-shadow:0 30px 60px rgba(0,0,0,0.5);}\n  .mj-full-close{position:absolute;top:20px;right:25px;background:none;border:none;cursor:pointer;font-size:12px;font-weight:bold;color:#999;}\n  .mj-full-body img{width:100%;height:auto;display:block;margin:20px 0;}\n  .mj-full-body h2{text-align:center;color:#2D4499;margin-bottom:30px;}\n</style><div class=\"mj-nav-wrap\">\n  <div class=\"mj-nav-inner\">\n    <button type=\"button\" onclick=\"openMjModal('info')\">PRODUCT INFO</button>\n    <button type=\"button\" onclick=\"openMjModal('level')\">LEVEL GUIDE</button>\n    <button type=\"button\" onclick=\"openMjModal('size')\">SIZE GUIDE</button>\n  </div>\n</div><div id=\"mjDataStore\" style=\"display:none;\">\n  <div id=\"mj-c-info\"><h2>PRODUCT INFO</h2><div style=\"line-height:1.6;color:#666;\">Please enter details in Admin.</div></div>\n  <div id=\"mj-c-level\"><img src=\"https://cdn.shopify.com/s/files/1/0696/0280/3830/files/MOJIOO_LEVEL_GUIDE.jpg?v=1784777690\" alt=\"PETPARTYLAB LEVEL GUIDE\" style=\"width:100%;max-width:800px;height:auto;\"></div>\n  <div id=\"mj-c-size\"><img src=\"https://sc02.alicdn.com/kf/A154b7eb2ff6a4ff7a1d5e8d84f673d70Y.jpg\" alt=\"PETPARTYLAB SIZE GUIDE\" style=\"width:100%;max-width:900px;height:auto;\"></div>\n</div><script>\n  function initMjModal(){if(!document.getElementById('mjOverlayRoot')){var o=document.createElement('div');o.id='mjOverlayRoot';o.className='mj-full-overlay';o.innerHTML='<div class=\"mj-full-modal\"><button class=\"mj-full-close\" onclick=\"closeMjModal()\">CLOSE X<\\/button><div id=\"mjModalBody\" class=\"mj-full-body\"><\\/div><\\/div>';o.onclick=function(e){if(e.target===o)closeMjModal();};document.body.appendChild(o);}}\n  function openMjModal(t){initMjModal();document.getElementById('mjModalBody').innerHTML=document.getElementById('mj-c-'+t).innerHTML;document.getElementById('mjOverlayRoot').style.display='flex';document.body.style.overflow='hidden';}\n  function closeMjModal(){var r=document.getElementById('mjOverlayRoot');if(r)r.style.display='none';document.body.style.overflow='';}\n  document.addEventListener('DOMContentLoaded',initMjModal);\n  document.addEventListener('shopify:section:load',initMjModal);\n</script>"
+          }
+        },
+        "description": {
+          "type": "description",
+          "settings": {}
+        },
+        "links": {
+          "type": "custom_liquid",
+          "settings": {
+            "custom_liquid": "{% if product.type == \"Video Tutorial\" %}<a href=\"/collections/matching-sets\" style=\"font-size: 18px; font-weight: 700;\">Get the full kit with yarn, tools &amp; tutorial</a><p><a href=\"/blogs/full-project-courses\" target=\"_blank\">\n    <strong>Watch Step-By-Step Video Tutorials</strong>\n  </a></p><hr style=\"border: none; border-top: 1px solid #2D4499; margin: 8px 0;\">{% endif %}"
+          }
+        },
+        "quantity_selector": {
+          "type": "quantity_selector",
+          "settings": {}
+        },
+        "price": {
+          "type": "price",
+          "settings": {}
+        },
+        "variant_picker": {
+          "type": "variant_picker",
+          "settings": {
+            "picker_type": "button",
+            "swatch_shape": "circle"
+          }
+        },
+        "tax": {
+          "type": "custom_liquid",
+          "settings": {
+            "custom_liquid": "<div class=\"product__tax caption rte\"><a href=\"/policies/shipping-policy\">Shipping</a> calculated at checkout.\n</div>"
+          }
+        },
+        "buy_buttons": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_dynamic_checkout": false,
+            "show_gift_card_recipient": false
+          }
+        },
+        "trust": {
+          "type": "custom_liquid",
+          "settings": {
+            "custom_liquid": "<style>\n  /* 带文本的图标区块：设置字体为 Archivo Narrow，去掉蓝色边框 */\n  .icon-with-text {\n    font-family: 'Archivo Narrow', sans-serif;\n    border: none;\n  }\n  \n  .icon-with-text__item {\n    border: none;\n  }\n  \n  .icon-with-text__heading {\n    font-family: 'Archivo Narrow', sans-serif;\n  }\n  \n  /* 移除任何蓝色边框样式 */\n  .icon-with-text[style*=\"border\"],\n  .icon-with-text[style*=\"blue\"] {\n    border: none !important;\n  }\n</style><ul class=\"icon-with-text icon-with-text--horizontal list-unstyled\"><li class=\"icon-with-text__item\"><span class=\"svg-wrapper\"><svg xmlns=\"http://www.w3.org/2000/svg\" class=\"icon icon-accordion icon-lock\" viewBox=\"0 0 20 20\"><path fill-rule=\"evenodd\" d=\"M16.5 7.118h-13V19h13zm-13-1a1 1 0 0 0-1 1V19a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V7.118a1 1 0 0 0-1-1z\"></path><path d=\"M11.443 11.92c0 .82-.646 1.486-1.443 1.486s-1.443-.665-1.443-1.486c0-.82.646-1.486 1.443-1.486s1.443.665 1.443 1.486\"></path><path d=\"M10.019 11.92c.345 0 .625.28.625.625v3.152a.625.625 0 1 1-1.25 0v-3.152c0-.345.28-.625.625-.625M6.242 3.76a3.759 3.759 0 1 1 7.516 0v2.36h-1V3.76a2.759 2.759 0 1 0-5.516 0v2.36h-1z\"></path></svg>\n</span><span class=\"h4 inline-richtext\">100% Secure Payments</span>\n    </li><li class=\"icon-with-text__item\"><span class=\"svg-wrapper\"><svg xmlns=\"http://www.w3.org/2000/svg\" class=\"icon icon-accordion icon-truck\" viewBox=\"0 0 20 20\"><path d=\"M0 3.752c0-.277.224-.502.5-.502h10.147a.5.5 0 0 1 .5.502v9.91l-.595 1.003H7.223V13.66h2.923V4.253H1.002v9.408h1.682v1.004H.501A.5.5 0 0 1 0 14.163zm18.999 4.332-7.851-1.975V5.075l8.473 2.131a.5.5 0 0 1 .379.487v6.47a.5.5 0 0 1-.5.502h-2.193v-1.003H19zm-7.851 5.578h2.196v1.003h-2.792z\"></path><path d=\"M7.713 14.185a2.56 2.56 0 0 1-2.56 2.565 2.56 2.56 0 0 1-2.56-2.565 2.56 2.56 0 0 1 2.56-2.564 2.56 2.56 0 0 1 2.56 2.564m-2.56 1.562a1.56 1.56 0 0 0 1.558-1.562 1.56 1.56 0 0 0-1.559-1.56 1.56 1.56 0 0 0-1.558 1.56 1.56 1.56 0 0 0 1.558 1.562m12.368-1.562a2.56 2.56 0 0 1-2.56 2.565 2.56 2.56 0 0 1-2.56-2.565 2.56 2.56 0 0 1 2.56-2.564 2.56 2.56 0 0 1 2.56 2.564m-2.56 1.562a1.56 1.56 0 0 0 1.558-1.562 1.56 1.56 0 0 0-1.559-1.56 1.56 1.56 0 0 0-1.558 1.56 1.56 1.56 0 0 0 1.558 1.562\"></path></svg>\n</span><span class=\"h4 inline-richtext\">Free Shipping on Orders Over $100</span>\n    </li><li class=\"icon-with-text__item\"><span class=\"svg-wrapper\"><svg xmlns=\"http://www.w3.org/2000/svg\" class=\"icon icon-accordion icon-return\" viewBox=\"0 0 20 20\"><path d=\"M11.571 1.059c0-.309.249-.559.556-.559h1.33C17.07.5 20 3.453 20 7.09s-2.93 6.589-6.543 6.589L1.9 13.71l-.591-.59.59-.572 11.558.013c2.997 0 5.432-2.451 5.432-5.472 0-3.02-2.435-5.471-5.432-5.471h-1.33a.557.557 0 0 1-.556-.56\"></path><path d=\"M6.003 7.007a.553.553 0 0 1 .786.011.56.56 0 0 1-.012.79zM1.31 13.12l5.43 5.426a.56.56 0 0 1 0 .79.553.553 0 0 1-.785 0L.162 13.503a.56.56 0 0 1 .007-.796l3.035-2.965 2.8-2.735.773.801-2.798 2.736c-1.025 1-2.108 2.027-2.67 2.576\"></path></svg>\n</span><span class=\"h4 inline-richtext\">30-Day Returns</span>\n    </li></ul>"
+          }
+        },
+        "bullets": {
+          "type": "custom_liquid",
+          "settings": {
+            "custom_liquid": "<style>\n  /* 强制覆盖 icon-with-text 区块的文字字体和字号 */\n  .icon-with-text,\n  .icon-with-text * {\n    font-family: 'Archivo Narrow', sans-serif !important;\n    font-size: 12px !important;\n  }\n  \n  /* 强制设置所有文字元素 */\n  .icon-with-text__heading,\n  .icon-with-text__text,\n  .icon-with-text__item {\n    font-family: 'Archivo Narrow', sans-serif !important;\n    font-size: 12px !important;\n  }\n  \n  /* 强制设置标题文字 */\n  .icon-with-text__heading {\n    font-family: 'Archivo Narrow', sans-serif !important;\n    font-size: 12px !important;\n  }\n  \n  /* 确保内联元素也应用此样式 */\n  .icon-with-text__heading strong,\n  .icon-with-text__heading em,\n  .icon-with-text__heading span {\n    font-family: 'Archivo Narrow', sans-serif !important;\n    font-size: 12px !important;\n  }\n</style><div style=\"margin-top:16px; border-top:1px solid #2D4499; padding-top:16px;\">\n  <p style=\"font-family:'Archivo Narrow',sans-serif; font-size:16px; color:#2D4499; margin:6px 0;\">🔵 Custom-fit for all body types</p>\n  <p style=\"font-family:'Archivo Narrow',sans-serif; font-size:16px; color:#2D4499; margin:6px 0;\">🎥 Master-Led HD Video Tutorials</p>\n  <p style=\"font-family:'Archivo Narrow',sans-serif; font-size:16px; color:#2D4499; margin:6px 0;\">🧶 Selected Premium Materials</p>\n  <p style=\"font-family:'Archivo Narrow',sans-serif; font-size:16px; color:#2D4499; margin:6px 0;\">🐾 Pet-Friendly Design</p>\n  <p style=\"font-family:'Archivo Narrow',sans-serif; font-size:16px; color:#2D4499; margin:6px 0;\">🌱 Sustainable Living</p>\n</div>"
+          }
+        },
+        "share": {
+          "type": "share",
+          "settings": {
+            "share_label": "Share"
+          }
+        },
+        "collapsible-row-0": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "What's in the Kit",
+            "icon": "check_mark",
+            "content": "<p><strong>Access: </strong>Full HD video tutorial, unlocked to your account right after purchase — <strong>lifetime access with unlimited replays; pause and resume anytime.</strong><br>\n<strong>Exclusive Service: </strong>Dedicated 1V1 support, fast response within 24 hours.<br>\n<strong>Tutorial Language: </strong>English<br>\n<strong>Tutorial Length:</strong><br>\n42 minutes for pet parent scarf<br>\n110 minutes for pet sweater<br>\n<strong>Time to make:</strong><br>\n6 hours for pet parent scarf<br>\n24 hours for pet sweater<br>\n(experienced crafter can be faster)<br>\n<strong>Main stitches:</strong><br>\nSlip stitch, half double crochet slip stitch for pet parent scarf.<br>\nFishbone stitch, slip stitch, half double crochet slip stitch for pet sweater.</p>",
+            "page": ""
+          }
+        },
+        "collapsible-row-1": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "WHY WE ALL LOVE IT",
+            "icon": "check_mark",
+            "content": "<p>You’re more than just a pet — you’re part of my family. Dressing you in soft, cozy wear fills our days with happiness.<br>\nFrom spring through winter, we match in perfectly fitted outfits. Our little family shines brightest in the neighborhood!<br>\nStitch by stitch, these handmade pieces are crafted with love alongside you. We are each other’s greatest comfort and support.</p>",
+            "page": ""
+          }
+        },
+        "collapsible-row-2": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Maintenance",
+            "icon": "check_mark",
+            "content": "<p><strong>FOR WOOL YARN:</strong><br>🧊 Wash cold gentle<br>👕 Dry flat<br>🚫 Do not bleach<br>🚫 Do not iron<br>🚫 Do not dry clean</p><p><strong>FOR COTTON YARN:</strong><br>🌡️ Machine wash warm<br>🌀 Tumble dry low<br>🚫 Do not bleach<br>🚫 Do not iron<br>🚫 Do not dry clean</p>",
+            "page": ""
+          }
+        },
+        "collapsible-row-3": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Shipping & Returns",
+            "icon": "check_mark",
+            "content": "<p><strong>Shipping:</strong><br>We offer free standard shipping for order above $100.<br>Need your item sooner? Expedited shipping is available for an additional fee.<br>Orders without personalized items ship in 3 working days.<br>Orders ship once all items are ready, no split shipments.<br><br><strong>Returns:</strong><br>We accept returns within 30 days of delivery.<br>Items must be returned in brand new condition as shipped, with original tags and packaging.<br>Refunds will be issued to your original form of payment (excluding original shipping fees).<br><strong>Please note:</strong><br>Personalized items and final sale kits are not eligible for return unless there are quality issues.<br>Customers are responsible for return shipping unless we made a mistake.<br><br><strong>Digital Tutorials:</strong><br>Video tutorials are digital products. They are unlocked to your account immediately upon purchase, so all sales are final — tutorials are non-refundable, non-returnable, and cannot be cancelled after the order is placed.</p>",
+            "page": ""
+          }
+        }
+      },
+      "block_order": [
+        "title",
+        "caption",
+        "tabs",
+        "description",
+        "links",
+        "variant_picker",
+        "quantity_selector",
+        "price",
+        "tax",
+        "buy_buttons",
+        "trust",
+        "bullets",
+        "collapsible-row-0",
+        "collapsible-row-1",
+        "collapsible-row-2",
+        "collapsible-row-3",
+        "share"
+      ],
+      "settings": {
+        "enable_sticky_info": true,
+        "color_scheme": "scheme-product-title-navy",
+        "media_size": "large",
+        "constrain_to_viewport": false,
+        "media_fit": "contain",
+        "gallery_layout": "thumbnail",
+        "mobile_thumbnails": "show",
+        "media_position": "left",
+        "image_zoom": "none",
+        "hide_variants": false,
+        "enable_video_looping": false,
+        "padding_top": 0,
+        "padding_bottom": 12
+      }
+    },
+    "related-products": {
+      "type": "related-products",
+      "settings": {
+        "heading": "You may also like",
+        "heading_size": "h2",
+        "products_to_show": 4,
+        "columns_desktop": 4,
+        "columns_mobile": "2",
+        "color_scheme": "scheme-1",
+        "image_ratio": "adapt",
+        "image_shape": "default",
+        "show_secondary_image": false,
+        "show_vendor": false,
+        "show_rating": false,
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    }
+  },
+  "order": [
+    "main",
+    "related-products"
+  ]
+}

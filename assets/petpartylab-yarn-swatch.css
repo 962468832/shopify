@@ -1,0 +1,338 @@
+/* PetPartyLab Yarn Swatch & Size Accordion (1:1 faithful visual match) */
+variant-selects[data-mj-yarn="true"] {
+  display: none !important;
+}
+
+.mj-wrap {
+  border-top: 1.5px solid #2D4499;
+  border-bottom: 1.5px solid #2D4499;
+  padding: 14px 0 16px;
+  margin: 12px 0 16px;
+  font-family: var(--font-body-family, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+}
+
+.mj-sw-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  border: 0;
+  padding: 2px 0 8px;
+  cursor: pointer;
+  color: #1c1c1c;
+  text-align: left;
+}
+.mj-sw-toggle-left {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mj-sw-title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1c1c1c;
+}
+.mj-sw-cur {
+  font-size: 13px;
+  font-weight: 500;
+  color: #2D4499;
+}
+.mj-sw-caret {
+  font-size: 11px;
+  color: #444;
+  transition: transform 0.2s ease;
+  display: inline-block;
+}
+.mj-sw-toggle[aria-expanded="false"] .mj-sw-caret {
+  transform: rotate(-90deg);
+}
+
+.mj-sw-collapsible.is-collapsed {
+  display: none;
+}
+
+.mj-slot-bar {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 6px 0 14px;
+}
+
+.mj-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 78px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.mj-slot-circle {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 2px dashed #b5b5b5;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.mj-slot.mj-active .mj-slot-circle {
+  border: 2px solid #2D4499;
+  box-shadow: 0 0 0 2px #2D4499;
+}
+.mj-slot.mj-filled .mj-slot-circle {
+  border-style: solid;
+  border-color: #d8dce8;
+}
+.mj-slot.mj-filled.mj-active .mj-slot-circle {
+  border-color: #2D4499;
+  box-shadow: 0 0 0 2px #2D4499;
+}
+.mj-slot-plus {
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+  color: #9a9a9a;
+  user-select: none;
+}
+.mj-slot-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.22);
+  display: block;
+}
+.mj-slot-lbl {
+  margin-top: 7px;
+  font-size: 10.5px;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #444;
+  text-align: center;
+  word-break: break-word;
+}
+.mj-slot.mj-active .mj-slot-lbl {
+  color: #2D4499;
+  font-weight: 600;
+}
+
+.mj-clear-all {
+  background: transparent;
+  border: 0;
+  padding: 4px 2px;
+  margin-top: 18px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #2D4499;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.mj-clear-all:hover {
+  opacity: 0.75;
+}
+
+.mj-sw-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px 6px;
+  max-height: 192px;
+  overflow-y: auto;
+  padding: 4px 10px 6px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: #2D4499 #efefef;
+}
+.mj-sw-grid::-webkit-scrollbar {
+  width: 8px;
+}
+.mj-sw-grid::-webkit-scrollbar-track {
+  background: #efefef;
+  border-radius: 4px;
+}
+.mj-sw-grid::-webkit-scrollbar-thumb {
+  background: #2D4499;
+  border-radius: 4px;
+}
+
+.mj-sw-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  padding: 2px 0;
+  cursor: pointer;
+  min-width: 0;
+}
+.mj-sw-dot {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.14s ease, outline-color 0.14s ease;
+}
+.mj-sw-dot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.16);
+  display: block;
+}
+.mj-sw-item:hover .mj-sw-dot {
+  transform: scale(1.06);
+}
+.mj-sw-item.mj-on .mj-sw-dot {
+  outline: 2.5px solid #2D4499;
+  outline-offset: 2px;
+}
+.mj-sw-lbl {
+  margin-top: 5px;
+  font-size: 10px;
+  line-height: 1.2;
+  color: #333;
+  text-align: center;
+  max-width: 100%;
+}
+.mj-sw-item.mj-on .mj-sw-lbl {
+  color: #2D4499;
+  font-weight: 700;
+}
+
+.mj-hint {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #2D4499;
+  min-height: 16px;
+}
+.mj-hint:empty {
+  display: none;
+}
+
+/* Size Accordions (PET WEIGHT, PARENT WEIGHT, SCARF SIZE, etc.) */
+.mj-size-accs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+.mj-size-acc {
+  background: #f2f2f2;
+  border-radius: 8px;
+  padding: 11px 14px;
+}
+.mj-size-acc summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  list-style: none;
+  gap: 8px;
+}
+.mj-size-acc summary::-webkit-details-marker {
+  display: none;
+}
+.mj-size-acc-left {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mj-size-acc-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #1c1c1c;
+}
+.mj-size-cur {
+  font-size: 13px;
+  font-weight: 500;
+  color: #2D4499;
+}
+.mj-size-acc-chevron {
+  font-size: 11px;
+  color: #2D4499;
+  transition: transform 0.18s ease;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.mj-size-acc[open] .mj-size-acc-chevron {
+  transform: rotate(90deg);
+}
+.mj-size-acc-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding-top: 11px;
+}
+.mj-size-btn {
+  border: 1px solid #cdd3e6;
+  background: #ffffff;
+  color: #2D4499;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.mj-size-btn:hover {
+  border-color: #2D4499;
+}
+.mj-size-btn.mj-on {
+  background: #2D4499;
+  color: #ffffff;
+  border-color: #2D4499;
+}
+.mj-size-btn:disabled {
+  opacity: 0.42;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+/* Add-to-cart locked state until required color slot(s) selected */
+button[name="add"].mj-atc-locked {
+  opacity: 0.55 !important;
+  cursor: not-allowed !important;
+}
+
+@media screen and (max-width: 480px) {
+  .mj-sw-grid {
+    gap: 8px 4px;
+    max-height: 162px;
+  }
+  .mj-sw-dot {
+    width: 46px;
+    height: 46px;
+  }
+  .mj-slot {
+    width: 72px;
+  }
+  .mj-slot-circle {
+    width: 52px;
+    height: 52px;
+  }
+  .mj-sw-lbl {
+    font-size: 9px;
+  }
+}

@@ -1,0 +1,145 @@
+/* Mojioo variant drawer picker */
+/* Hide Dawn's native pills/selects from first paint (prevents flash of the pill list).
+   html.js is set by the theme before first paint; if JS is disabled the pills stay visible. */
+html.js variant-selects > fieldset.product-form__input,
+html.js variant-selects > .product-form__input {
+  position: absolute !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+/* Safety net: if the drawer script could not enhance the block, show the native controls again */
+html.js variant-selects.mj-fallback > fieldset.product-form__input,
+html.js variant-selects.mj-fallback > .product-form__input {
+  position: static !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  height: auto !important;
+  overflow: visible !important;
+  margin: initial !important;
+  padding: initial !important;
+}
+
+.mj-picker-wrap { margin-bottom: 4px; }
+.mj-picker { position: relative; margin-bottom: 14px; }
+
+.mj-picker__label {
+  display: block;
+  font-family: 'Archivo Narrow', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #2D4499;
+  margin: 0 0 8px;
+}
+
+.mj-picker__btn {
+  width: 100%;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+  background: #fff;
+  border: 1px solid #2D4499;
+  border-radius: 0;
+  color: #2D4499;
+  font-family: 'Archivo Narrow', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  cursor: pointer;
+  text-align: left;
+}
+.mj-picker__btn:hover { background: #f8faff; }
+.mj-picker__value { flex: 1 1 auto; }
+.mj-picker__chev { width: 12px; height: 8px; flex: 0 0 auto; }
+.mj-picker__chev path { fill: none; stroke: #2D4499; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* drawer panel */
+.mj-drawer__overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.25);
+  z-index: 9998;
+  display: none;
+}
+.mj-drawer__overlay.is-open { display: block; }
+
+.mj-drawer__panel {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(.98);
+  width: min(560px, 92vw);
+  max-height: 70vh;
+  overflow: auto;
+  background: rgba(58,58,58,.97);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 16px;
+  box-shadow: 0 24px 70px rgba(0,0,0,.45);
+  padding: 10px;
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+}
+.mj-drawer__panel.is-open { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+
+.mj-drawer__title {
+  font-family: 'Archivo Narrow', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.65);
+  padding: 8px 12px 10px;
+}
+
+.mj-drawer__list { list-style: none; margin: 0; padding: 0; }
+.mj-drawer__list li { margin: 0; }
+.mj-drawer__opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  color: #fff;
+  font-family: 'Archivo Narrow', sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+.mj-drawer__opt:hover { background: rgba(255,255,255,.10); }
+.mj-drawer__opt.is-selected { background: #5B8DEF; }
+.mj-drawer__opt.is-selected:hover { background: #5B8DEF; }
+.mj-drawer__check { width: 18px; flex: 0 0 18px; visibility: hidden; }
+.mj-drawer__opt.is-selected .mj-drawer__check { visibility: visible; }
+.mj-drawer__opt.is-unavailable { opacity: .4; text-decoration: line-through; }
+
+@media screen and (max-width: 749px) {
+  .mj-drawer__panel {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    transform: translateY(12px);
+    width: 100%;
+    max-width: 100%;
+    max-height: 72vh;
+    border-radius: 18px 18px 0 0;
+    border-bottom: 0;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  .mj-drawer__panel.is-open { transform: translateY(0); }
+  .mj-picker__btn { min-height: 52px; }
+}
