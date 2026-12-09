@@ -1,0 +1,230 @@
+{%- liquid
+  assign course_subtitle = article.metafields.custom.course_subtitle.value | default: section.settings.default_subtitle
+  assign ep1_raw = article.metafields.custom.course_vimeo_ep1.value | default: '' | strip
+  assign locked_url = article.metafields.custom.course_locked_page_url.value | default: '' | strip
+  assign episodes_raw = article.metafields.custom.course_episodes.value | default: ''
+  assign unlock_products = article.metafields.custom.course_unlock_products.value
+
+  assign ep1_embed = ''
+  if ep1_raw != blank
+    if ep1_raw contains 'player.vimeo.com/video/'
+      assign ep1_embed = ep1_raw
+    elsif ep1_raw contains 'vimeo.com/'
+      assign v_tail = ep1_raw | split: 'vimeo.com/' | last | split: '?' | first
+      assign v_parts = v_tail | split: '/'
+      assign v_id = v_parts[0]
+      assign v_hash = v_parts[1]
+      if v_hash != blank
+        assign ep1_embed = 'https://player.vimeo.com/video/' | append: v_id | append: '?h=' | append: v_hash | append: '&badge=0&autopause=0&title=0&byline=0&portrait=0'
+      else
+        assign ep1_embed = 'https://player.vimeo.com/video/' | append: v_id | append: '?badge=0&autopause=0&title=0&byline=0&portrait=0'
+      endif
+    elsif ep1_raw contains '/'
+      assign v_parts = ep1_raw | split: '/'
+      assign ep1_embed = 'https://player.vimeo.com/video/' | append: v_parts[0] | append: '?h=' | append: v_parts[1] | append: '&badge=0&autopause=0&title=0&byline=0&portrait=0'
+    elsif ep1_raw contains '?h='
+      assign ep1_embed = 'https://player.vimeo.com/video/' | append: ep1_raw | append: '&badge=0&autopause=0&title=0&byline=0&portrait=0'
+    else
+      assign ep1_embed = 'https://player.vimeo.com/video/' | append: ep1_raw | append: '?badge=0&autopause=0&title=0&byline=0&portrait=0'
+    endif
+  endif
+
+  assign customer_has_access = false
+  if customer and unlock_products != blank
+    for order in customer.orders
+      unless order.cancelled
+        if order.financial_status == 'paid' or order.financial_status == 'partially_paid' or order.financial_status == 'authorized'
+          for line_item in order.line_items
+            for req_product in unlock_products
+              if line_item.product_id == req_product.id
+                assign customer_has_access = true
+                break
+              endif
+            endfor
+            if customer_has_access
+              break
+            endif
+          endfor
+        endif
+      endunless
+      if customer_has_access
+        break
+      endif
+    endfor
+  endif
+-%}
+
+<article class="page-width ppl-course ppl-course--catalog">
+  <nav class="ppl-course__breadcrumb" aria-label="Breadcrumb">
+    <a href="{{ routes.root_url }}">Home</a>
+    <span>/</span>
+    <a href="{{ blog.url }}">{{ blog.title }}</a>
+    <span>/</span>
+    <span aria-current="page">{{ article.title }}</span>
+  </nav>
+
+  <header>
+    <p class="ppl-course__eyebrow">{{ section.settings.eyebrow | default: 'Step-by-step video course' }}</p>
+    <h1 class="ppl-course__title">{{ article.title }}</h1>
+    {% if course_subtitle != blank %}
+      <p class="ppl-course__subtitle">{{ course_subtitle }}</p>
+    {% endif %}
+
+    {% if customer_has_access and locked_url != blank %}
+      <div class="ppl-course__banner ppl-course__banner--unlocked">
+        <div>
+          <strong>✓ Full course unlocked</strong>
+          <span>You have lifetime access to all episodes in this tutorial.</span>
+        </div>
+        <a class="button" href="{{ locked_url }}">Watch all episodes →</a>
+      </div>
+    {% elsif locked_url != blank %}
+      <div class="ppl-course__banner">
+        <div>
+          <strong>Already bought this tutorial or crochet kit?</strong>
+          <span>Log in with your checkout email — all episodes unlock automatically.</span>
+        </div>
+        <a class="button" href="{{ locked_url }}">Log in &amp; unlock →</a>
+      </div>
+    {% endif %}
+  </header>
+
+  {% if ep1_embed != blank %}
+    <section aria-label="Free preview episode">
+      <div class="ppl-video-frame">
+        <iframe
+          src="{{ ep1_embed }}"
+          title="{{ article.title | escape }} — Episode 1"
+          allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media"
+          allowfullscreen
+          loading="eager"
+        ></iframe>
+      </div>
+      <p class="ppl-course__preview-note">▲ Episode 1 is free for everyone — watch before you decide.</p>
+    </section>
+  {% endif %}
+
+  {% if episodes_raw != blank %}
+    {%- assign episode_lines = episodes_raw | newline_to_br | split: '<br />' -%}
+    <section aria-labelledby="CourseSyllabusTitle">
+      <h2 id="CourseSyllabusTitle" class="h2">Course episodes</h2>
+      <ol class="ppl-ep-list">
+        {%- assign ep_idx = 0 -%}
+        {% for raw_line in episode_lines %}
+          {%- assign clean_line = raw_line | strip -%}
+          {%- if clean_line == blank -%}{%- continue -%}{%- endif -%}
+          {%- assign ep_idx = ep_idx | plus: 1 -%}
+          {%- assign cols = clean_line | split: '|' -%}
+          {%- assign ep_title = cols[0] | strip -%}
+          {%- assign ep_duration = cols[1] | default: '' | strip -%}
+          {%- assign ep_access = cols[2] | default: 'locked' | strip | downcase -%}
+          {%- assign ep_custom_url = cols[3] | default: '' | strip -%}
+          {%- assign is_free = false -%}
+          {%- if ep_access == 'free' or ep_idx == 1 and ep_access != 'locked' -%}{%- assign is_free = true -%}{%- endif -%}
+          {%- assign target_url = ep_custom_url -%}
+          {%- if target_url == blank and locked_url != blank -%}
+            {%- assign target_url = locked_url | append: '#ep-' | append: ep_idx -%}
+          {%- endif -%}
+          <li class="ppl-ep-item{% if is_free %} is-free{% elsif customer_has_access %} is-unlocked{% else %} is-locked{% endif %}">
+            <div class="ppl-ep-item__main">
+              <span class="ppl-ep-num">{{ ep_idx }}</span>
+              <div class="ppl-ep-info">
+                <h3>
+                  {% if is_free %}
+                    {{ ep_title }}
+                  {% elsif target_url != blank %}
+                    <a href="{{ target_url }}">{{ ep_title }}</a>
+                  {% else %}
+                    {{ ep_title }}
+                  {% endif %}
+                </h3>
+                <p>
+                  {% if ep_duration != blank %}{{ ep_duration }} · {% endif %}
+                  {% if is_free %}
+                    Free preview above
+                  {% elsif customer_has_access %}
+                    Unlocked in your account
+                  {% else %}
+                    Purchase tutorial or matching kit to unlock
+                  {% endif %}
+                </p>
+              </div>
+            </div>
+            {% if is_free %}
+              <span class="ppl-badge ppl-badge--free">Free</span>
+            {% elsif customer_has_access and target_url != blank %}
+              <a class="ppl-badge ppl-badge--unlocked" href="{{ target_url }}">Watch →</a>
+            {% elsif target_url != blank %}
+              <a class="ppl-badge ppl-badge--locked" href="{{ target_url }}">🔒 Unlock</a>
+            {% else %}
+              <span class="ppl-badge ppl-badge--locked">🔒 Locked</span>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
+  {% endif %}
+
+  {% if unlock_products != blank and customer_has_access == false %}
+    <section class="ppl-unlock-box" aria-labelledby="CourseUnlockTitle">
+      <p class="ppl-course__eyebrow">Unlock full access</p>
+      <h2 id="CourseUnlockTitle" class="h2">Get instant lifetime access to all episodes</h2>
+      <p>Buy the standalone video tutorial (digital delivery, no shipping address needed) or any matching crochet kit — every option unlocks this full course automatically.</p>
+      <div class="ppl-unlock-grid">
+        {% for p in unlock_products %}
+          {%- assign pv = p.selected_or_first_available_variant -%}
+          {%- assign p_is_digital = false -%}
+          {%- if pv.requires_shipping == false -%}{%- assign p_is_digital = true -%}{%- endif -%}
+          <article class="ppl-unlock-card{% if p_is_digital %} is-digital{% endif %}">
+            <a class="ppl-unlock-card__media" href="{{ p.url }}">
+              {% if p.featured_image %}
+                <img src="{{ p.featured_image | image_url: width: 420 }}" width="210" height="260" alt="{{ p.title | escape }}" loading="lazy">
+              {% endif %}
+            </a>
+            <div class="ppl-unlock-card__body">
+              <span class="ppl-unlock-tag">{% if p_is_digital %}▶ Video Tutorial Only · No Shipping{% else %}🧶 Full Kit + Free Video Access{% endif %}</span>
+              <h3><a href="{{ p.url }}">{{ p.title }}</a></h3>
+              <p class="ppl-unlock-price">{{ pv.price | money }}</p>
+              <a class="button" href="{{ p.url }}">
+                {% if p_is_digital %}Buy video tutorial{% else %}Shop full kit{% endif %} →
+              </a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if article.content != blank %}
+    <section class="ppl-course__notes rte" aria-label="Course details and materials">
+      {{ article.content }}
+    </section>
+  {% endif %}
+
+  <footer class="ppl-course__foot">
+    <a class="link underlined-link" href="{{ blog.url }}">← Back to all courses</a>
+    {% if locked_url != blank %}
+      <a class="link underlined-link" href="{{ locked_url }}">Already purchased? Go to full course →</a>
+    {% endif %}
+  </footer>
+</article>
+
+{% schema %}
+{
+  "name": "Course catalog article",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Step-by-step video course"
+    },
+    {
+      "type": "text",
+      "id": "default_subtitle",
+      "label": "Default subtitle",
+      "default": "Episode 1 is free · Purchase tutorial or matching kit to unlock all episodes"
+    }
+  ]
+}
+{% endschema %}

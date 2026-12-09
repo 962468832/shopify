@@ -1,0 +1,224 @@
+{%- liquid
+  assign course_subtitle = page.metafields.custom.course_subtitle.value | default: section.settings.default_subtitle
+  assign videos_raw = page.metafields.custom.course_videos.value | default: ''
+  assign pdf_url = page.metafields.custom.course_pdf_url.value | default: '' | strip
+  assign back_url = page.metafields.custom.course_back_url.value | default: '/blogs/full-project-courses' | strip
+-%}
+
+<section class="page-width ppl-course" data-course-player data-course-handle="{{ page.handle | escape }}">
+  <nav class="ppl-course__breadcrumb" aria-label="Breadcrumb">
+    <a href="{{ routes.root_url }}">Home</a>
+    <span>/</span>
+    <a href="{{ back_url }}">Video Courses</a>
+    <span>/</span>
+    <span aria-current="page">{{ page.title }}</span>
+  </nav>
+
+  <header class="ppl-player-head">
+    <div>
+      <p class="ppl-course__eyebrow">✓ Unlocked · Full Course Access</p>
+      <h1 class="ppl-course__title">{{ page.title }}</h1>
+      {% if course_subtitle != blank %}
+        <p class="ppl-course__subtitle">{{ course_subtitle }}</p>
+      {% endif %}
+    </div>
+    <div class="ppl-player-head__actions">
+      {% if pdf_url != blank %}
+        <a class="button" href="{{ pdf_url }}" target="_blank" rel="noopener">↓ Download PDF pattern</a>
+      {% endif %}
+      <a class="link underlined-link" href="/pages/contact">Need 1-on-1 help? →</a>
+    </div>
+  </header>
+
+  {% if videos_raw != blank %}
+    {%- assign video_lines = videos_raw | newline_to_br | split: '<br />' -%}
+    {%- assign total_eps = 0 -%}
+
+    <div class="ppl-player-layout">
+      <div>
+        <div class="ppl-video-frame">
+          <iframe
+            data-course-iframe
+            src=""
+            title="{{ page.title | escape }}"
+            allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media"
+            allowfullscreen
+          ></iframe>
+        </div>
+        <div class="ppl-player-meta">
+          <div>
+            <p class="ppl-player-meta__label" data-course-current-index>Episode 1</p>
+            <h2 data-course-current-title>{{ page.title }}</h2>
+            <p class="ppl-player-meta__note" data-course-current-note hidden></p>
+          </div>
+          <div class="ppl-player-controls">
+            <button type="button" class="ppl-ctrl-btn" data-course-prev disabled>← Previous</button>
+            <button type="button" class="ppl-ctrl-btn ppl-ctrl-btn--complete" data-course-toggle-done>Mark complete</button>
+            <button type="button" class="ppl-ctrl-btn" data-course-next>Next →</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="ppl-playlist" aria-label="Course playlist">
+        <header class="ppl-playlist__head">
+          <h3>Episodes</h3>
+          <span data-course-progress-text>0 / 0 completed</span>
+        </header>
+        <ol class="ppl-playlist__list" data-course-playlist>
+          {% for raw_line in video_lines %}
+            {%- assign clean_line = raw_line | strip -%}
+            {%- if clean_line == blank -%}{%- continue -%}{%- endif -%}
+            {%- assign total_eps = total_eps | plus: 1 -%}
+            {%- assign cols = clean_line | split: '|' -%}
+            {%- assign ep_title = cols[0] | strip -%}
+            {%- assign ep_vimeo = cols[1] | default: '' | strip -%}
+            {%- assign ep_duration = cols[2] | default: '' | strip -%}
+            {%- assign ep_note = cols[3] | default: '' | strip -%}
+            <li>
+              <button
+                type="button"
+                class="ppl-playlist__item{% if total_eps == 1 %} is-active{% endif %}"
+                data-course-ep
+                data-ep-index="{{ total_eps }}"
+                data-ep-title="{{ ep_title | escape }}"
+                data-ep-vimeo="{{ ep_vimeo | escape }}"
+                data-ep-duration="{{ ep_duration | escape }}"
+                data-ep-note="{{ ep_note | escape }}"
+              >
+                <span class="ppl-playlist__num" data-ep-badge>{{ total_eps }}</span>
+                <span class="ppl-playlist__text">
+                  <strong>{{ ep_title }}</strong>
+                  {% if ep_duration != blank %}<small>{{ ep_duration }}</small>{% endif %}
+                </span>
+              </button>
+            </li>
+          {% endfor %}
+        </ol>
+      </aside>
+    </div>
+
+    <script>
+      (() => {
+        const root = document.querySelector('[data-course-player]');
+        if (!root) return;
+        const iframe = root.querySelector('[data-course-iframe]');
+        const items = Array.from(root.querySelectorAll('[data-course-ep]'));
+        if (!iframe || !items.length) return;
+
+        const titleEl = root.querySelector('[data-course-current-title]');
+        const indexEl = root.querySelector('[data-course-current-index]');
+        const noteEl = root.querySelector('[data-course-current-note]');
+        const prevBtn = root.querySelector('[data-course-prev]');
+        const nextBtn = root.querySelector('[data-course-next]');
+        const doneBtn = root.querySelector('[data-course-toggle-done]');
+        const progressEl = root.querySelector('[data-course-progress-text]');
+        const storageKey = `ppl_course_${root.dataset.courseHandle || 'default'}`;
+
+        function loadState() {
+          try { return JSON.parse(localStorage.getItem(storageKey) || '{}'); } catch { return {}; }
+        }
+        function saveState(state) {
+          try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
+        }
+        function toVimeoEmbed(raw) {
+          const val = String(raw || '').trim();
+          if (!val) return '';
+          if (val.includes('player.vimeo.com/video/')) return val;
+          const mUrl = val.match(/vimeo\.com\/(\d+)(?:\/([a-zA-Z0-9]+))?/);
+          if (mUrl) {
+            return `https://player.vimeo.com/video/${mUrl[1]}?${mUrl[2] ? `h=${mUrl[2]}&` : ''}badge=0&autopause=0&title=0&byline=0&portrait=0`;
+          }
+          const mSlash = val.match(/^(\d+)\/([a-zA-Z0-9]+)$/);
+          if (mSlash) {
+            return `https://player.vimeo.com/video/${mSlash[1]}?h=${mSlash[2]}&badge=0&autopause=0&title=0&byline=0&portrait=0`;
+          }
+          if (val.includes('?h=')) {
+            return `https://player.vimeo.com/video/${val}&badge=0&autopause=0&title=0&byline=0&portrait=0`;
+          }
+          return `https://player.vimeo.com/video/${val}?badge=0&autopause=0&title=0&byline=0&portrait=0`;
+        }
+
+        const state = loadState();
+        const completed = new Set(Array.isArray(state.completed) ? state.completed : []);
+        let currentIdx = 0;
+
+        function renderProgress() {
+          if (progressEl) progressEl.textContent = `${completed.size} / ${items.length} completed`;
+          items.forEach((btn, idx) => {
+            const epNum = idx + 1;
+            const isDone = completed.has(epNum);
+            btn.classList.toggle('is-done', isDone);
+            const badge = btn.querySelector('[data-ep-badge]');
+            if (badge) badge.textContent = isDone ? '✓' : String(epNum);
+          });
+          if (doneBtn) {
+            const curDone = completed.has(currentIdx + 1);
+            doneBtn.textContent = curDone ? '✓ Completed' : 'Mark complete';
+            doneBtn.classList.toggle('is-done', curDone);
+          }
+        }
+
+        function selectEpisode(idx, updateHash = true) {
+          const safeIdx = Math.max(0, Math.min(items.length - 1, idx));
+          currentIdx = safeIdx;
+          const btn = items[safeIdx];
+          items.forEach((el, i) => el.classList.toggle('is-active', i === safeIdx));
+          const embed = toVimeoEmbed(btn.dataset.epVimeo);
+          if (embed && iframe.src !== embed) iframe.src = embed;
+          if (indexEl) indexEl.textContent = `Episode ${safeIdx + 1} of ${items.length}${btn.dataset.epDuration ? ` · ${btn.dataset.epDuration}` : ''}`;
+          if (titleEl) titleEl.textContent = btn.dataset.epTitle || '';
+          if (noteEl) {
+            const note = (btn.dataset.epNote || '').trim();
+            noteEl.textContent = note;
+            noteEl.hidden = !note;
+          }
+          if (prevBtn) prevBtn.disabled = safeIdx === 0;
+          if (nextBtn) nextBtn.disabled = safeIdx === items.length - 1;
+          saveState({ last: safeIdx + 1, completed: [...completed] });
+          if (updateHash) history.replaceState(null, '', `#ep-${safeIdx + 1}`);
+          renderProgress();
+        }
+
+        items.forEach((btn, idx) => btn.addEventListener('click', () => selectEpisode(idx)));
+        prevBtn?.addEventListener('click', () => selectEpisode(currentIdx - 1));
+        nextBtn?.addEventListener('click', () => selectEpisode(currentIdx + 1));
+        doneBtn?.addEventListener('click', () => {
+          const epNum = currentIdx + 1;
+          if (completed.has(epNum)) completed.delete(epNum);
+          else completed.add(epNum);
+          saveState({ last: epNum, completed: [...completed] });
+          renderProgress();
+        });
+
+        const hashMatch = window.location.hash.match(/^#ep-(\d+)$/);
+        const initialEp = hashMatch ? Number(hashMatch[1]) - 1 : (state.last ? Number(state.last) - 1 : 0);
+        selectEpisode(initialEp, false);
+      })();
+    </script>
+  {% endif %}
+
+  {% if page.content != blank %}
+    <section class="ppl-course__notes rte" aria-label="Pattern notes and instructions">
+      {{ page.content }}
+    </section>
+  {% endif %}
+
+  <footer class="ppl-course__foot">
+    <a class="link underlined-link" href="{{ back_url }}">← Back to course catalog</a>
+    <a class="link underlined-link" href="{{ routes.account_url }}">My account &amp; orders →</a>
+  </footer>
+</section>
+
+{% schema %}
+{
+  "name": "Course episodes player",
+  "settings": [
+    {
+      "type": "text",
+      "id": "default_subtitle",
+      "label": "Default subtitle",
+      "default": "Lifetime HD access · Pause, replay, and stitch at your own pace"
+    }
+  ]
+}
+{% endschema %}

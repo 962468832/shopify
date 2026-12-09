@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-course-article",
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

@@ -119,7 +119,9 @@
                     <span>{{ 'products.product.volume_pricing.note' | t }}</span>
                   </div>
                 {%- endif -%}
-                {%- if cart.taxes_included or cart.duties_included or shop.shipping_policy.body != blank -%}
+                {%- if product.selected_or_first_available_variant.requires_shipping == false -%}
+                  <p class="ppl-digital-pill ppl-digital-pill--pdp"><span aria-hidden="true">▶</span> Instant digital access · No shipping required</p>
+                {%- elsif cart.taxes_included or cart.duties_included or shop.shipping_policy.body != blank -%}
                   <div class="product__tax caption rte">
                     {%- if cart.duties_included and cart.taxes_included -%}
                       {{ 'products.product.duties_and_taxes_included' | t }}
@@ -485,6 +487,20 @@
                   section_id: section.id,
                   show_pickup_availability: true
                 -%}
+                {%- if product.selected_or_first_available_variant.requires_shipping == false -%}
+                  <p class="ppl-digital-promise">✓ Digital video tutorial only — instant lifetime access after checkout. No physical kit or shipping address required.</p>
+                {%- endif -%}
+                {%- assign ppl_course_url = product.metafields.custom.course_url.value | default: '' | strip -%}
+                {%- if ppl_course_url != blank -%}
+                  <a class="ppl-course-link" href="{{ ppl_course_url }}">
+                    <span class="ppl-course-link__icon" aria-hidden="true">▶</span>
+                    <span>
+                      <strong>Watch Episode 1 Free · View Video Course</strong>
+                      <small>Already purchased? Log in with your checkout email to unlock all episodes</small>
+                    </span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                {%- endif -%}
               {%- when 'rating' -%}
                 {%- if product.metafields.reviews.rating.value != blank -%}
                   <div class="rating-wrapper">
