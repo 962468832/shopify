@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-my-courses",
+      "settings": {
+        "course_blog_handle": "full-project-courses"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

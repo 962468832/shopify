@@ -1,0 +1,331 @@
+{%- liquid
+  assign course_blog = blogs[section.settings.course_blog_handle] | default: blogs['full-project-courses']
+  assign unlocked_count = 0
+  assign locked_count = 0
+-%}
+
+<section class="page-width ppl-course ppl-my-courses" data-my-courses>
+  <nav class="ppl-course__breadcrumb" aria-label="Breadcrumb">
+    <a href="{{ routes.root_url }}">Home</a>
+    <span>/</span>
+    <a href="{{ routes.account_url }}">My Account</a>
+    <span>/</span>
+    <span aria-current="page">{{ page.title | default: 'My Video Courses' }}</span>
+  </nav>
+
+  <header class="ppl-my-courses__head">
+    <div>
+      <p class="ppl-course__eyebrow">PetPartyLab Learning Hub</p>
+      <h1 class="ppl-course__title">{{ page.title | default: 'My Video Courses' }}</h1>
+      {%- if customer -%}
+        <p class="ppl-course__subtitle">
+          Signed in as <strong>{{ customer.email }}</strong> · Lifetime access to every tutorial &amp; kit course linked to your orders.
+        </p>
+      {%- else -%}
+        <p class="ppl-course__subtitle">
+          Log in with the email you used at checkout to unlock all purchased video courses and track your learning progress.
+        </p>
+      {%- endif -%}
+    </div>
+    <div class="ppl-my-courses__actions">
+      <a class="button button--secondary" href="{{ routes.account_url }}">← My Account &amp; Orders</a>
+      {%- if customer -%}
+        <a class="link underlined-link" href="{{ routes.account_logout_url }}">Switch email</a>
+      {%- endif -%}
+    </div>
+  </header>
+
+  {%- if customer == blank -%}
+    <div class="ppl-unlock-box ppl-my-courses__gate">
+      <p class="ppl-course__eyebrow">Instant Automatic Unlock</p>
+      <h2 class="h2">Already purchased a tutorial or crochet kit?</h2>
+      <p>
+        Enter your checkout email to receive a one-time 6-digit login code — no password needed. Your full video episodes unlock automatically.
+      </p>
+      <div class="ppl-my-courses__gate-btns">
+        <a class="button" href="{{ routes.account_login_url }}">Log in with checkout email →</a>
+        <a class="button button--secondary" href="{{ course_blog.url | default: '/blogs/full-project-courses' }}">Watch Episode 1 Free</a>
+      </div>
+    </div>
+  {%- else -%}
+    {%- capture unlocked_cards -%}
+      {%- if course_blog != blank -%}
+        {%- for article in course_blog.articles limit: 50 -%}
+          {%- liquid
+            assign unlock_products = article.metafields.custom.course_unlock_products.value
+            assign locked_url = article.metafields.custom.course_locked_page_url.value | default: '' | strip
+            assign course_subtitle = article.metafields.custom.course_subtitle.value | default: 'Step-by-step crochet video course'
+            assign episodes_raw = article.metafields.custom.course_episodes.value | default: ''
+
+            assign ep_count = 0
+            if episodes_raw != blank
+              assign ep_lines = episodes_raw | newline_to_br | split: '<br />'
+              for line in ep_lines
+                assign clean_line = line | strip
+                if clean_line != blank
+                  assign ep_count = ep_count | plus: 1
+                endif
+              endfor
+            endif
+
+            assign series_keyword = article.title | split: '—' | first | split: '–' | first | split: '|' | first | strip | downcase
+            assign series_short = series_keyword | remove: ' crochet tutorial' | remove: ' tutorial' | remove: ' pet sweater' | remove: ' pet vest' | remove: ' parent vest' | remove: ' parent scarf' | remove: ' parent bucket hat' | remove: ' parent phone pouch' | strip
+            if series_short == blank
+              assign series_short = series_keyword
+            endif
+
+            assign is_unlocked = false
+            for order in customer.orders
+              unless order.cancelled
+                if order.financial_status == 'paid' or order.financial_status == 'partially_paid' or order.financial_status == 'authorized'
+                  for line_item in order.line_items
+                    if unlock_products != blank
+                      for req_product in unlock_products
+                        if line_item.product_id == req_product.id
+                          assign is_unlocked = true
+                          break
+                        endif
+                      endfor
+                    else
+                      assign li_title = line_item.title | downcase
+                      assign li_handle = line_item.product.handle | default: '' | downcase
+                      if series_short != blank and li_title contains series_short or li_handle contains series_short
+                        assign is_unlocked = true
+                      endif
+                    endif
+                    if is_unlocked
+                      break
+                    endif
+                  endfor
+                endif
+              endunless
+              if is_unlocked
+                break
+              endif
+            endfor
+
+            assign play_url = locked_url
+            if play_url == blank
+              assign play_url = article.url
+            endif
+            assign course_handle = ''
+            if locked_url contains '/pages/'
+              assign course_handle = locked_url | split: '/pages/' | last | split: '#' | first | split: '?' | first | strip
+            endif
+          -%}
+
+          {%- if is_unlocked -%}
+            {%- assign unlocked_count = unlocked_count | plus: 1 -%}
+            <article
+              class="ppl-course-card is-unlocked"
+              data-my-course-card
+              data-course-handle="{{ course_handle | escape }}"
+              data-course-total="{{ ep_count }}"
+              data-course-url="{{ play_url | escape }}"
+            >
+              <a class="ppl-course-card__media" href="{{ play_url }}">
+                {%- if article.image -%}
+                  <img
+                    src="{{ article.image | image_url: width: 720 }}"
+                    alt="{{ article.title | escape }}"
+                    width="360"
+                    height="220"
+                    loading="lazy"
+                  >
+                {%- else -%}
+                  <div class="ppl-course-card__placeholder">▶ Video Course</div>
+                {%- endif -%}
+                <span class="ppl-course-card__badge is-unlocked">✓ Unlocked</span>
+              </a>
+              <div class="ppl-course-card__body">
+                <h3><a href="{{ play_url }}">{{ article.title }}</a></h3>
+                <p class="ppl-course-card__sub">{{ course_subtitle }}</p>
+                {%- if course_handle != blank and ep_count > 0 -%}
+                  <div class="ppl-progress" data-progress-wrap>
+                    <div class="ppl-progress__row">
+                      <span data-progress-label>0 / {{ ep_count }} episodes completed</span>
+                      <span data-progress-pct>0%</span>
+                    </div>
+                    <div class="ppl-progress__track">
+                      <div class="ppl-progress__bar" data-progress-bar style="width:0%"></div>
+                    </div>
+                  </div>
+                {%- endif -%}
+                <div class="ppl-course-card__foot">
+                  <a class="button" href="{{ play_url }}" data-course-cta>Watch full course →</a>
+                  <a class="link underlined-link" href="{{ article.url }}">Syllabus</a>
+                </div>
+              </div>
+            </article>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    {%- endcapture -%}
+
+    <section class="ppl-my-courses__section" aria-labelledby="UnlockedCoursesHeading">
+      <div class="ppl-my-courses__section-head">
+        <h2 id="UnlockedCoursesHeading" class="h2">Your unlocked courses ({{ unlocked_count }})</h2>
+      </div>
+
+      {%- if unlocked_count > 0 -%}
+        <div class="ppl-course-grid">
+          {{ unlocked_cards }}
+        </div>
+      {%- else -%}
+        <div class="ppl-my-courses__empty">
+          <h3>No unlocked courses found on {{ customer.email }} yet</h3>
+          <p>
+            If you checked out with a different email address, click <strong>Switch email</strong> above and log in with that checkout email. Otherwise, pick any tutorial below to watch Episode 1 free!
+          </p>
+          <div class="ppl-my-courses__gate-btns">
+            <a class="button" href="/collections/video-tutorials">Shop Video Tutorials →</a>
+            <a class="button button--secondary" href="{{ routes.account_url }}">Check My Orders</a>
+          </div>
+        </div>
+      {%- endif -%}
+    </section>
+  {%- endif -%}
+
+  {%- if course_blog != blank and course_blog.articles_count > 0 -%}
+    {%- capture explore_cards -%}
+      {%- for article in course_blog.articles limit: 50 -%}
+        {%- liquid
+          assign unlock_products = article.metafields.custom.course_unlock_products.value
+          assign course_subtitle = article.metafields.custom.course_subtitle.value | default: 'Episode 1 Free Preview · Step-by-step video guide'
+          assign is_unlocked = false
+          if customer
+            assign series_keyword = article.title | split: '—' | first | split: '–' | first | split: '|' | first | strip | downcase
+            assign series_short = series_keyword | remove: ' crochet tutorial' | remove: ' tutorial' | remove: ' pet sweater' | remove: ' pet vest' | remove: ' parent vest' | remove: ' parent scarf' | remove: ' parent bucket hat' | remove: ' parent phone pouch' | strip
+            if series_short == blank
+              assign series_short = series_keyword
+            endif
+            for order in customer.orders
+              unless order.cancelled
+                if order.financial_status == 'paid' or order.financial_status == 'partially_paid' or order.financial_status == 'authorized'
+                  for line_item in order.line_items
+                    if unlock_products != blank
+                      for req_product in unlock_products
+                        if line_item.product_id == req_product.id
+                          assign is_unlocked = true
+                          break
+                        endif
+                      endfor
+                    else
+                      assign li_title = line_item.title | downcase
+                      assign li_handle = line_item.product.handle | default: '' | downcase
+                      if series_short != blank and li_title contains series_short or li_handle contains series_short
+                        assign is_unlocked = true
+                      endif
+                    endif
+                    if is_unlocked
+                      break
+                    endif
+                  endfor
+                endif
+              endunless
+              if is_unlocked
+                break
+              endif
+            endfor
+          endif
+        -%}
+        {%- unless is_unlocked -%}
+          {%- assign locked_count = locked_count | plus: 1 -%}
+          <article class="ppl-course-card">
+            <a class="ppl-course-card__media" href="{{ article.url }}">
+              {%- if article.image -%}
+                <img
+                  src="{{ article.image | image_url: width: 720 }}"
+                  alt="{{ article.title | escape }}"
+                  width="360"
+                  height="220"
+                  loading="lazy"
+                >
+              {%- else -%}
+                <div class="ppl-course-card__placeholder">▶ Episode 1 Free</div>
+              {%- endif -%}
+              <span class="ppl-course-card__badge">Episode 1 Free</span>
+            </a>
+            <div class="ppl-course-card__body">
+              <h3><a href="{{ article.url }}">{{ article.title }}</a></h3>
+              <p class="ppl-course-card__sub">{{ course_subtitle }}</p>
+              <div class="ppl-course-card__foot">
+                <a class="button button--secondary" href="{{ article.url }}">Watch Episode 1 Free →</a>
+              </div>
+            </div>
+          </article>
+        {%- endunless -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+
+    {%- if locked_count > 0 -%}
+      <section class="ppl-my-courses__section" aria-labelledby="ExploreCoursesHeading">
+        <div class="ppl-my-courses__section-head">
+          <h2 id="ExploreCoursesHeading" class="h2">
+            {%- if customer and unlocked_count > 0 -%}
+              Explore more video courses
+            {%- else -%}
+              All video courses (Episode 1 Free)
+            {%- endif -%}
+          </h2>
+          <a class="link underlined-link" href="{{ course_blog.url }}">View full catalog →</a>
+        </div>
+        <div class="ppl-course-grid">
+          {{ explore_cards }}
+        </div>
+      </section>
+    {%- endif -%}
+  {%- endif -%}
+</section>
+
+<script>
+  (() => {
+    const cards = document.querySelectorAll('[data-my-course-card]');
+    cards.forEach((card) => {
+      const handle = card.dataset.courseHandle;
+      const total = parseInt(card.dataset.courseTotal || '0', 10);
+      if (!handle || total <= 0) return;
+      let state = {};
+      try {
+        state = JSON.parse(localStorage.getItem(`ppl_course_${handle}`) || '{}');
+      } catch {
+        state = {};
+      }
+      const completed = Array.isArray(state.completed)
+        ? state.completed.filter((n) => Number.isInteger(n) && n >= 1 && n <= total)
+        : [];
+      const uniqueDone = new Set(completed).size;
+      const pct = Math.min(100, Math.round((uniqueDone / total) * 100));
+      const labelEl = card.querySelector('[data-progress-label]');
+      const pctEl = card.querySelector('[data-progress-pct]');
+      const barEl = card.querySelector('[data-progress-bar]');
+      const ctaEl = card.querySelector('[data-course-cta]');
+      if (labelEl) labelEl.textContent = `${uniqueDone} / ${total} episodes completed`;
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (barEl) barEl.style.width = `${pct}%`;
+      if (ctaEl && state.last && state.last >= 1 && state.last <= total) {
+        const baseUrl = card.dataset.courseUrl || ctaEl.getAttribute('href') || '';
+        if (baseUrl) ctaEl.setAttribute('href', `${baseUrl.split('#')[0]}#ep-${state.last}`);
+        if (uniqueDone >= total) {
+          ctaEl.textContent = 'Rewatch course →';
+        } else if (state.last > 1 || uniqueDone > 0) {
+          ctaEl.textContent = `Continue Episode ${state.last} →`;
+        }
+      }
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "My video courses hub",
+  "settings": [
+    {
+      "type": "text",
+      "id": "course_blog_handle",
+      "label": "Course blog handle",
+      "default": "full-project-courses"
+    }
+  ]
+}
+{% endschema %}
