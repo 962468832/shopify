@@ -195,7 +195,11 @@
     </section>
   {% endif %}
 
-  {% if article.content != blank %}
+  {%- assign has_legacy_course_markup = false -%}
+  {%- if article.content contains 'course-hero' or article.content contains 'ep-list' or article.content contains 'video-wrap' -%}
+    {%- assign has_legacy_course_markup = true -%}
+  {%- endif -%}
+  {% if article.content != blank and has_legacy_course_markup == false %}
     <section class="ppl-course__notes rte" aria-label="Course details and materials">
       {{ article.content }}
     </section>
