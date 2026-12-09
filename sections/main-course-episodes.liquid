@@ -3,6 +3,35 @@
   assign videos_raw = page.metafields.custom.course_videos.value | default: ''
   assign pdf_url = page.metafields.custom.course_pdf_url.value | default: '' | strip
   assign back_url = page.metafields.custom.course_back_url.value | default: '/blogs/full-project-courses' | strip
+
+  assign series_keyword = page.title | split: '—' | first | split: '–' | first | split: '-' | first | strip | downcase
+  assign series_short = series_keyword | remove: ' pet sweater' | remove: ' pet vest' | remove: ' parent vest' | remove: ' parent scarf' | remove: ' parent bucket hat' | remove: ' parent phone pouch' | remove: ' full video course' | strip
+  if series_short == blank
+    assign series_short = series_keyword
+  endif
+
+  assign has_course_access = false
+  if section.settings.require_purchase == false
+    assign has_course_access = true
+  elsif customer
+    for order in customer.orders
+      unless order.cancelled
+        if order.financial_status == 'paid' or order.financial_status == 'partially_paid' or order.financial_status == 'authorized'
+          for line_item in order.line_items
+            assign li_title = line_item.title | downcase
+            assign li_handle = line_item.product.handle | default: '' | downcase
+            if li_title contains series_short or li_handle contains series_short
+              assign has_course_access = true
+              break
+            endif
+          endfor
+        endif
+      endunless
+      if has_course_access
+        break
+      endif
+    endfor
+  endif
 -%}
 
 <section class="page-width ppl-course" data-course-player data-course-handle="{{ page.handle | escape }}">
@@ -13,6 +42,30 @@
     <span>/</span>
     <span aria-current="page">{{ page.title }}</span>
   </nav>
+
+  {%- if has_course_access == false -%}
+    <div class="ppl-unlock-box" style="max-width:620px;margin:24px auto 48px;text-align:center;">
+      <p class="ppl-course__eyebrow">PetPartyLab Video Course</p>
+      <h1 class="ppl-course__title" style="font-size:clamp(2.4rem,3.4vw,3.4rem);">{{ page.title }}</h1>
+      {%- if customer -%}
+        <p style="margin:12px 0 22px;color:#4E5B78;font-size:1.5rem;line-height:1.6;">
+          You're signed in as <strong>{{ customer.email }}</strong>, but we didn't find a matching order for this course on this email yet.
+        </p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+          <a class="button" href="{{ back_url }}">Unlock full access →</a>
+          <a class="button button--secondary" href="{{ routes.account_logout_url }}">Switch email</a>
+        </div>
+      {%- else -%}
+        <p style="margin:12px 0 22px;color:#4E5B78;font-size:1.5rem;line-height:1.6;">
+          If you purchased this video tutorial or its matching crochet kit, log in with the <strong>same email address you used at checkout</strong> — all episodes unlock automatically.
+        </p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+          <a class="button" href="{{ routes.account_login_url }}">Log in with checkout email →</a>
+          <a class="button button--secondary" href="{{ back_url }}">Watch Episode 1 free</a>
+        </div>
+      {%- endif -%}
+    </div>
+  {%- else -%}
 
   <header class="ppl-player-head">
     <div>
@@ -207,12 +260,19 @@
     <a class="link underlined-link" href="{{ back_url }}">← Back to course catalog</a>
     <a class="link underlined-link" href="{{ routes.account_url }}">My account &amp; orders →</a>
   </footer>
+  {%- endif -%}
 </section>
 
 {% schema %}
 {
   "name": "Course episodes player",
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "require_purchase",
+      "label": "Require matching customer order to watch episodes",
+      "default": true
+    },
     {
       "type": "text",
       "id": "default_subtitle",
