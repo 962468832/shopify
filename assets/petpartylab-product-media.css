@@ -37,3 +37,9 @@
     display: none !important;
   }
 }
+
+@media (hover: hover) and (pointer: fine) and (min-width: 1200px) {
+  .product__media-item.is-active .product__media img {
+    cursor: zoom-in;
+  }
+}

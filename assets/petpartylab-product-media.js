@@ -196,9 +196,39 @@
     window.addEventListener('scroll', hide, { passive: true });
   }
 
+  function preloadColorHeroes() {
+    const colorSlugs = [];
+    document.querySelectorAll('variant-selects fieldset').forEach((fieldset) => {
+      const legend = fieldset.querySelector('legend');
+      if (!legend || !COLOR_RE.test(legend.textContent)) return;
+      fieldset.querySelectorAll('input[type="radio"]').forEach((radio) => {
+        const slug = normalize(radio.value);
+        if (slug) colorSlugs.push(slug);
+      });
+    });
+    if (!colorSlugs.length) return;
+    const seen = new Set();
+    document.querySelectorAll('media-gallery .product__media-item img').forEach((img) => {
+      const source = img.getAttribute('src');
+      if (!source || seen.has(source)) return;
+      const haystack = normalize(source);
+      if (!haystack.includes('hero')) return;
+      if (!colorSlugs.some((slug) => haystack.includes(slug))) return;
+      seen.add(source);
+      if (seen.size > 10) return;
+      const preload = new Image();
+      preload.decoding = 'async';
+      preload.src = source;
+    });
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setupMagnifier);
+    document.addEventListener('DOMContentLoaded', () => {
+      setupMagnifier();
+      window.setTimeout(preloadColorHeroes, 1500);
+    });
   } else {
     setupMagnifier();
+    window.setTimeout(preloadColorHeroes, 1500);
   }
 })();
