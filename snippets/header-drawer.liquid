@@ -236,7 +236,10 @@
                   </a>
                 </li>
               {%- endif -%}
-              {%- if settings.social_tiktok_link != blank -%}
+              {%- comment -%}
+                TikTok is hidden until the brand account is registered.
+                To re-enable, remove the comment wrapper around this block.
+                {%- if settings.social_tiktok_link != blank -%}
                 <li class="list-social__item">
                   <a href="{{ settings.social_tiktok_link }}" class="list-social__link link">
                     <span class="svg-wrapper">
@@ -245,7 +248,8 @@
                     <span class="visually-hidden">{{ 'general.social.links.tiktok' | t }}</span>
                   </a>
                 </li>
-              {%- endif -%}
+                {%- endif -%}
+              {%- endcomment -%}
               {%- if settings.social_tumblr_link != blank -%}
                 <li class="list-social__item">
                   <a href="{{ settings.social_tumblr_link }}" class="list-social__link link">
