@@ -105,8 +105,8 @@
 
   /* ---------- hover magnifier ---------- */
 
-  const LENS_SIZE = 150;
-  const PANEL_SIZE = 450;
+  const LENS_SIZE = 160;
+  const PANEL_SIZE = 420;
   const ZOOM = PANEL_SIZE / LENS_SIZE;
 
   function highResolutionSrc(image) {
@@ -115,7 +115,7 @@
   }
 
   function setupMagnifier() {
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1200px)').matches) return;
     const gallery = document.querySelector('media-gallery');
     if (!gallery) return;
 
@@ -156,7 +156,7 @@
       if (nextImage !== image) {
         image = nextImage;
         rect = image.getBoundingClientRect();
-        if (rect.width < 280 || !image.complete) {
+        if (rect.width < 420 || !image.complete) {
           hide();
           return;
         }
