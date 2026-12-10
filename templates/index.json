@@ -77,14 +77,15 @@
         "heading": "Video",
         "heading_size": "h2",
         "enable_video_looping": false,
-        "video": "shopify://files/videos/petpartylab-brandfilm-7acts-1080p.mp4",
+        "video": "",
         "video_url": "",
         "cover_image": "shopify://shop_images/petpartylab-brandfilm-cover.jpg",
         "description": "Pet Party Lab brand film: a pet parent and her dog wearing matching handmade crochet knitwear, made stitch by stitch",
         "full_width": false,
         "color_scheme": "scheme-1",
         "padding_top": 12,
-        "padding_bottom": 0
+        "padding_bottom": 0,
+        "vimeo_embed_url": "https://player.vimeo.com/video/1253821882?h=7a3351ee56"
       }
     },
     "image_with_text": {

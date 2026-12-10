@@ -80,7 +80,19 @@
         </span>
       </button>
       <template>
-        {%- if section.settings.video == null and section.settings.video_url != null -%}
+        {%- if section.settings.vimeo_embed_url != blank -%}
+          {%- assign embed_sep = '?' -%}
+          {%- if section.settings.vimeo_embed_url contains '?' -%}
+            {%- assign embed_sep = '&' -%}
+          {%- endif -%}
+          <iframe
+            src="{{ section.settings.vimeo_embed_url }}{{ embed_sep }}autoplay=1&title=0&byline=0&portrait=0"
+            class="js-vimeo"
+            allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+            allowfullscreen
+            title="{{ section.settings.description | escape }}"
+          ></iframe>
+        {%- elsif section.settings.video == null and section.settings.video_url != null -%}
           {%- liquid
             assign loop = ''
             if section.settings.enable_video_looping
@@ -193,6 +205,12 @@
       "default": "https://www.youtube.com/watch?v=_9VUPq3SxOc",
       "label": "t:sections.video.settings.video_url.label",
       "info": "t:sections.video.settings.video_url.info"
+    },
+    {
+      "type": "text",
+      "id": "vimeo_embed_url",
+      "label": "Vimeo embed URL (with hash)",
+      "info": "Paste the full player URL including the h= hash. Takes priority over the uploaded video."
     },
     {
       "type": "image_picker",
