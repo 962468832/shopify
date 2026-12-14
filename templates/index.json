@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "slideshow": {
@@ -6,7 +15,7 @@
         "slide_1": {
           "type": "slide",
           "settings": {
-            "image": "shopify://shop_images/petpartylab-hero-yellow.jpg",
+            "image": "shopify://shop_images/petpartylab-hero-cozy-home.jpg",
             "image_overlay_opacity": 0,
             "heading": "DIY MATCHING OUTFIT KITS FOR YOU & YOUR FUR BABY",
             "heading_size": "h1",
@@ -25,6 +34,13 @@
       "block_order": [
         "slide_1"
       ],
+      "custom_css": [
+        ".slideshow__text.banner__box {max-width: 50rem; background: transparent; padding-left: 3rem;}",
+        ".banner__heading {font-weight: 800; line-height: 1.12; color: #1e2081;}",
+        ".banner__text {color: #1e2081; margin-top: 1rem;}",
+        ".banner__buttons {margin-top: 1.8rem;}",
+        ".banner__buttons .button {background: #f94c07; color: #fff; font-weight: 600;}"
+      ],
       "settings": {
         "layout": "full_bleed",
         "slide_height": "adapt_image",
@@ -34,14 +50,7 @@
         "image_behavior": "none",
         "show_text_below": true,
         "accessibility_info": ""
-      },
-      "custom_css": [
-        ".slideshow__text.banner__box { max-width: 50rem; background: transparent; padding-left: 3rem; }",
-        ".banner__heading { font-weight: 800; line-height: 1.12; color: #1E2081; }",
-        ".banner__text { color: #1E2081; margin-top: 1rem; }",
-        ".banner__buttons { margin-top: 1.8rem; }",
-        ".banner__buttons .button { background: #F94C07; color: #fff; font-weight: 600; }"
-      ]
+      }
     },
     "featured_collection_new": {
       "type": "featured-collection",
@@ -77,15 +86,14 @@
         "heading": "Video",
         "heading_size": "h2",
         "enable_video_looping": false,
-        "video": "",
         "video_url": "",
+        "vimeo_embed_url": "https://player.vimeo.com/video/1253821882?h=7a3351ee56",
         "cover_image": "shopify://shop_images/petpartylab-brandfilm-cover.jpg",
         "description": "Pet Party Lab brand film: a pet parent and her dog wearing matching handmade crochet knitwear, made stitch by stitch",
         "full_width": false,
         "color_scheme": "scheme-1",
         "padding_top": 12,
-        "padding_bottom": 0,
-        "vimeo_embed_url": "https://player.vimeo.com/video/1253821882?h=7a3351ee56"
+        "padding_bottom": 0
       }
     },
     "image_with_text": {
