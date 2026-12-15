@@ -216,6 +216,10 @@
     {% if locked_url != blank %}
       <a class="link underlined-link" href="{{ locked_url }}">Already purchased? Go to full course →</a>
     {% endif %}
+    {%- assign ppl_courses_page = pages['my-courses'] -%}
+    {% if customer and ppl_courses_page != blank %}
+      <a class="link underlined-link" href="{{ ppl_courses_page.url }}">All my video courses →</a>
+    {% endif %}
   </footer>
 </article>
 

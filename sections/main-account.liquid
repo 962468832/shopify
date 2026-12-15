@@ -23,7 +23,10 @@
       </span>
       {{ 'customer.log_out' | t }}
     </a>
-    <a class="ppl-account-courses-btn" href="/blogs/full-project-courses">▶ My Video Courses →</a>
+    {%- assign ppl_courses_page = pages['my-courses'] -%}
+    <a class="ppl-account-courses-btn" href="{{ ppl_courses_page.url | default: '/blogs/full-project-courses' }}">
+      ▶ My Video Courses →
+    </a>
   </div>
 
   <div>

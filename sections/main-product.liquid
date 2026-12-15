@@ -493,15 +493,33 @@
                   <p class="ppl-digital-promise">✓ Digital video tutorial only — instant lifetime access after checkout. No physical kit or shipping address required.</p>
                 {%- endif -%}
                 {%- assign ppl_course_url = product.metafields.custom.course_url.value | default: '' | strip -%}
-                {%- if ppl_course_url != blank -%}
-                  <a class="ppl-course-link" href="{{ ppl_course_url }}">
-                    <span class="ppl-course-link__icon" aria-hidden="true">▶</span>
-                    <span>
-                      <strong>Watch Episode 1 Free · View Video Course</strong>
-                      <small>Already purchased? Log in with your checkout email to unlock all episodes</small>
-                    </span>
-                    <span aria-hidden="true">→</span>
-                  </a>
+                {%- assign ppl_course_hub = pages['my-courses'] -%}
+                {%- assign ppl_course_fallback = ppl_course_hub.url | default: '/blogs/full-project-courses' -%}
+                {%- assign ppl_type_down = product.type | downcase -%}
+                {%- assign ppl_has_course = false -%}
+                {%- if ppl_course_url != blank -%}{%- assign ppl_has_course = true -%}{%- endif -%}
+                {%- if product.tags contains 'video-tutorial'
+                  or product.tags contains 'digital-only'
+                  or product.tags contains 'course-included'
+                  or ppl_type_down contains 'tutorial'
+                  or ppl_type_down contains 'kit'
+                -%}
+                  {%- assign ppl_has_course = true -%}
+                {%- endif -%}
+                {%- if ppl_has_course -%}
+                  {%- assign ppl_course_target = ppl_course_url | default: ppl_course_fallback -%}
+                  <div class="ppl-course-access">
+                    <span class="ppl-course-access__icon" aria-hidden="true">▶</span>
+                    <div class="ppl-course-access__body">
+                      <strong>Video course included · Lifetime access</strong>
+                      <small>
+                        After checkout, open
+                        <a href="{{ ppl_course_fallback }}">My Video Courses</a>
+                        or the course link in your order email, then sign in with your checkout email — every episode unlocks automatically.
+                      </small>
+                    </div>
+                    <a class="ppl-course-access__cta" href="{{ ppl_course_target }}">Watch Episode 1 free →</a>
+                  </div>
                 {%- endif -%}
               {%- when 'rating' -%}
                 {%- if product.metafields.reviews.rating.value != blank -%}
