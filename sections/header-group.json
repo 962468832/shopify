@@ -18,11 +18,19 @@
             "text": "Subscribe & Get Free Shipping on Your First Order",
             "link": ""
           }
+        },
+        "announcement-3": {
+          "type": "announcement",
+          "settings": {
+            "text": "Free Hand-Embroidered Pet Name Label With Every Order 🐾",
+            "link": ""
+          }
         }
       },
       "block_order": [
         "announcement-1",
-        "announcement-2"
+        "announcement-2",
+        "announcement-3"
       ],
       "settings": {
         "auto_rotate": true,

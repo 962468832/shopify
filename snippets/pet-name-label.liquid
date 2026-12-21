@@ -1,0 +1,121 @@
+{%- comment -%}
+  Free Hand-Embroidered Pet Name Label Promo Input
+  - Renders only when the cart contains at least one physical item (cart.requires_shipping).
+  - Saves to Shopify Cart Attributes: attributes["Pet Name"] (visible under Additional details in Admin Orders).
+  - Non-blocking, optional, max 24 characters, one free label per order.
+{%- endcomment -%}
+{%- if cart != empty and cart.requires_shipping -%}
+  {%- assign ppl_pn_id = 'PplPetName-' | append: id_suffix | default: 'drawer' -%}
+  {%- assign ppl_pn_val = cart.attributes['Pet Name'] | default: '' -%}
+  <div class="ppl-pn-card" data-ppl-pet-name-card="true">
+    <div class="ppl-pn-thumb-wrap">
+      <img
+        class="ppl-pn-thumb"
+        src="https://cdn.shopify.com/s/files/1/0858/1690/1891/files/ppl-pet-name-label.jpg?width=200"
+        alt="Hand-embroidered pet name label example reading Bella"
+        width="64"
+        height="64"
+        loading="lazy"
+      >
+    </div>
+    <div class="ppl-pn-body">
+      <label class="ppl-pn-title" for="{{ ppl_pn_id }}">
+        What's your pet's name? <span aria-hidden="true">&#128062;</span>
+      </label>
+      <p class="ppl-pn-sub">We'll hand-embroider a little name label just for them — on us.</p>
+      <div class="ppl-pn-input-row">
+        <input
+          type="text"
+          id="{{ ppl_pn_id }}"
+          class="ppl-pn-input"
+          name="attributes[Pet Name]"
+          value="{{ ppl_pn_val | escape }}"
+          placeholder="e.g. Bella"
+          maxlength="24"
+          autocomplete="off"
+          data-ppl-pet-name-input="true"
+        >
+        <span class="ppl-pn-status" data-ppl-pet-name-status="true" aria-live="polite">
+          {%- if ppl_pn_val != blank -%}Saved &#10003;{%- endif -%}
+        </span>
+      </div>
+      <div class="ppl-pn-meta">
+        <span>Optional &middot; One free label per order</span>
+        <span data-ppl-pet-name-count="true">{{ ppl_pn_val.size }}/24</span>
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+<script>
+    (function () {
+      if (window.__pplPetNameBound) return;
+      window.__pplPetNameBound = true;
+      var saveTimer = null;
+      var lastSaved = null;
+
+      function updateUI(val, statusText, isSaving) {
+        var inputs = document.querySelectorAll('[data-ppl-pet-name-input="true"]');
+        var counts = document.querySelectorAll('[data-ppl-pet-name-count="true"]');
+        var statuses = document.querySelectorAll('[data-ppl-pet-name-status="true"]');
+        for (var i = 0; i < inputs.length; i++) {
+          if (inputs[i] !== document.activeElement) inputs[i].value = val;
+        }
+        for (var j = 0; j < counts.length; j++) {
+          counts[j].textContent = val.length + '/24';
+        }
+        if (typeof statusText === 'string') {
+          for (var k = 0; k < statuses.length; k++) {
+            statuses[k].textContent = statusText;
+            statuses[k].classList.toggle('is-saving', Boolean(isSaving));
+          }
+        }
+      }
+
+      function savePetName(rawVal) {
+        var val = String(rawVal || '').slice(0, 24).trim();
+        if (val === lastSaved) return Promise.resolve();
+        updateUI(val, 'Saving…', true);
+        return fetch((window.routes && window.routes.cart_update_url ? window.routes.cart_update_url : '/cart/update') + '.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ attributes: { 'Pet Name': val } })
+        })
+          .then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            lastSaved = val;
+            updateUI(val, val ? 'Saved ✓' : '', false);
+          })
+          .catch(function () {
+            updateUI(val, 'Retry', false);
+          });
+      }
+
+      document.addEventListener('input', function (e) {
+        if (!e.target || !e.target.matches('[data-ppl-pet-name-input="true"]')) return;
+        var val = e.target.value.slice(0, 24);
+        if (e.target.value !== val) e.target.value = val;
+        var counts = document.querySelectorAll('[data-ppl-pet-name-count="true"]');
+        for (var j = 0; j < counts.length; j++) counts[j].textContent = val.length + '/24';
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(function () { savePetName(val); }, 350);
+      });
+
+      document.addEventListener('change', function (e) {
+        if (!e.target || !e.target.matches('[data-ppl-pet-name-input="true"]')) return;
+        clearTimeout(saveTimer);
+        savePetName(e.target.value);
+      });
+
+      document.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest && e.target.closest('#CartDrawer-Checkout, button[name="checkout"]');
+        if (!btn) return;
+        var inp = document.querySelector('[data-ppl-pet-name-input="true"]');
+        if (!inp) return;
+        var val = inp.value.slice(0, 24).trim();
+        if (val !== lastSaved) {
+          clearTimeout(saveTimer);
+          savePetName(val);
+        }
+      }, true);
+    })();
+  </script>

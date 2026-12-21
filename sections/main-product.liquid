@@ -491,6 +491,8 @@
                 -%}
                 {%- if product.selected_or_first_available_variant.requires_shipping == false -%}
                   <p class="ppl-digital-promise">✓ Digital video tutorial only — instant lifetime access after checkout. No physical kit or shipping address required.</p>
+                {%- else -%}
+                  <p class="ppl-pn-pdp-hint"><span aria-hidden="true">🎁</span> <strong>Free hand-embroidered pet name label</strong> — add your pet's name at cart.</p>
                 {%- endif -%}
                 {%- assign ppl_course_url = product.metafields.custom.course_url.value | default: '' | strip -%}
                 {%- assign ppl_course_hub = pages['my-courses'] -%}
