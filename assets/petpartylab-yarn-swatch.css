@@ -336,3 +336,132 @@ button[name="add"].mj-atc-locked {
     font-size: 9px;
   }
 }
+
+/* Recommended dog weight badge (macrame leash kits) */
+.mj-rec-weight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: #eef2fb;
+  border: 1px solid #cdd6ee;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+}
+.mj-rec-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: #2D4499;
+  color: #fff;
+  border-radius: 999px;
+  padding: 3px 8px;
+  line-height: 1.2;
+}
+.mj-rec-text {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #2D4499;
+}
+
+/* Multi-slot layout (3, 4, 6 colors) */
+.mj-slot-bar--multi {
+  gap: 12px 10px;
+}
+.mj-slot-bar--multi .mj-slot {
+  width: 68px;
+}
+.mj-slot-bar--multi .mj-slot-circle {
+  width: 50px;
+  height: 50px;
+}
+.mj-slot-bar--multi .mj-clear-all {
+  margin-top: 14px;
+}
+
+/* Matching dog collar checkbox add-on card */
+.mj-collar-wrap {
+  margin-top: 14px;
+}
+.mj-collar-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #f2f2f2;
+  border: 1.5px solid #e0e3eb;
+  border-radius: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  user-select: none;
+}
+.mj-collar-card:hover {
+  border-color: #2D4499;
+}
+.mj-collar-card.is-checked {
+  background: #eef2fb;
+  border-color: #2D4499;
+}
+.mj-collar-cb {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.mj-collar-box {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  border-radius: 5px;
+  border: 2px solid #9aa3ba;
+  background: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.mj-collar-card.is-checked .mj-collar-box {
+  background: #2D4499;
+  border-color: #2D4499;
+}
+.mj-collar-card.is-checked .mj-collar-box::after {
+  content: "";
+  width: 5px;
+  height: 9px;
+  border: solid #fff;
+  border-width: 0 2.2px 2.2px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+  display: block;
+}
+.mj-collar-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+}
+.mj-collar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mj-collar-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1c1c1c;
+}
+.mj-collar-price {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #2D4499;
+  white-space: nowrap;
+}
+.mj-collar-sub {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #555;
+}

@@ -13,17 +13,53 @@
     assign mj_is_yarn = false
     assign mj_h = product.handle | downcase
     unless mj_h contains 'video-tutorial'
-      if mj_h contains 'hand-in-hand' or mj_h contains 'candy-life' or mj_h contains 'rhythm' or mj_h contains 'clash-glow' or mj_h contains 'hulu-blessings'
+      if mj_h contains 'hand-in-hand' or mj_h contains 'candy-life' or mj_h contains 'rhythm' or mj_h contains 'clash-glow' or mj_h contains 'hulu-blessings' or product.tags contains 'palette-macrame4mm'
         assign mj_is_yarn = true
       endif
     endunless
     assign mj_slots = 1
-    if product.tags contains 'color-slots-2'
+    if product.tags contains 'color-slots-6'
+      assign mj_slots = 6
+    elsif product.tags contains 'color-slots-4'
+      assign mj_slots = 4
+    elsif product.tags contains 'color-slots-3'
+      assign mj_slots = 3
+    elsif product.tags contains 'color-slots-2'
       assign mj_slots = 2
     endif
     assign mj_palette = 'cloudloft'
-    if mj_h contains 'candy-life'
+    if product.tags contains 'palette-macrame4mm'
+      assign mj_palette = 'macrame4mm'
+    elsif mj_h contains 'candy-life'
       assign mj_palette = 'puffy'
+    endif
+    assign mj_collar_addon = false
+    assign mj_collar_diff_cents = 0
+    assign mj_rec_weight = ''
+    if product.tags contains 'palette-macrame4mm'
+      assign mj_collar_addon = true
+      assign mj_v_leash = null
+      assign mj_v_combo = null
+      for v in product.variants
+        assign vt = v.title | downcase
+        if vt contains 'collar'
+          assign mj_v_combo = v
+        else
+          assign mj_v_leash = v
+        endif
+      endfor
+      if mj_v_leash and mj_v_combo
+        assign mj_collar_diff_cents = mj_v_combo.price | minus: mj_v_leash.price
+      endif
+      if product.tags contains 'rec-under-11lbs'
+        assign mj_rec_weight = 'Under 11 lbs (< 5 kg) · Small Dogs & Puppies'
+      elsif product.tags contains 'rec-11-22lbs'
+        assign mj_rec_weight = '11–22 lbs (5–10 kg) · Small–Medium Dogs'
+      elsif product.tags contains 'rec-22-33lbs'
+        assign mj_rec_weight = '22–33 lbs (10–15 kg) · Medium Dogs'
+      elsif product.tags contains 'rec-44plus-lbs'
+        assign mj_rec_weight = '44+ lbs (20+ kg) · Large Dogs'
+      endif
     endif
   -%}
   {%- if mj_is_yarn -%}
@@ -37,6 +73,8 @@
       data-slots="{{ mj_slots }}"
       data-palette="{{ mj_palette }}"
       data-product-form-id="{{ product_form_id }}"
+      {% if mj_collar_addon %}data-collar-addon="true" data-collar-diff-cents="{{ mj_collar_diff_cents }}"{% endif %}
+      {% if mj_rec_weight != blank %}data-rec-weight="{{ mj_rec_weight | escape }}"{% endif %}
       {{ block.shopify_attributes }}
     ></div>
   {%- endif -%}
