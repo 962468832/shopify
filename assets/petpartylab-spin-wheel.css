@@ -74,6 +74,7 @@
   justify-content: center;
 }
 .ppl-wheel-pointer {
+  display: block !important;
   position: absolute;
   top: -10px;
   left: 50%;
