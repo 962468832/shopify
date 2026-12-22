@@ -139,16 +139,18 @@
     {%- assign video_lines = videos_raw | newline_to_br | split: '<br />' -%}
     {%- assign total_eps = 0 -%}
 
-    <div class="ppl-player-layout">
+    <div class="ppl-player-layout" data-course-layout>
       <div>
-        <div class="ppl-video-frame">
-          <iframe
-            data-course-iframe
-            src=""
-            title="{{ page.title | escape }}"
-            allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media"
-            allowfullscreen
-          ></iframe>
+        <div class="ppl-video-stage" data-course-video-stage>
+          <div class="ppl-video-frame" data-course-video-frame>
+            <iframe
+              data-course-iframe
+              src=""
+              title="{{ page.title | escape }}"
+              allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media"
+              allowfullscreen
+            ></iframe>
+          </div>
         </div>
         <div class="ppl-player-meta">
           <div>
@@ -210,6 +212,9 @@
         const items = Array.from(root.querySelectorAll('[data-course-ep]'));
         if (!iframe || !items.length) return;
 
+        const layoutEl = root.querySelector('[data-course-layout]');
+        const stageEl = root.querySelector('[data-course-video-stage]');
+        const frameEl = root.querySelector('[data-course-video-frame]');
         const titleEl = root.querySelector('[data-course-current-title]');
         const indexEl = root.querySelector('[data-course-current-index]');
         const noteEl = root.querySelector('[data-course-current-note]');
@@ -218,6 +223,43 @@
         const doneBtn = root.querySelector('[data-course-toggle-done]');
         const progressEl = root.querySelector('[data-course-progress-text]');
         const storageKey = `ppl_course_${root.dataset.courseHandle || 'default'}`;
+        const ratioCache = new Map();
+        let ratioReqId = 0;
+
+        function extractVimeoId(raw) {
+          const val = String(raw || '').trim();
+          const m = val.match(/vimeo\.com\/(?:video\/)?(\d+)/) || val.match(/^(\d+)/);
+          return m ? m[1] : '';
+        }
+        function applyAspectRatio(meta) {
+          if (!stageEl || !frameEl) return;
+          if (!meta || !meta.width || !meta.height) {
+            frameEl.style.removeProperty('--ppl-video-ratio');
+            stageEl.classList.remove('is-portrait');
+            frameEl.classList.remove('is-portrait');
+            layoutEl?.classList.remove('is-portrait');
+            return;
+          }
+          const isPortrait = Number(meta.height) > Number(meta.width);
+          frameEl.style.setProperty('--ppl-video-ratio', `${meta.width} / ${meta.height}`);
+          stageEl.classList.toggle('is-portrait', isPortrait);
+          frameEl.classList.toggle('is-portrait', isPortrait);
+          layoutEl?.classList.toggle('is-portrait', isPortrait);
+        }
+        function syncVideoAspect(raw) {
+          const vId = extractVimeoId(raw);
+          if (!vId) { applyAspectRatio(null); return; }
+          if (ratioCache.has(vId)) { applyAspectRatio(ratioCache.get(vId)); return; }
+          const reqId = ++ratioReqId;
+          fetch(`https://vimeo.com/api/oembed.json?url=${encodeURIComponent(`https://vimeo.com/${vId}`)}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => {
+              const meta = d && d.width && d.height ? { width: d.width, height: d.height } : null;
+              if (meta) ratioCache.set(vId, meta);
+              if (reqId === ratioReqId) applyAspectRatio(meta);
+            })
+            .catch(() => {});
+        }
 
         function loadState() {
           try { return JSON.parse(localStorage.getItem(storageKey) || '{}'); } catch { return {}; }
@@ -270,6 +312,7 @@
           items.forEach((el, i) => el.classList.toggle('is-active', i === safeIdx));
           const embed = toVimeoEmbed(btn.dataset.epVimeo);
           if (embed && iframe.src !== embed) iframe.src = embed;
+          syncVideoAspect(btn.dataset.epVimeo || embed);
           if (indexEl) indexEl.textContent = `Episode ${safeIdx + 1} of ${items.length}${btn.dataset.epDuration ? ` · ${btn.dataset.epDuration}` : ''}`;
           if (titleEl) titleEl.textContent = btn.dataset.epTitle || '';
           if (noteEl) {

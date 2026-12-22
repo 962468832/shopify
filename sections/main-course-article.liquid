@@ -91,17 +91,38 @@
 
   {% if ep1_embed != blank %}
     <section aria-label="Free preview episode">
-      <div class="ppl-video-frame">
-        <iframe
-          src="{{ ep1_embed }}"
-          title="{{ article.title | escape }} — Episode 1"
-          allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media"
-          allowfullscreen
-          loading="eager"
-        ></iframe>
+      <div class="ppl-video-stage" data-course-video-stage>
+        <div class="ppl-video-frame" data-course-video-frame data-vimeo-src="{{ ep1_embed | escape }}">
+          <iframe
+            src="{{ ep1_embed }}"
+            title="{{ article.title | escape }} — Episode 1"
+            allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media"
+            allowfullscreen
+            loading="eager"
+          ></iframe>
+        </div>
       </div>
       <p class="ppl-course__preview-note">▲ Episode 1 is free for everyone — watch before you decide.</p>
     </section>
+    <script>
+      (() => {
+        const stage = document.querySelector('[data-course-video-stage]');
+        const frame = stage?.querySelector('[data-course-video-frame]');
+        if (!stage || !frame) return;
+        const m = String(frame.dataset.vimeoSrc || '').match(/vimeo\.com\/video\/(\d+)/);
+        if (!m) return;
+        fetch(`https://vimeo.com/api/oembed.json?url=${encodeURIComponent(`https://vimeo.com/${m[1]}`)}`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => {
+            if (!d || !d.width || !d.height) return;
+            const isPortrait = Number(d.height) > Number(d.width);
+            frame.style.setProperty('--ppl-video-ratio', `${d.width} / ${d.height}`);
+            stage.classList.toggle('is-portrait', isPortrait);
+            frame.classList.toggle('is-portrait', isPortrait);
+          })
+          .catch(() => {});
+      })();
+    </script>
   {% endif %}
 
   {% if episodes_raw != blank %}
