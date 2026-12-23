@@ -66,6 +66,14 @@
     {%- endif -%}
 
     {% render 'meta-tags' %}
+    <link rel="alternate" type="text/markdown" href="{{ request.origin }}/pages/brand-guide" title="PetPartyLab Brand &amp; Product Guide">
+    {%- if request.page_type == 'page' -%}
+      {%- assign ppl_h = page.handle | default: '' -%}
+      {%- if ppl_h contains 'tutorial-' or ppl_h contains 'course-' or ppl_h == 'candy-life-ep2' or ppl_h == 'my-courses' -%}
+        <meta name="robots" content="noindex, follow">
+      {%- endif -%}
+    {%- endif -%}
+    {% render 'ppl-schema' %}
 
     <script src="{{ 'constants.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'pubsub.js' | asset_url }}" defer="defer"></script>

@@ -1,0 +1,259 @@
+{%- liquid
+  assign should_render = false
+  if section.settings.show_on_all
+    assign should_render = true
+  elsif collection.handle == 'matching-sets'
+    assign should_render = true
+  endif
+-%}
+
+{%- if should_render -%}
+<section class="ppl-hub page-width" aria-labelledby="PplHubHeading-{{ section.id }}">
+  <style>
+    .ppl-hub {
+      padding: 48px 20px 64px;
+      margin-top: 24px;
+      border-top: 1px solid #d9e6f2;
+      color: #1E2081;
+    }
+    .ppl-hub__intro { max-width: 820px; margin-bottom: 32px; }
+    .ppl-hub h2 { color: #1E2081; font-size: clamp(2rem, 2.6vw, 2.8rem); line-height: 1.2; margin: 32px 0 12px; }
+    .ppl-hub h3 { color: #2D4499; font-size: 1.7rem; margin: 20px 0 8px; }
+    .ppl-hub p, .ppl-hub li { color: #2b3558; font-size: 1.5rem; line-height: 1.65; }
+    .ppl-hub__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      margin: 20px 0 28px;
+    }
+    .ppl-hub__card {
+      background: #f5fbff;
+      border: 1px solid #cfe7f7;
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .ppl-hub__card h3 { margin-top: 0; }
+    .ppl-hub__table-wrap { overflow-x: auto; margin: 16px 0 28px; }
+    .ppl-hub__table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 1.4rem;
+      min-width: 560px;
+    }
+    .ppl-hub__table th, .ppl-hub__table td {
+      border: 1px solid #d9e6f2;
+      padding: 10px 14px;
+      text-align: left;
+      color: #2b3558;
+    }
+    .ppl-hub__table th { background: #eaf6fd; color: #1E2081; font-weight: 700; }
+    .ppl-hub__faq details {
+      border-bottom: 1px solid #d9e6f2;
+      padding: 14px 0;
+    }
+    .ppl-hub__faq summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 1.6rem;
+      color: #1E2081;
+    }
+    .ppl-hub__faq details p { margin: 10px 0 0; }
+    .ppl-hub__links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 16px;
+      padding: 18px 20px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+    .ppl-hub__links a {
+      color: #2D4499;
+      font-weight: 600;
+      font-size: 1.4rem;
+      text-decoration: underline;
+    }
+  </style>
+
+  <div class="ppl-hub__intro">
+    <h2 id="PplHubHeading-{{ section.id }}">How to Choose a Matching Dog &amp; Owner Crochet Kit</h2>
+    <p>
+      Every PetPartyLab matching kit pairs a cozy, custom-fit dog sweater or vest with a coordinating piece for you—like a ribbed scarf, bucket hat, phone pouch, or sleeveless vest. Each kit includes pre-selected yarn matched to your sizes, essential crafting accessories, lifetime access to step-by-step HD English video tutorials, and 1-on-1 crochet support within 24 hours.
+    </p>
+  </div>
+
+  <div class="ppl-hub__grid">
+    <div class="ppl-hub__card">
+      <h3>1. Pick by Skill Level</h3>
+      <p>Start with <strong>Beginner / Beginner+</strong> sets that rely on core stitches (slip stitch, single crochet, and half double crochet). Try our <a href="{{ routes.collections_url }}/beginner-friendly">beginner-friendly kits</a> or preview Episode 1 free before ordering.</p>
+    </div>
+    <div class="ppl-hub__card">
+      <h3>2. Choose Pet-Safe Yarn</h3>
+      <p><strong>Wool blend yarn</strong> brings breathable warmth for fall and winter walks (wash cold, dry flat). <strong>Soft cotton yarn</strong> is lightweight, gentle on sensitive skin, and machine washable on warm for everyday wear.</p>
+    </div>
+    <div class="ppl-hub__card">
+      <h3>3. Plan Your Time to Make</h3>
+      <p>Typical beginner timelines: around <strong>6 hours</strong> for a pet parent scarf and <strong>24 hours</strong> for a full custom-fit dog sweater. Experienced crocheters often finish faster, and video chapters let you pause and resume anytime.</p>
+    </div>
+  </div>
+
+  <h2>Dog Sweater Sizing Guide by Weight &amp; Breed</h2>
+  <p>Always prioritize chest girth and back length over weight alone, especially for broad-chested or long-backed breeds. See our full <a href="/pages/size-guide">pet &amp; parent size guide</a> for detailed measuring instructions.</p>
+  <div class="ppl-hub__table-wrap">
+    <table class="ppl-hub__table">
+      <thead>
+        <tr>
+          <th>Size Tier</th>
+          <th>Typical Dog Weight</th>
+          <th>Example Breeds</th>
+          <th>Fit Tip</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>XS / Toy</td>
+          <td>Under 6 lb (under 2.7 kg)</td>
+          <td>Chihuahua, teacup Yorkie, toy Maltese</td>
+          <td>Leave 1–2 cm ease around the chest for layering</td>
+        </tr>
+        <tr>
+          <td>Small</td>
+          <td>6–15 lb (2.7–6.8 kg)</td>
+          <td>Pomeranian, Toy Poodle, Shih Tzu, Maltese</td>
+          <td>Measure behind front legs for snug belly clearance</td>
+        </tr>
+        <tr>
+          <td>Medium</td>
+          <td>15–30 lb (6.8–13.6 kg)</td>
+          <td>French Bulldog, Corgi, Dachshund, Pug, Beagle</td>
+          <td>Broad chests or long backs: adjust stitch count per video</td>
+        </tr>
+        <tr>
+          <td>Large &amp; Custom</td>
+          <td>30+ lb (13.6+ kg)</td>
+          <td>Shiba Inu, Cocker Spaniel, Golden &amp; Doodle pups</td>
+          <td>Use our video tutorial sizing formulas for a custom fit</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Wool vs. Cotton Yarn for Crocheted Pet Sweaters</h2>
+  <ul>
+    <li><strong>Wool yarn care:</strong> Wash cold on gentle cycle, dry flat, do not bleach, iron, or dry clean. Best for chilly daily walks and holiday photoshoots.</li>
+    <li><strong>Cotton yarn care:</strong> Machine wash warm, tumble dry low, do not bleach, iron, or dry clean. Best for mild weather, indoor lounging, and frequent washing.</li>
+  </ul>
+  <p>Read the complete <a href="/pages/yarn-care-guide">PetPartyLab Yarn Care Guide</a> for fiber longevity tips.</p>
+
+  <div class="ppl-hub__faq">
+    <h2>Frequently Asked Questions About Matching Crochet Kits</h2>
+    <details>
+      <summary>Are PetPartyLab matching crochet kits suitable for complete beginners?</summary>
+      <p>Yes. Every kit includes lifetime access to step-by-step HD English video tutorials that show each stitch slowly from start to finish, plus 1-on-1 crochet support with fast responses within 24 hours.</p>
+    </details>
+    <details>
+      <summary>What is included in a physical DIY crochet kit?</summary>
+      <p>Physical kits contain the selected wool or cotton yarn matched to your chosen pet and parent sizes, essential kit supplies, and automatic digital access to the full HD video tutorial once your order is placed. See <a href="/pages/whats-in-the-kit">What's in the Kit</a> for full details.</p>
+    </details>
+    <details>
+      <summary>Can I buy only the video tutorial without the yarn kit?</summary>
+      <p>Yes. Standalone video tutorials are available as digital products with instant account access and no shipping required. Because digital access unlocks immediately after purchase, video tutorial sales are final and non-refundable.</p>
+    </details>
+    <details>
+      <summary>How much is shipping and what is your return policy?</summary>
+      <p>US standard shipping is $7.99 and free on orders over $100. Non-personalized orders ship within 3 business days. Physical kits in brand-new condition with original packaging may be returned within 30 days of delivery; personalized items, final-sale kits, and digital tutorials are non-refundable unless there is a quality issue.</p>
+    </details>
+    <details>
+      <summary>How long does it take to crochet a matching dog sweater and scarf?</summary>
+      <p>Most beginners spend about 6 hours crocheting a matching pet parent scarf and around 24 hours on a custom-fit dog sweater. Experienced crafters can complete pieces faster.</p>
+    </details>
+  </div>
+
+  <h2>Explore Related Guides &amp; Collections</h2>
+  <nav class="ppl-hub__links" aria-label="Related crochet guides and collections">
+    <a href="{{ routes.collections_url }}/sweater-sets">Sweater Sets</a>
+    <a href="{{ routes.collections_url }}/pet-outfit-sets">Pet Outfit Sets</a>
+    <a href="{{ routes.collections_url }}/pet-parent-outfits">Pet Parent Outfits</a>
+    <a href="{{ routes.collections_url }}/beginner-friendly">Beginner-Friendly Kits</a>
+    <a href="{{ routes.collections_url }}/accessory-sets-leash">Macrame Dog Leash Kits</a>
+    <a href="{{ routes.collections_url }}/crocheting-knitting-tools">Crochet Tools</a>
+    <a href="/pages/size-guide">Size Guide</a>
+    <a href="/pages/whats-in-the-kit">What's in the Kit?</a>
+    <a href="/pages/yarn-care-guide">Yarn Care Guide</a>
+    <a href="/pages/faq">Full FAQ</a>
+    <a href="/blogs/crafts-products/how-to-crochet-dog-sweater-beginner-guide">Dog Sweater Beginner Guide</a>
+    <a href="/blogs/full-project-courses">All Video Courses</a>
+    <a href="/blogs/free-beginner-course">Free Episode 1 Previews</a>
+    <a href="/blogs/stitch-library">Crochet Stitch Library</a>
+  </nav>
+</section>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Are PetPartyLab matching crochet kits suitable for complete beginners?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Every kit includes lifetime access to step-by-step HD English video tutorials that show each stitch slowly from start to finish, plus 1-on-1 crochet support with fast responses within 24 hours."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is included in a physical DIY crochet kit?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Physical kits contain the selected wool or cotton yarn matched to your chosen pet and parent sizes, essential kit supplies, and automatic digital access to the full HD video tutorial once your order is placed."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I buy only the video tutorial without the yarn kit?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Standalone video tutorials are available as digital products with instant account access and no shipping required. Because digital access unlocks immediately after purchase, video tutorial sales are final and non-refundable."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How much is shipping and what is your return policy?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "US standard shipping is $7.99 and free on orders over $100. Non-personalized orders ship within 3 business days. Physical kits in brand-new condition with original packaging may be returned within 30 days of delivery; personalized items, final-sale kits, and digital tutorials are non-refundable unless there is a quality issue."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How long does it take to crochet a matching dog sweater and scarf?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Most beginners spend about 6 hours crocheting a matching pet parent scarf and around 24 hours on a custom-fit dog sweater. Experienced crafters can complete pieces faster."
+        }
+      }
+    ]
+  }
+</script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "PetPartyLab Hub Guide",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_on_all",
+      "label": "Show on all collections (unchecked = matching-sets only)",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "PetPartyLab Hub Guide"
+    }
+  ]
+}
+{% endschema %}
