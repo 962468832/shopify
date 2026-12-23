@@ -125,10 +125,15 @@
           "settings": {
             "share_label": "Share"
           }
+        },
+        "rating": {
+          "type": "rating",
+          "settings": {}
         }
       },
       "block_order": [
         "title",
+        "rating",
         "caption",
         "tabs",
         "description",
@@ -176,7 +181,7 @@
         "image_shape": "default",
         "show_secondary_image": false,
         "show_vendor": false,
-        "show_rating": false,
+        "show_rating": true,
         "padding_top": 36,
         "padding_bottom": 36
       }
