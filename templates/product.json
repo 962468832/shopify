@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "main": {
@@ -29,6 +38,13 @@
             "custom_liquid": "{% if product.type == \"Video Tutorial\" %}<a href=\"/collections/matching-sets\" style=\"font-size: 18px; font-weight: 700;\">Get the full kit with yarn, tools &amp; tutorial</a><p><a href=\"/blogs/full-project-courses\" target=\"_blank\">\n    <strong>Watch Step-By-Step Video Tutorials</strong>\n  </a></p><hr style=\"border: none; border-top: 1px solid #2D4499; margin: 8px 0;\">{% endif %}"
           }
         },
+        "variant_picker": {
+          "type": "variant_picker",
+          "settings": {
+            "picker_type": "button",
+            "swatch_shape": "circle"
+          }
+        },
         "quantity_selector": {
           "type": "quantity_selector",
           "settings": {}
@@ -36,13 +52,6 @@
         "price": {
           "type": "price",
           "settings": {}
-        },
-        "variant_picker": {
-          "type": "variant_picker",
-          "settings": {
-            "picker_type": "button",
-            "swatch_shape": "circle"
-          }
         },
         "tax": {
           "type": "custom_liquid",
@@ -67,12 +76,6 @@
           "type": "custom_liquid",
           "settings": {
             "custom_liquid": "<style>\n  /* 强制覆盖 icon-with-text 区块的文字字体和字号 */\n  .icon-with-text,\n  .icon-with-text * {\n    font-family: 'Archivo Narrow', sans-serif !important;\n    font-size: 12px !important;\n  }\n  \n  /* 强制设置所有文字元素 */\n  .icon-with-text__heading,\n  .icon-with-text__text,\n  .icon-with-text__item {\n    font-family: 'Archivo Narrow', sans-serif !important;\n    font-size: 12px !important;\n  }\n  \n  /* 强制设置标题文字 */\n  .icon-with-text__heading {\n    font-family: 'Archivo Narrow', sans-serif !important;\n    font-size: 12px !important;\n  }\n  \n  /* 确保内联元素也应用此样式 */\n  .icon-with-text__heading strong,\n  .icon-with-text__heading em,\n  .icon-with-text__heading span {\n    font-family: 'Archivo Narrow', sans-serif !important;\n    font-size: 12px !important;\n  }\n</style><div style=\"margin-top:16px; border-top:1px solid #2D4499; padding-top:16px;\">\n  <p style=\"font-family:'Archivo Narrow',sans-serif; font-size:16px; color:#2D4499; margin:6px 0;\">🔵 Custom-fit for all body types</p>\n  <p style=\"font-family:'Archivo Narrow',sans-serif; font-size:16px; color:#2D4499; margin:6px 0;\">🎥 Master-Led HD Video Tutorials</p>\n  <p style=\"font-family:'Archivo Narrow',sans-serif; font-size:16px; color:#2D4499; margin:6px 0;\">🧶 Selected Premium Materials</p>\n  <p style=\"font-family:'Archivo Narrow',sans-serif; font-size:16px; color:#2D4499; margin:6px 0;\">🐾 Pet-Friendly Design</p>\n  <p style=\"font-family:'Archivo Narrow',sans-serif; font-size:16px; color:#2D4499; margin:6px 0;\">🌱 Sustainable Living</p>\n</div>"
-          }
-        },
-        "share": {
-          "type": "share",
-          "settings": {
-            "share_label": "Share"
           }
         },
         "collapsible-row-0": {
@@ -115,6 +118,12 @@
           "type": "custom_liquid",
           "settings": {
             "custom_liquid": "<div style=\"margin-top:16px;padding:12px 14px;border:1px solid #e2e8f0;font-size:13px;line-height:1.7;color:#2D4499;\"><strong>Helpful Crochet Guides:</strong> <a href=\"/collections/matching-sets\">All Matching Dog &amp; Owner Kits</a> · <a href=\"/pages/size-guide\">Size Guide</a> · <a href=\"/pages/whats-in-the-kit\">What's in the Kit</a> · <a href=\"/pages/yarn-care-guide\">Yarn Care</a> · <a href=\"/blogs/crafts-products/how-to-crochet-dog-sweater-beginner-guide\">Dog Sweater Guide</a> · <a href=\"/blogs/full-project-courses\">Video Courses</a> · <a href=\"/pages/faq\">FAQ</a></div>"
+          }
+        },
+        "share": {
+          "type": "share",
+          "settings": {
+            "share_label": "Share"
           }
         }
       },
@@ -171,10 +180,31 @@
         "padding_top": 36,
         "padding_bottom": 36
       }
+    },
+    "179800816252bcd202": {
+      "type": "apps",
+      "blocks": {
+        "judge_me_reviews_review_widget_CKAURF": {
+          "type": "shopify://apps/judge-me-reviews/blocks/review_widget/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+          "settings": {
+            "review_data": "sample_data",
+            "max_width": 1200,
+            "show_shop_reviews": false,
+            "empty_state": "empty_widget"
+          }
+        }
+      },
+      "block_order": [
+        "judge_me_reviews_review_widget_CKAURF"
+      ],
+      "settings": {
+        "include_margins": true
+      }
     }
   },
   "order": [
     "main",
-    "related-products"
+    "related-products",
+    "179800816252bcd202"
   ]
 }
