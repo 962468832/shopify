@@ -69,7 +69,7 @@
       {%- endcase -%}
 
       {%- if label != blank -%}
-        <a class="ppl-tag-pill" href="{{ href }}">{{ label }}</a>
+        <a class="ppl-tag-pill" href="{% render 'ppl-resolve-url', url: href %}">{{ label }}</a>
       {%- endif -%}
     {%- endfor -%}
   </div>

@@ -17,8 +17,8 @@
       {%- if is_video_col -%}
         <span>Video Classes</span>
       {%- else -%}
-        <a href="/collections/all-kits">Shop DIY Kits</a>
-        {%- if cur_handle != blank and cur_handle != 'all-kits' and cur_handle != 'all' -%}
+        <a href="{% render 'ppl-resolve-url', url: '/collections/all-kits' %}">Shop DIY Kits</a>
+        {%- if cur_handle != blank and cur_handle != 'all-kits' and cur_handle != 'all' and cur_handle != 'all-products' -%}
           <span>/</span>
           <span aria-current="page">{{ collection.title | escape }}</span>
         {%- endif -%}
@@ -54,11 +54,17 @@
             {%- assign is_active = true -%}
           {%- elsif cur_handle == 'accessory-sets-leash' and tab_handle == 'leashes-collars' -%}
             {%- assign is_active = true -%}
+          {%- elsif cur_handle == 'pet-parent-outfits' and tab_handle == 'scarves-bandanas' -%}
+            {%- assign is_active = true -%}
           {%- elsif (cur_handle == 'sweater-sets' or cur_handle == 'pet-outfit-sets') and tab_handle == 'sweaters-vests' -%}
             {%- assign is_active = true -%}
           {%- endif -%}
+          {%- assign tab_url = block.settings.url | strip -%}
+          {%- if tab_url == blank -%}
+            {%- assign tab_url = '/collections/' | append: tab_handle -%}
+          {%- endif -%}
           <a
-            href="{{ block.settings.url | default: '/collections/' | append: tab_handle }}"
+            href="{% render 'ppl-resolve-url', url: tab_url %}"
             class="ppl-tab-pill{% if is_active %} is-active{% endif %}"
             {% if is_active %}aria-current="page"{% endif %}
             {{ block.shopify_attributes }}

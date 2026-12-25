@@ -14,9 +14,10 @@
     <div class="ppl-grid-3">
       {%- for block in section.blocks -%}
         {%- assign dots = block.settings.dots | default: 1 -%}
+        {%- assign lvl_url = block.settings.link | default: '/pages/beginner-projects' -%}
         <a
           class="ppl-skill-card"
-          href="{{ block.settings.link | default: '/pages/beginner-projects' }}"
+          href="{% render 'ppl-resolve-url', url: lvl_url %}"
           {{ block.shopify_attributes }}
         >
           {%- if section.settings.show_images -%}

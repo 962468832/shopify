@@ -12,7 +12,8 @@
         <h2 class="ppl-sec__title">{{ section.settings.heading | escape }}</h2>
       </div>
       {%- if section.settings.view_all_label != blank -%}
-        <a class="ppl-sec__link" href="{{ section.settings.view_all_link | default: '/collections/all-kits' }}">
+        {%- assign va_url = section.settings.view_all_link | default: '/collections/all-kits' -%}
+        <a class="ppl-sec__link" href="{% render 'ppl-resolve-url', url: va_url %}">
           {{ section.settings.view_all_label | escape }} →
         </a>
       {%- endif -%}
@@ -66,6 +67,8 @@
 
           assign extra_count = block.settings.more_colors_count | default: 6
         -%}
+        {%- capture resolved_card_url -%}{%- render 'ppl-resolve-url', url: card_url -%}{%- endcapture -%}
+        {%- assign card_url = resolved_card_url | strip -%}
         <article class="ppl-card" {{ block.shopify_attributes }}>
           <div class="ppl-card__media">
             <a href="{{ card_url }}" aria-label="{{ card_title | escape }}">

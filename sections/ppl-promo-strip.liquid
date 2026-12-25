@@ -10,9 +10,10 @@
     <div class="ppl-promo-strip__inner{% if section.settings.centered %} ppl-promo-strip__inner--center{% endif %}">
       <p class="ppl-promo-strip__text">{{ section.settings.text | escape }}</p>
       {%- if section.settings.cta_label != blank -%}
+        {%- assign promo_url = section.settings.cta_link | default: '/pages/tutorials?tab=mini' -%}
         <a
           class="ppl-btn {% if section.settings.button_style == 'primary' %}ppl-btn--primary{% elsif section.settings.button_style == 'yellow' %}ppl-btn--yellow{% else %}ppl-btn--outline{% endif %}"
-          href="{{ section.settings.cta_link | default: '/pages/tutorials?tab=mini' }}"
+          href="{% render 'ppl-resolve-url', url: promo_url %}"
         >
           {{ section.settings.cta_label | escape }} →
         </a>

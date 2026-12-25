@@ -180,7 +180,7 @@
               <div class="banner__buttons">
                 <a
                   {% if block.settings.link %}
-                    href="{{ block.settings.link }}"
+                    href="{% render 'ppl-resolve-url', url: block.settings.link %}"
                   {% else %}
                     role="link" aria-disabled="true"
                   {% endif %}

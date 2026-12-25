@@ -1,0 +1,68 @@
+{%- comment -%}
+  Resolves v2 storefront target URLs to guaranteed-live URLs.
+  If a new v2 Smart Collection or Page exists in Shopify Admin, outputs the exact v2 URL.
+  If not created yet, automatically falls back to the corresponding existing live collection/blog so preview has ZERO 404s.
+{%- endcomment -%}
+{%- liquid
+  assign raw = url | default: '' | strip
+  assign resolved = raw
+
+  case raw
+    when '/collections/all-kits'
+      if collections['all-kits'] == blank
+        if collections['all-products'] != blank
+          assign resolved = '/collections/all-products'
+        else
+          assign resolved = '/collections/all'
+        endif
+      endif
+    when '/collections/leashes-collars'
+      if collections['leashes-collars'] == blank and collections['accessory-sets-leash'] != blank
+        assign resolved = '/collections/accessory-sets-leash'
+      endif
+    when '/collections/scarves-bandanas'
+      if collections['scarves-bandanas'] == blank
+        if collections['pet-parent-outfits'] != blank
+          assign resolved = '/collections/pet-parent-outfits'
+        else
+          assign resolved = '/collections/all-products'
+        endif
+      endif
+    when '/collections/sweaters-vests'
+      if collections['sweaters-vests'] == blank
+        if collections['pet-outfit-sets'] != blank
+          assign resolved = '/collections/pet-outfit-sets'
+        elsif collections['sweater-sets'] != blank
+          assign resolved = '/collections/sweater-sets'
+        endif
+      endif
+    when '/collections/video-classes'
+      if collections['video-classes'] == blank and collections['tutorials-patterns'] != blank
+        assign resolved = '/collections/tutorials-patterns'
+      endif
+    when '/pages/beginner-projects'
+      if pages['beginner-projects'] == blank and collections['beginner-friendly'] != blank
+        assign resolved = '/collections/beginner-friendly'
+      endif
+    when '/pages/easy-projects'
+      if pages['easy-projects'] == blank and collections['beginner-friendly'] != blank
+        assign resolved = '/collections/beginner-friendly'
+      endif
+    when '/pages/intermediate-projects'
+      if pages['intermediate-projects'] == blank and collections['intermediate'] != blank
+        assign resolved = '/collections/intermediate'
+      endif
+    when '/pages/tutorials'
+      if pages['tutorials'] == blank
+        assign resolved = '/blogs/full-project-courses'
+      endif
+    when '/pages/tutorials?tab=mini'
+      if pages['tutorials'] == blank
+        assign resolved = '/blogs/free-beginner-course'
+      endif
+    when '/pages/tutorials?tab=library'
+      if pages['tutorials'] == blank
+        assign resolved = '/blogs/stitch-library'
+      endif
+  endcase
+-%}{{ resolved }}

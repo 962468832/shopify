@@ -34,7 +34,8 @@
             <li><span class="ppl-checklist__mark" aria-hidden="true">✓</span><span>{{ section.settings.bullet_3 | escape }}</span></li>
           {%- endif -%}
         </ul>
-        <a class="ppl-btn ppl-btn--primary" href="{{ section.settings.cta_link | default: '/collections/video-classes' }}">
+        {%- assign vc_url = section.settings.cta_link | default: '/collections/video-classes' -%}
+        <a class="ppl-btn ppl-btn--primary" href="{% render 'ppl-resolve-url', url: vc_url %}">
           {{ section.settings.cta_label | default: 'Explore Video Classes' | escape }} →
         </a>
       </div>
