@@ -659,11 +659,19 @@ a:hover {
   margin-left: 2px;
 }
 
-/* Standard Dawn card-product overrides */
+/* Standard Dawn card-product & article-card overrides */
+.card--card.gradient,
+.card__inner.gradient {
+  transform: none !important;
+}
 .card-wrapper .card__inner {
   border-radius: var(--ppl-radius);
   overflow: hidden;
   background: var(--ppl-white);
+}
+.article-card__image img {
+  object-fit: cover;
+  object-position: center 28%;
 }
 .card-wrapper .card__heading {
   font-family: var(--ppl-font-serif);
