@@ -43,6 +43,23 @@
     endif
   endif
 
+  if course_article == blank and blogs['full-project-courses'] != blank
+    for art in blogs['full-project-courses'].articles
+      assign art_unlocks = art.metafields.custom.course_unlock_products.value
+      if art_unlocks != blank
+        for up in art_unlocks
+          if up.id == product.id
+            assign course_article = art
+            break
+          endif
+        endfor
+      endif
+      if course_article != blank
+        break
+      endif
+    endfor
+  endif
+
   assign ep1_raw = ''
   assign episodes_raw = ''
   assign locked_url = ''

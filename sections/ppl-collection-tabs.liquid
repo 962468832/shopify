@@ -50,13 +50,17 @@
           {%- assign is_active = false -%}
           {%- if cur_handle == tab_handle -%}
             {%- assign is_active = true -%}
-          {%- elsif (cur_handle == 'all' or cur_handle == 'all-products') and tab_handle == 'all-kits' -%}
+          {%- elsif cur_handle == 'all' and tab_handle == 'all-kits' -%}
+            {%- assign is_active = true -%}
+          {%- elsif cur_handle == 'all-products' and tab_handle == 'all-kits' -%}
             {%- assign is_active = true -%}
           {%- elsif cur_handle == 'accessory-sets-leash' and tab_handle == 'leashes-collars' -%}
             {%- assign is_active = true -%}
           {%- elsif cur_handle == 'pet-parent-outfits' and tab_handle == 'scarves-bandanas' -%}
             {%- assign is_active = true -%}
-          {%- elsif (cur_handle == 'sweater-sets' or cur_handle == 'pet-outfit-sets') and tab_handle == 'sweaters-vests' -%}
+          {%- elsif cur_handle == 'sweater-sets' and tab_handle == 'sweaters-vests' -%}
+            {%- assign is_active = true -%}
+          {%- elsif cur_handle == 'pet-outfit-sets' and tab_handle == 'sweaters-vests' -%}
             {%- assign is_active = true -%}
           {%- endif -%}
           {%- assign tab_url = block.settings.url | strip -%}

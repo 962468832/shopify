@@ -128,11 +128,17 @@
               assign tl = t | downcase | strip
               if tl == level_tag
                 assign matches_level = true
-              elsif current_level == 'beginner' and (tl == 'beginner' or tl == 'beginner-friendly')
+              elsif current_level == 'beginner' and tl == 'beginner'
                 assign matches_level = true
-              elsif current_level == 'easy' and (tl == 'easy' or tl == 'beginner+')
+              elsif current_level == 'beginner' and tl == 'beginner-friendly'
                 assign matches_level = true
-              elsif current_level == 'intermediate' and (tl == 'intermediate' or tl == 'advanced')
+              elsif current_level == 'easy' and tl == 'easy'
+                assign matches_level = true
+              elsif current_level == 'easy' and tl == 'beginner+'
+                assign matches_level = true
+              elsif current_level == 'intermediate' and tl == 'intermediate'
+                assign matches_level = true
+              elsif current_level == 'intermediate' and tl == 'advanced'
                 assign matches_level = true
               endif
 
@@ -195,7 +201,17 @@
                 if tl contains 'level:' or tl == 'beginner' or tl == 'easy' or tl == 'intermediate'
                   assign art_has_level_tag = true
                 endif
-                if tl == level_tag or (current_level == 'beginner' and (tl == 'beginner' or tl == 'beginner-friendly')) or (current_level == 'easy' and (tl == 'easy' or tl == 'beginner+')) or (current_level == 'intermediate' and tl == 'intermediate')
+                if tl == level_tag
+                  assign art_matches = true
+                elsif current_level == 'beginner' and tl == 'beginner'
+                  assign art_matches = true
+                elsif current_level == 'beginner' and tl == 'beginner-friendly'
+                  assign art_matches = true
+                elsif current_level == 'easy' and tl == 'easy'
+                  assign art_matches = true
+                elsif current_level == 'easy' and tl == 'beginner+'
+                  assign art_matches = true
+                elsif current_level == 'intermediate' and tl == 'intermediate'
                   assign art_matches = true
                 endif
                 if tl == 'craft:macrame' or tl contains 'knot' or tl contains 'leash'
