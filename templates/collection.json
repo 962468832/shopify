@@ -1,27 +1,103 @@
 {
   "sections": {
-    "banner": {
-      "type": "main-collection-banner",
+    "collection_tabs": {
+      "type": "ppl-collection-tabs",
+      "blocks": {
+        "tab_all": {
+          "type": "tab",
+          "settings": {
+            "label": "All Kits",
+            "collection_handle": "all-kits",
+            "url": "/collections/all-kits"
+          }
+        },
+        "tab_leash": {
+          "type": "tab",
+          "settings": {
+            "label": "Leashes & Collars",
+            "collection_handle": "leashes-collars",
+            "url": "/collections/leashes-collars"
+          }
+        },
+        "tab_scarf": {
+          "type": "tab",
+          "settings": {
+            "label": "Scarves & Bandanas",
+            "collection_handle": "scarves-bandanas",
+            "url": "/collections/scarves-bandanas"
+          }
+        },
+        "tab_sweater": {
+          "type": "tab",
+          "settings": {
+            "label": "Sweaters & Vests",
+            "collection_handle": "sweaters-vests",
+            "url": "/collections/sweaters-vests"
+          }
+        },
+        "tab_matching": {
+          "type": "tab",
+          "settings": {
+            "label": "Matching Sets",
+            "collection_handle": "matching-sets",
+            "url": "/collections/matching-sets"
+          }
+        }
+      },
+      "block_order": [
+        "tab_all",
+        "tab_leash",
+        "tab_scarf",
+        "tab_sweater",
+        "tab_matching"
+      ],
       "settings": {
-        "show_collection_description": true,
-        "show_collection_image": false,
-        "color_scheme": "scheme-1"
+        "default_title": "Shop DIY Kits",
+        "default_subtitle": "Everything you need to make something special for your pet."
       }
     },
     "product-grid": {
       "type": "main-collection-product-grid",
       "settings": {
-        "products_per_page": 16,
+        "products_per_page": 12,
         "columns_desktop": 4,
         "image_ratio": "adapt",
-        "show_secondary_image": false,
+        "show_secondary_image": true,
         "show_vendor": false,
         "show_rating": true,
         "enable_filtering": true,
+        "filter_type": "drawer",
         "enable_sorting": true,
         "columns_mobile": "2",
-        "padding_top": 36,
-        "padding_bottom": 36
+        "padding_top": 20,
+        "padding_bottom": 44
+      }
+    },
+    "video_classes_strip": {
+      "type": "ppl-promo-strip",
+      "settings": {
+        "text": "Already have your own materials?",
+        "cta_label": "Explore Video Classes",
+        "cta_link": "/collections/video-classes",
+        "tone": "sage",
+        "button_style": "primary",
+        "centered": false
+      }
+    },
+    "ugc_reels": {
+      "type": "ppl-ugc-reels",
+      "blocks": {
+        "r1": { "type": "reel", "settings": { "caption": "Crochet Scarf Making", "cta_link": "/collections/scarves-bandanas" } },
+        "r2": { "type": "reel", "settings": { "caption": "Macrame Leash Braiding", "cta_link": "/collections/leashes-collars" } },
+        "r3": { "type": "reel", "settings": { "caption": "Dog Sweater Crochet", "cta_link": "/collections/sweaters-vests" } },
+        "r4": { "type": "reel", "settings": { "caption": "Pets Wearing Their Kits", "cta_link": "/collections/matching-sets" } }
+      },
+      "block_order": ["r1", "r2", "r3", "r4"],
+      "settings": {
+        "hide_section": true,
+        "eyebrow": "#MADEWITHPETPARTYLAB",
+        "heading": "See What You Can Make",
+        "subheading": "Real people. Real pets. Handmade with love."
       }
     },
     "ppl_hub_guide": {
@@ -32,8 +108,10 @@
     }
   },
   "order": [
-    "banner",
+    "collection_tabs",
     "product-grid",
+    "video_classes_strip",
+    "ugc_reels",
     "ppl_hub_guide"
   ]
 }

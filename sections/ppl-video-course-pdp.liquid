@@ -1,0 +1,246 @@
+{% comment %}
+  PetPartyLab v2 — Dual-Compatible Video Course PDP Companion Section
+  Implements Feishu image12 on Video Only product pages (templates/product.video-course.json):
+  - Auto-reads the linked course article via product.metafields.custom.course_url
+  - Renders Episode 1 FREE Vimeo preview player (with auto 16:9 / 9:16 detection)
+  - Renders full course chapter outline (with instant unlocked CTA if customer already bought!)
+  - Renders matching "Kit + Video" physical upsell cards from course_unlock_products
+  - Renders required materials & tools checklist
+  - 100% compatible with existing /pages/course-* & /pages/my-courses unlock pipeline!
+{% endcomment %}
+{%- liquid
+  assign course_url = product.metafields.custom.course_url.value | default: '' | strip
+  assign course_article = blank
+
+  if course_url != blank and course_url contains '/blogs/'
+    assign tail = course_url | split: '/blogs/' | last | split: '?' | first | split: '#' | first
+    assign parts = tail | split: '/'
+    assign b_handle = parts[0]
+    assign a_handle = parts[1]
+    if b_handle != blank and a_handle != blank and blogs[b_handle] != blank
+      for art in blogs[b_handle].articles
+        if art.handle == a_handle
+          assign course_article = art
+          break
+        endif
+      endfor
+    endif
+  endif
+
+  assign ep1_raw = ''
+  assign episodes_raw = ''
+  assign locked_url = ''
+  assign unlock_products = blank
+  assign course_subtitle = ''
+
+  if course_article != blank
+    assign ep1_raw = course_article.metafields.custom.course_vimeo_ep1.value | default: '' | strip
+    assign episodes_raw = course_article.metafields.custom.course_episodes.value | default: ''
+    assign locked_url = course_article.metafields.custom.course_locked_page_url.value | default: '' | strip
+    assign unlock_products = course_article.metafields.custom.course_unlock_products.value
+    assign course_subtitle = course_article.metafields.custom.course_subtitle.value | default: ''
+  endif
+
+  assign ep1_embed = ''
+  if ep1_raw != blank
+    if ep1_raw contains 'player.vimeo.com/video/'
+      assign ep1_embed = ep1_raw
+    elsif ep1_raw contains 'vimeo.com/'
+      assign v_tail = ep1_raw | split: 'vimeo.com/' | last | split: '?' | first
+      assign v_parts = v_tail | split: '/'
+      assign v_id = v_parts[0]
+      assign v_hash = v_parts[1]
+      if v_hash != blank
+        assign ep1_embed = 'https://player.vimeo.com/video/' | append: v_id | append: '?h=' | append: v_hash | append: '&badge=0&autopause=0&title=0&byline=0&portrait=0'
+      else
+        assign ep1_embed = 'https://player.vimeo.com/video/' | append: v_id | append: '?badge=0&autopause=0&title=0&byline=0&portrait=0'
+      endif
+    elsif ep1_raw contains '/'
+      assign v_parts = ep1_raw | split: '/'
+      assign ep1_embed = 'https://player.vimeo.com/video/' | append: v_parts[0] | append: '?h=' | append: v_parts[1] | append: '&badge=0&autopause=0&title=0&byline=0&portrait=0'
+    else
+      assign ep1_embed = 'https://player.vimeo.com/video/' | append: ep1_raw | append: '?badge=0&autopause=0&title=0&byline=0&portrait=0'
+    endif
+  endif
+
+  assign customer_has_access = false
+  if customer and unlock_products != blank
+    for order in customer.orders
+      unless order.cancelled
+        if order.financial_status == 'paid' or order.financial_status == 'partially_paid' or order.financial_status == 'authorized'
+          for line_item in order.line_items
+            for req_p in unlock_products
+              if line_item.product_id == req_p.id
+                assign customer_has_access = true
+                break
+              endif
+            endfor
+            if customer_has_access
+              break
+            endif
+          endfor
+        endif
+      endunless
+      if customer_has_access
+        break
+      endif
+    endfor
+  endif
+
+  assign materials_note = product.metafields.custom.materials_checklist.value | default: ''
+-%}
+
+<section class="ppl-sec ppl-sec--cream" id="PplVideoCourseDetails-{{ section.id }}">
+  <div class="page-width" style="max-width: 1020px;">
+    {%- if customer_has_access and locked_url != blank -%}
+      <div class="ppl-course__banner ppl-course__banner--unlocked" style="margin-bottom:28px;">
+        <div>
+          <strong>✓ Full course unlocked in your account</strong>
+          <span>You already have lifetime access to all episodes of this class.</span>
+        </div>
+        <a class="ppl-btn ppl-btn--primary" href="{{ locked_url }}">Watch All Episodes →</a>
+      </div>
+    {%- endif -%}
+
+    {%- if ep1_embed != blank -%}
+      <div style="margin-bottom:44px;">
+        <p class="ppl-sec__eyebrow">FREE EPISODE 1 PREVIEW</p>
+        <h2 class="ppl-sec__title" style="margin-bottom:8px;">Try the First Lesson Free</h2>
+        {%- if course_subtitle != blank -%}
+          <p class="ppl-sec__sub" style="margin-bottom:20px;">{{ course_subtitle | escape }}</p>
+        {%- endif -%}
+        <div class="ppl-video-stage" data-pdp-video-stage>
+          <div class="ppl-video-frame" data-pdp-video-frame data-vimeo-src="{{ ep1_embed | escape }}">
+            <iframe
+              src="{{ ep1_embed }}"
+              title="{{ product.title | escape }} — Free Episode 1 Preview"
+              allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media"
+              allowfullscreen
+              loading="lazy"
+            ></iframe>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          var stage = document.querySelector('#PplVideoCourseDetails-{{ section.id }} [data-pdp-video-stage]');
+          var frame = stage && stage.querySelector('[data-pdp-video-frame]');
+          if (!stage || !frame) return;
+          var m = String(frame.dataset.vimeoSrc || '').match(/vimeo\.com\/video\/(\d+)/);
+          if (!m) return;
+          fetch('https://vimeo.com/api/oembed.json?url=' + encodeURIComponent('https://vimeo.com/' + m[1]))
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) {
+              if (!d || !d.width || !d.height) return;
+              var portrait = Number(d.height) > Number(d.width);
+              frame.style.setProperty('--ppl-video-ratio', d.width + ' / ' + d.height);
+              stage.classList.toggle('is-portrait', portrait);
+              frame.classList.toggle('is-portrait', portrait);
+            })
+            .catch(function () {});
+        })();
+      </script>
+    {%- endif -%}
+
+    {%- if episodes_raw != blank -%}
+      {%- assign ep_lines = episodes_raw | newline_to_br | split: '<br />' -%}
+      <div style="margin-bottom:44px;">
+        <p class="ppl-sec__eyebrow">COURSE SYLLABUS</p>
+        <h2 class="ppl-sec__title" style="margin-bottom:18px;">Complete Chapter Outline</h2>
+        <ol class="ppl-ep-list">
+          {%- assign ep_idx = 0 -%}
+          {%- for raw_line in ep_lines -%}
+            {%- assign clean = raw_line | strip -%}
+            {%- if clean == blank -%}{%- continue -%}{%- endif -%}
+            {%- assign ep_idx = ep_idx | plus: 1 -%}
+            {%- assign cols = clean | split: '|' -%}
+            {%- assign ep_title = cols[0] | strip -%}
+            {%- assign ep_dur = cols[1] | default: '' | strip -%}
+            {%- assign ep_acc = cols[2] | default: 'locked' | strip | downcase -%}
+            {%- assign is_free = false -%}
+            {%- if ep_acc == 'free' or ep_idx == 1 and ep_acc != 'locked' -%}{%- assign is_free = true -%}{%- endif -%}
+            <li class="ppl-ep-item{% if is_free %} is-free{% elsif customer_has_access %} is-unlocked{% else %} is-locked{% endif %}">
+              <div class="ppl-ep-item__main">
+                <span class="ppl-ep-num">{{ ep_idx }}</span>
+                <div class="ppl-ep-info">
+                  <h3>{{ ep_title | escape }}</h3>
+                  <p>
+                    {%- if ep_dur != blank -%}{{ ep_dur | escape }} · {%- endif -%}
+                    {%- if is_free -%}Free preview above{%- elsif customer_has_access -%}Unlocked in your account{%- else -%}Included with this video course or matching DIY kit{%- endif -%}
+                  </p>
+                </div>
+              </div>
+              {%- if is_free -%}
+                <span class="ppl-badge-pill ppl-badge-pill--free">Free</span>
+              {%- elsif customer_has_access and locked_url != blank -%}
+                <a class="ppl-btn ppl-btn--primary" style="padding:7px 14px;font-size:1.25rem;" href="{{ locked_url }}#ep-{{ ep_idx }}">Watch →</a>
+              {%- else -%}
+                <span class="ppl-badge-pill">🔒 Full Access</span>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ol>
+      </div>
+    {%- endif -%}
+
+    {%- comment %} Materials & Tools Checklist {% endcomment -%}
+    <div style="background:var(--ppl-white);border:1px solid var(--ppl-border);border-radius:var(--ppl-radius-lg);padding:26px 28px;margin-bottom:44px;">
+      <p class="ppl-sec__eyebrow">BEFORE YOU START</p>
+      <h2 class="ppl-sec__title" style="font-size:2.2rem;margin-bottom:12px;">Materials &amp; Tools Needed</h2>
+      {%- if materials_note != blank -%}
+        <div class="rte">{{ materials_note }}</div>
+      {%- else -%}
+        <p style="margin:0 0 12px;color:var(--ppl-muted);font-size:1.45rem;">
+          This listing is for the <strong>digital video class only</strong> — no physical yarn or tools will be shipped. To make this project with your own stash, you'll typically need:
+        </p>
+        <ul class="ppl-checklist" style="margin-bottom:0;">
+          <li><span class="ppl-checklist__mark">✓</span><span>Recommended yarn or macrame cord (exact weight &amp; yardage covered in Episode 1)</span></li>
+          <li><span class="ppl-checklist__mark">✓</span><span>Matching crochet hook or hardware clasp, tapestry needle, stitch markers &amp; scissors</span></li>
+          <li><span class="ppl-checklist__mark">✓</span><span>Measuring tape to customize the fit for your pet</span></li>
+        </ul>
+      {%- endif -%}
+    </div>
+
+    {%- comment %} Kit + Video Upsell Cards (from course_unlock_products) {% endcomment -%}
+    {%- assign has_physical_kits = false -%}
+    {%- if unlock_products != blank -%}
+      {%- for up in unlock_products -%}
+        {%- if up.id != product.id and up.selected_or_first_available_variant.requires_shipping != false -%}
+          {%- assign has_physical_kits = true -%}
+          {%- break -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+
+    {%- if has_physical_kits -%}
+      <div>
+        <div class="ppl-sec__head">
+          <div>
+            <p class="ppl-sec__eyebrow">WANT MATERIALS SHIPPED TO YOU?</p>
+            <h2 class="ppl-sec__title">Get the Full DIY Kit + Video Course</h2>
+            <p class="ppl-sec__sub">Every physical kit already includes this full video class for free — no need to buy both.</p>
+          </div>
+          <a class="ppl-sec__link" href="/collections/all-kits">Shop All Kits →</a>
+        </div>
+        <div class="ppl-grid-3">
+          {%- for up in unlock_products -%}
+            {%- if up.id != product.id and up.selected_or_first_available_variant.requires_shipping != false -%}
+              {% render 'ppl-product-card', card_product: up, show_secondary_image: true %}
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PPL Video Course Details",
+  "tag": "section",
+  "settings": [],
+  "presets": [
+    { "name": "PPL Video Course Details" }
+  ]
+}
+{% endschema %}

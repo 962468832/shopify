@@ -1,0 +1,59 @@
+{% comment %}
+  PetPartyLab v2 — Reusable Inline Promo / Conversion Strip
+  Used for:
+  - Homepage: "New to crochet? Explore our free tutorials →"
+  - Collection & Skill Level: "Already have your own materials? Explore Video Classes →"
+  - Tutorials: "Need materials for your project? Shop DIY Kits →"
+{% endcomment %}
+<section class="ppl-promo-strip{% if section.settings.tone == 'sage' %} ppl-promo-strip--sage{% endif %}">
+  <div class="page-width">
+    <div class="ppl-promo-strip__inner{% if section.settings.centered %} ppl-promo-strip__inner--center{% endif %}">
+      <p class="ppl-promo-strip__text">{{ section.settings.text | escape }}</p>
+      {%- if section.settings.cta_label != blank -%}
+        <a
+          class="ppl-btn {% if section.settings.button_style == 'primary' %}ppl-btn--primary{% elsif section.settings.button_style == 'yellow' %}ppl-btn--yellow{% else %}ppl-btn--outline{% endif %}"
+          href="{{ section.settings.cta_link | default: '/pages/tutorials?tab=mini' }}"
+        >
+          {{ section.settings.cta_label | escape }} →
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PPL Promo Strip",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "text", "label": "Prompt text", "default": "New to crochet?" },
+    { "type": "text", "id": "cta_label", "label": "CTA button label", "default": "Explore our free tutorials" },
+    { "type": "url", "id": "cta_link", "label": "CTA URL" },
+    {
+      "type": "select",
+      "id": "tone",
+      "label": "Background tone",
+      "default": "cream",
+      "options": [
+        { "value": "cream", "label": "Warm Cream" },
+        { "value": "sage", "label": "Soft Sage" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Button style",
+      "default": "outline",
+      "options": [
+        { "value": "outline", "label": "Outline Forest" },
+        { "value": "primary", "label": "Solid Forest" },
+        { "value": "yellow", "label": "Highlight Yellow" }
+      ]
+    },
+    { "type": "checkbox", "id": "centered", "label": "Center align", "default": false }
+  ],
+  "presets": [
+    { "name": "PPL Promo Strip" }
+  ]
+}
+{% endschema %}

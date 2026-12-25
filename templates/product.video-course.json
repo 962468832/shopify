@@ -1,0 +1,123 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "title": {
+          "type": "title",
+          "settings": {}
+        },
+        "rating": {
+          "type": "rating",
+          "settings": {}
+        },
+        "course_badges": {
+          "type": "custom_liquid",
+          "settings": {
+            "custom_liquid": "<div style=\"display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px;\"><span class=\"ppl-badge-pill ppl-badge-pill--video\">▶ FIRST LESSON FREE</span>{% render 'ppl-skill-badge', tags: product.tags, style: 'badge', fallback_level: 'beginner' %}<span class=\"ppl-badge-pill\" style=\"background:#FDF4D7;color:#2E2216;\">Digital Only · No Shipping</span></div>{% render 'ppl-tag-pills', tags: product.tags %}<hr style=\"border:none;border-top:1px solid #E3DCCE;margin:10px 0;\">"
+          }
+        },
+        "description": {
+          "type": "description",
+          "settings": {}
+        },
+        "price": {
+          "type": "price",
+          "settings": {}
+        },
+        "buy_buttons": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_dynamic_checkout": false,
+            "show_gift_card_recipient": false
+          }
+        },
+        "digital_highlights": {
+          "type": "custom_liquid",
+          "settings": {
+            "custom_liquid": "<div style=\"margin-top:16px;padding:16px 18px;border-radius:12px;background:#EBF0E5;border:1px solid #C7D4BD;color:#3A281A;\">\n  <p style=\"margin:0 0 8px;font-weight:700;color:#1F4430;\">What's Included in This Video Class</p>\n  <p style=\"margin:4px 0;font-size:14px;\">✓ Step-by-step HD English video lessons</p>\n  <p style=\"margin:4px 0;font-size:14px;\">✓ Instant unlock after checkout — long-term video access</p>\n  <p style=\"margin:4px 0;font-size:14px;\">✓ Digital only — no physical materials shipped</p>\n  <p style=\"margin:8px 0 0;font-size:13px;color:#6F675C;\">Already purchased? <a href=\"/pages/my-courses\" style=\"color:#1F4430;font-weight:600;text-decoration:underline;\">Go to My Courses →</a></p>\n</div>"
+          }
+        },
+        "share": {
+          "type": "share",
+          "settings": {
+            "share_label": "Share"
+          }
+        }
+      },
+      "block_order": [
+        "title",
+        "rating",
+        "course_badges",
+        "description",
+        "price",
+        "buy_buttons",
+        "digital_highlights",
+        "share"
+      ],
+      "settings": {
+        "enable_sticky_info": true,
+        "color_scheme": "scheme-1",
+        "media_size": "medium",
+        "constrain_to_viewport": false,
+        "media_fit": "contain",
+        "gallery_layout": "thumbnail",
+        "mobile_thumbnails": "show",
+        "media_position": "left",
+        "image_zoom": "none",
+        "hide_variants": false,
+        "enable_video_looping": false,
+        "padding_top": 12,
+        "padding_bottom": 20
+      }
+    },
+    "video_course_details": {
+      "type": "ppl-video-course-pdp",
+      "settings": {}
+    },
+    "related-products": {
+      "type": "related-products",
+      "settings": {
+        "heading": "More DIY Kits & Video Classes",
+        "heading_size": "h2",
+        "products_to_show": 4,
+        "columns_desktop": 4,
+        "columns_mobile": "2",
+        "color_scheme": "scheme-1",
+        "image_ratio": "adapt",
+        "image_shape": "default",
+        "show_secondary_image": true,
+        "show_vendor": false,
+        "show_rating": true,
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "reviews": {
+      "type": "apps",
+      "blocks": {
+        "judge_me_reviews_review_widget_CKAURF": {
+          "type": "shopify://apps/judge-me-reviews/blocks/review_widget/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+          "settings": {
+            "review_data": "sample_data",
+            "max_width": 1200,
+            "show_shop_reviews": false,
+            "empty_state": "empty_widget"
+          }
+        }
+      },
+      "block_order": [
+        "judge_me_reviews_review_widget_CKAURF"
+      ],
+      "settings": {
+        "include_margins": true
+      }
+    }
+  },
+  "order": [
+    "main",
+    "video_course_details",
+    "related-products",
+    "reviews"
+  ]
+}

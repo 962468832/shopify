@@ -1,0 +1,28 @@
+{
+  "sections": {
+    "tutorials_hub": {
+      "type": "ppl-tutorials-hub",
+      "settings": {}
+    },
+    "ugc_reels": {
+      "type": "ppl-ugc-reels",
+      "blocks": {
+        "r1": { "type": "reel", "settings": { "caption": "Crochet Scarf Making", "cta_link": "/collections/scarves-bandanas" } },
+        "r2": { "type": "reel", "settings": { "caption": "Macrame Leash Braiding", "cta_link": "/collections/leashes-collars" } },
+        "r3": { "type": "reel", "settings": { "caption": "Dog Sweater Crochet", "cta_link": "/collections/sweaters-vests" } },
+        "r4": { "type": "reel", "settings": { "caption": "Pets Wearing Their Kits", "cta_link": "/collections/matching-sets" } }
+      },
+      "block_order": ["r1", "r2", "r3", "r4"],
+      "settings": {
+        "hide_section": true,
+        "eyebrow": "#MADEWITHPETPARTYLAB",
+        "heading": "See What You Can Make",
+        "subheading": "Real people. Real pets. Handmade with love."
+      }
+    }
+  },
+  "order": [
+    "tutorials_hub",
+    "ugc_reels"
+  ]
+}

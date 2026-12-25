@@ -1,0 +1,186 @@
+{% comment %}
+  PetPartyLab v2 — Homepage "Shop by Kits" 4-column showcase
+  Each card supports:
+  - Primary finished photo + Hover secondary materials flat-lay photo (Feishu image2)
+  - Optional linked Shopify product or collection URL
+  - Wishlist heart button, "From $XX.XX" price, and color dots (+N)
+{% endcomment %}
+<section class="ppl-sec">
+  <div class="page-width">
+    <div class="ppl-sec__head">
+      <div>
+        <h2 class="ppl-sec__title">{{ section.settings.heading | escape }}</h2>
+      </div>
+      {%- if section.settings.view_all_label != blank -%}
+        <a class="ppl-sec__link" href="{{ section.settings.view_all_link | default: '/collections/all-kits' }}">
+          {{ section.settings.view_all_label | escape }} →
+        </a>
+      {%- endif -%}
+    </div>
+
+    <div class="ppl-grid-4">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign prod = block.settings.product
+          assign col = block.settings.collection
+          assign card_url = block.settings.link
+          if card_url == blank and col != blank
+            assign card_url = col.url
+          elsif card_url == blank and prod != blank
+            assign card_url = prod.url
+          endif
+          assign card_url = card_url | default: '/collections/all-kits'
+
+          assign card_title = block.settings.title
+          if card_title == blank and col != blank
+            assign card_title = col.title
+          elsif card_title == blank and prod != blank
+            assign card_title = prod.title
+          endif
+
+          assign card_price = block.settings.price_text
+          if card_price == blank and prod != blank
+            assign card_price = prod.price | money | prepend: 'From '
+          endif
+
+          assign primary_img = block.settings.image
+          if primary_img == blank and prod != blank and prod.featured_media
+            assign primary_img = prod.featured_media
+          elsif primary_img == blank and col != blank and col.featured_image
+            assign primary_img = col.featured_image
+          endif
+
+          assign secondary_img = block.settings.hover_image
+          if secondary_img == blank and prod != blank and prod.media[1]
+            assign secondary_img = prod.media[1]
+          endif
+
+          assign wl_handle = block.settings.title | handleize
+          if prod != blank
+            assign wl_handle = prod.handle
+          endif
+          assign wl_img = ''
+          if primary_img != blank
+            assign wl_img = primary_img | image_url: width: 540
+          endif
+
+          assign extra_count = block.settings.more_colors_count | default: 6
+        -%}
+        <article class="ppl-card" {{ block.shopify_attributes }}>
+          <div class="ppl-card__media">
+            <a href="{{ card_url }}" aria-label="{{ card_title | escape }}">
+              {%- if primary_img != blank -%}
+                <img
+                  class="ppl-card__img-primary"
+                  src="{{ primary_img | image_url: width: 640 }}"
+                  alt="{{ card_title | escape }}"
+                  loading="lazy"
+                >
+                {%- if secondary_img != blank -%}
+                  <img
+                    class="ppl-card__img-secondary"
+                    src="{{ secondary_img | image_url: width: 640 }}"
+                    alt="{{ card_title | escape }} — kit materials"
+                    loading="lazy"
+                  >
+                {%- endif -%}
+              {%- else -%}
+                {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
+              {%- endif -%}
+            </a>
+            <button
+              type="button"
+              class="ppl-wishlist-btn"
+              data-ppl-wishlist-btn
+              data-handle="{{ wl_handle | escape }}"
+              data-title="{{ card_title | escape }}"
+              data-url="{{ card_url }}"
+              data-price="{{ card_price | escape }}"
+              data-image="{{ wl_img | escape }}"
+              aria-label="Save {{ card_title | escape }} to wishlist"
+              aria-pressed="false"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.8-9.5-9.1C.8 7.8 3.2 4.5 6.8 4.5c2 0 3.7 1.1 5.2 2.8 1.5-1.7 3.2-2.8 5.2-2.8 3.6 0 6 3.3 4.3 6.9-2 4.3-9.5 9.1-9.5 9.1Z"/></svg>
+            </button>
+          </div>
+
+          <div class="ppl-card__body">
+            <h3 class="ppl-card__title">
+              <a href="{{ card_url }}">{{ card_title | escape }}</a>
+            </h3>
+            {%- if card_price != blank -%}
+              <div class="ppl-card__price">{{ card_price | escape }}</div>
+            {%- endif -%}
+            <div class="ppl-card__swatches" aria-label="Multiple color options">
+              <span class="ppl-swatch-dot" style="background:{{ block.settings.swatch_1 | default: '#7B8E64' }};"></span>
+              <span class="ppl-swatch-dot" style="background:{{ block.settings.swatch_2 | default: '#D8C5A5' }};"></span>
+              <span class="ppl-swatch-dot" style="background:{{ block.settings.swatch_3 | default: '#D97246' }};"></span>
+              <span class="ppl-swatch-dot" style="background:{{ block.settings.swatch_4 | default: '#263B6A' }};"></span>
+              {%- if extra_count > 0 -%}
+                <span class="ppl-swatch-more">+{{ extra_count }}</span>
+              {%- endif -%}
+            </div>
+          </div>
+        </article>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PPL Shop by Kits",
+  "tag": "section",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop by Kits"
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "View all link text",
+      "default": "View All Kits"
+    },
+    {
+      "type": "url",
+      "id": "view_all_link",
+      "label": "View all URL"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "kit_card",
+      "name": "Kit category card",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Card title", "default": "Leash & Collar Kit" },
+        { "type": "text", "id": "price_text", "label": "Price text", "default": "From $19.99" },
+        { "type": "collection", "id": "collection", "label": "Linked collection" },
+        { "type": "product", "id": "product", "label": "Featured product (optional fallback)" },
+        { "type": "url", "id": "link", "label": "Custom link (overrides collection)" },
+        { "type": "image_picker", "id": "image", "label": "Primary image (finished item on pet)" },
+        { "type": "image_picker", "id": "hover_image", "label": "Hover image (materials flat-lay)" },
+        { "type": "color", "id": "swatch_1", "label": "Color dot 1", "default": "#7B8E64" },
+        { "type": "color", "id": "swatch_2", "label": "Color dot 2", "default": "#D8C5A5" },
+        { "type": "color", "id": "swatch_3", "label": "Color dot 3", "default": "#D97246" },
+        { "type": "color", "id": "swatch_4", "label": "Color dot 4", "default": "#263B6A" },
+        { "type": "number", "id": "more_colors_count", "label": "Additional colors count (+N)", "default": 6 }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "PPL Shop by Kits",
+      "blocks": [
+        { "type": "kit_card", "settings": { "title": "Leash & Collar Kit", "price_text": "From $19.99", "link": "/collections/leashes-collars" } },
+        { "type": "kit_card", "settings": { "title": "Crochet Scarf & Bandana Kit", "price_text": "From $13.99", "link": "/collections/scarves-bandanas" } },
+        { "type": "kit_card", "settings": { "title": "Pet Sweater Kit", "price_text": "From $39.99", "link": "/collections/sweaters-vests" } },
+        { "type": "kit_card", "settings": { "title": "Matching Kit", "price_text": "From $49.99", "link": "/collections/matching-sets" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

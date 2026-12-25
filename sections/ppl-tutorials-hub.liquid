@@ -1,0 +1,588 @@
+{% comment %}
+  PetPartyLab v2 — Tutorials Hub (/pages/tutorials)
+  Matches Feishu "tutorials页面" + image12, image13, image14, image15:
+  - Top bar: "Tutorials" + subtitle + "My Courses →" (/pages/my-courses)
+  - 3 Yellow-highlight Tabs: [Project Courses] [Mini Crochet Projects] [Stitch & Knot Library]
+  - Project Courses links directly to Video Only PDP (dual-compatible with full-project-courses!)
+  - Mini Crochet Projects & Stitch & Knot Library play YouTube inline or link to blog article
+  - Contextual bottom CTA banner switches automatically per tab (image15)
+{% endcomment %}
+{%- liquid
+  assign courses_col = collections['video-classes']
+  if courses_col == blank or courses_col.products_count == 0
+    assign courses_col = collections['all']
+  endif
+  assign blog_courses = blogs['full-project-courses']
+  assign blog_mini = blogs['mini-crochet-projects']
+  assign using_mini_fallback = false
+  if blog_mini == blank or blog_mini.articles_count == 0
+    assign blog_mini = blogs['free-beginner-course']
+    assign using_mini_fallback = true
+  endif
+  assign blog_library = blogs['stitch-knot-library']
+  if blog_library == blank or blog_library.articles_count == 0
+    assign blog_library = blogs['stitch-library']
+  endif
+-%}
+
+<section class="ppl-sec" style="padding-top:16px;" id="PplTutorialsHub-{{ section.id }}">
+  <div class="page-width">
+    <nav class="ppl-breadcrumb" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url }}">Home</a>
+      <span>/</span>
+      <span aria-current="page">Tutorials</span>
+    </nav>
+
+    <div class="ppl-sec__head" style="margin-top:6px;margin-bottom:14px;">
+      <div>
+        <h1 class="ppl-sec__title">Tutorials</h1>
+        <p class="ppl-sec__sub">
+          Watch the first lesson of every project for free. Unlock the full course with a DIY kit or purchase the video course separately.
+        </p>
+      </div>
+      <a class="ppl-btn ppl-btn--primary" href="/pages/my-courses">My Courses →</a>
+    </div>
+
+    {%- comment %} Yellow-highlighted Primary Tabs {% endcomment -%}
+    <div class="ppl-tabs-bar" role="tablist" aria-label="Tutorial categories" data-ppl-tut-tabs>
+      <button type="button" class="ppl-tab-pill is-active" role="tab" aria-selected="true" data-tut-tab="courses">Project Courses</button>
+      <button type="button" class="ppl-tab-pill" role="tab" aria-selected="false" data-tut-tab="mini">Mini Crochet Projects</button>
+      <button type="button" class="ppl-tab-pill" role="tab" aria-selected="false" data-tut-tab="library">Stitch &amp; Knot Library</button>
+    </div>
+
+    {%- comment %} Dynamic Tab Intro {% endcomment -%}
+    <p class="ppl-sec__sub" data-ppl-tut-intro style="margin:14px 0 4px;">
+      Watch Episode 1 free on every full project course. Unlock all episodes with a kit or standalone video class.
+    </p>
+
+    {%- comment %} Filter + Count + Sort {% endcomment -%}
+    <div class="ppl-toolbar">
+      <div class="ppl-toolbar__left">
+        <select class="ppl-select" data-ppl-tut-level aria-label="Filter by skill level">
+          <option value="all">☷ Filter: All Skill Levels</option>
+          <option value="beginner">●○○ Beginner</option>
+          <option value="easy">●●○ Easy</option>
+          <option value="intermediate">●●● Intermediate</option>
+        </select>
+        <select class="ppl-select" data-ppl-tut-craft aria-label="Filter by craft">
+          <option value="all">All Crafts</option>
+          <option value="crochet">Crochet</option>
+          <option value="macrame">Macrame / Knots</option>
+        </select>
+      </div>
+      <div class="ppl-toolbar__count" data-ppl-tut-count>Loading tutorials...</div>
+      <div class="ppl-toolbar__right">
+        <select class="ppl-select" data-ppl-tut-sort aria-label="Sort tutorials">
+          <option value="featured">Sort by: Featured</option>
+          <option value="title-asc">Title: A–Z</option>
+        </select>
+      </div>
+    </div>
+
+    {%- comment %} 3-Col Tutorial Cards Grid {% endcomment -%}
+    <div class="ppl-grid-3" data-ppl-tut-grid>
+      {%- assign card_idx = 0 -%}
+
+      {%- comment %} TAB 1: Project Courses — Video Only PDPs (Feishu image12) with fallback to full-project-courses blog {% endcomment -%}
+      {%- assign rendered_course_products = 0 -%}
+      {%- if courses_col != blank -%}
+        {%- for prod in courses_col.products -%}
+          {%- liquid
+            assign is_vo = false
+            if prod.type == 'Video Tutorial' or prod.selected_or_first_available_variant.requires_shipping == false
+              assign is_vo = true
+            endif
+            for t in prod.tags
+              assign tl = t | downcase | strip
+              if tl == 'format:video-only' or tl == 'video-tutorial' or tl == 'digital-only'
+                assign is_vo = true
+              endif
+            endfor
+
+            assign lvl = 'beginner'
+            assign craft = 'crochet'
+            for t in prod.tags
+              assign tl = t | downcase | strip
+              if tl == 'level:easy' or tl == 'easy' or tl == 'beginner+'
+                assign lvl = 'easy'
+              elsif tl == 'level:intermediate' or tl == 'intermediate'
+                assign lvl = 'intermediate'
+              endif
+              if tl == 'craft:macrame' or tl contains 'leash'
+                assign craft = 'macrame'
+              endif
+            endfor
+
+            assign dur = prod.metafields.custom.video_duration.value | default: ''
+          -%}
+          {%- if is_vo -%}
+            {%- assign card_idx = card_idx | plus: 1 -%}
+            {%- assign rendered_course_products = rendered_course_products | plus: 1 -%}
+            <article
+              class="ppl-tut-card"
+              data-tut-group="courses"
+              data-level="{{ lvl }}"
+              data-craft="{{ craft }}"
+              data-title="{{ prod.title | downcase | escape }}"
+              data-order="{{ card_idx }}"
+            >
+              <a class="ppl-tut-card__media" href="{{ prod.url }}">
+                {%- if prod.featured_media -%}
+                  <img src="{{ prod.featured_media | image_url: width: 720 }}" alt="{{ prod.title | escape }}" loading="lazy">
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                {%- endif -%}
+                <div class="ppl-card__top-left">
+                  <span class="ppl-badge-pill ppl-badge-pill--video">FREE PREVIEW</span>
+                </div>
+                <span class="ppl-tut-card__play" aria-hidden="true">▶</span>
+                {%- if dur != blank -%}
+                  <span class="ppl-tut-card__duration">{{ dur | escape }}</span>
+                {%- endif -%}
+              </a>
+              <div class="ppl-tut-card__body">
+                <h3 class="ppl-tut-card__title"><a href="{{ prod.url }}">{{ prod.title | escape }}</a></h3>
+                <div class="ppl-tut-card__meta">
+                  {%- render 'ppl-skill-badge', tags: prod.tags, style: 'inline', fallback_level: lvl -%}
+                </div>
+                <a class="ppl-tut-card__cta" href="{{ prod.url }}">Watch First Lesson Free →</a>
+              </div>
+            </article>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+
+      {%- comment %} Fallback: if Video Only products aren't tagged yet, show Full Project Courses blog articles {% endcomment -%}
+      {%- if rendered_course_products == 0 and blog_courses != blank -%}
+        {%- for art in blog_courses.articles -%}
+          {%- assign card_idx = card_idx | plus: 1 -%}
+          {%- assign lvl = 'beginner' -%}
+          {%- assign craft = 'crochet' -%}
+          {%- for t in art.tags -%}
+            {%- assign tl = t | downcase | strip -%}
+            {%- if tl == 'level:easy' or tl == 'easy' -%}{%- assign lvl = 'easy' -%}{%- endif -%}
+            {%- if tl == 'level:intermediate' or tl == 'intermediate' -%}{%- assign lvl = 'intermediate' -%}{%- endif -%}
+            {%- if tl == 'craft:macrame' or tl contains 'leash' -%}{%- assign craft = 'macrame' -%}{%- endif -%}
+          {%- endfor -%}
+          {%- assign dur = art.metafields.custom.video_duration.value | default: '' -%}
+          <article
+            class="ppl-tut-card"
+            data-tut-group="courses"
+            data-level="{{ lvl }}"
+            data-craft="{{ craft }}"
+            data-title="{{ art.title | downcase | escape }}"
+            data-order="{{ card_idx }}"
+          >
+            <a class="ppl-tut-card__media" href="{{ art.url }}">
+              {%- if art.image -%}
+                <img src="{{ art.image | image_url: width: 720 }}" alt="{{ art.title | escape }}" loading="lazy">
+              {%- endif -%}
+              <div class="ppl-card__top-left">
+                <span class="ppl-badge-pill ppl-badge-pill--video">FREE PREVIEW</span>
+              </div>
+              <span class="ppl-tut-card__play" aria-hidden="true">▶</span>
+              {%- if dur != blank -%}
+                <span class="ppl-tut-card__duration">{{ dur | escape }}</span>
+              {%- endif -%}
+            </a>
+            <div class="ppl-tut-card__body">
+              <h3 class="ppl-tut-card__title"><a href="{{ art.url }}">{{ art.title | escape }}</a></h3>
+              <div class="ppl-tut-card__meta">
+                {%- render 'ppl-skill-badge', tags: art.tags, style: 'inline', fallback_level: lvl -%}
+              </div>
+              <a class="ppl-tut-card__cta" href="{{ art.url }}">Watch First Lesson Free →</a>
+            </div>
+          </article>
+        {%- endfor -%}
+      {%- endif -%}
+
+      {%- comment %} TAB 2: Mini Crochet Projects (YouTube free mini tutorials, Feishu image13) {% endcomment -%}
+      {%- if blog_mini != blank -%}
+        {%- for art in blog_mini.articles -%}
+          {%- if using_mini_fallback -%}
+            {%- if art.handle contains '-01' or art.handle contains '-ep01' -%}{%- continue -%}{%- endif -%}
+          {%- endif -%}
+          {%- assign card_idx = card_idx | plus: 1 -%}
+          {%- assign lvl = 'beginner' -%}
+          {%- assign craft = 'crochet' -%}
+          {%- for t in art.tags -%}
+            {%- assign tl = t | downcase | strip -%}
+            {%- if tl == 'level:easy' or tl == 'easy' -%}{%- assign lvl = 'easy' -%}{%- endif -%}
+            {%- if tl == 'level:intermediate' or tl == 'intermediate' -%}{%- assign lvl = 'intermediate' -%}{%- endif -%}
+            {%- if tl == 'craft:macrame' -%}{%- assign craft = 'macrame' -%}{%- endif -%}
+          {%- endfor -%}
+          {%- assign yt_url = art.metafields.custom.youtube_url.value | default: '' -%}
+          {%- assign dur = art.metafields.custom.video_duration.value | default: '' -%}
+          <article
+            class="ppl-tut-card"
+            data-tut-group="mini"
+            data-level="{{ lvl }}"
+            data-craft="{{ craft }}"
+            data-title="{{ art.title | downcase | escape }}"
+            data-order="{{ card_idx }}"
+          >
+            <a
+              class="ppl-tut-card__media"
+              href="{{ art.url }}"
+              {% if yt_url != blank %}data-ppl-yt-play="{{ yt_url | escape }}"{% endif %}
+            >
+              {%- if art.image -%}
+                <img src="{{ art.image | image_url: width: 720 }}" alt="{{ art.title | escape }}" loading="lazy">
+              {%- else -%}
+                {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+              {%- endif -%}
+              <div class="ppl-card__top-left">
+                <span class="ppl-badge-pill ppl-badge-pill--free">FREE</span>
+              </div>
+              <span class="ppl-tut-card__play" aria-hidden="true">▶</span>
+              {%- if dur != blank -%}
+                <span class="ppl-tut-card__duration">{{ dur | escape }}</span>
+              {%- endif -%}
+            </a>
+            <div class="ppl-tut-card__body">
+              <span class="ppl-tut-card__kicker">Mini Crochet Project</span>
+              <h3 class="ppl-tut-card__title"><a href="{{ art.url }}">{{ art.title | escape }}</a></h3>
+              <div class="ppl-tut-card__meta">
+                {%- render 'ppl-skill-badge', tags: art.tags, style: 'inline', fallback_level: lvl -%}
+              </div>
+              <a
+                class="ppl-tut-card__cta"
+                href="{{ art.url }}"
+                {% if yt_url != blank %}data-ppl-yt-play="{{ yt_url | escape }}"{% endif %}
+              >Watch Tutorial →</a>
+            </div>
+          </article>
+        {%- endfor -%}
+      {%- endif -%}
+
+      {%- comment %} TAB 3: Stitch & Knot Library (Feishu image14) {% endcomment -%}
+      {%- if blog_library != blank -%}
+        {%- for art in blog_library.articles -%}
+          {%- assign card_idx = card_idx | plus: 1 -%}
+          {%- assign lvl = 'beginner' -%}
+          {%- assign craft = 'crochet' -%}
+          {%- for t in art.tags -%}
+            {%- assign tl = t | downcase | strip -%}
+            {%- if tl == 'level:easy' or tl == 'easy' -%}{%- assign lvl = 'easy' -%}{%- endif -%}
+            {%- if tl == 'level:intermediate' or tl == 'intermediate' -%}{%- assign lvl = 'intermediate' -%}{%- endif -%}
+            {%- if tl == 'craft:macrame' or tl contains 'knot' -%}{%- assign craft = 'macrame' -%}{%- endif -%}
+          {%- endfor -%}
+          {%- assign yt_url = art.metafields.custom.youtube_url.value | default: '' -%}
+          {%- assign dur = art.metafields.custom.video_duration.value | default: '' -%}
+          <article
+            class="ppl-tut-card"
+            data-tut-group="library"
+            data-level="{{ lvl }}"
+            data-craft="{{ craft }}"
+            data-title="{{ art.title | downcase | escape }}"
+            data-order="{{ card_idx }}"
+          >
+            <a
+              class="ppl-tut-card__media"
+              href="{{ art.url }}"
+              {% if yt_url != blank %}data-ppl-yt-play="{{ yt_url | escape }}"{% endif %}
+            >
+              {%- if art.image -%}
+                <img src="{{ art.image | image_url: width: 720 }}" alt="{{ art.title | escape }}" loading="lazy">
+              {%- else -%}
+                {{ 'lifestyle-2' | placeholder_svg_tag: 'placeholder-svg' }}
+              {%- endif -%}
+              <div class="ppl-card__top-left">
+                <span class="ppl-badge-pill ppl-badge-pill--free">FREE</span>
+              </div>
+              <span class="ppl-tut-card__play" aria-hidden="true">▶</span>
+              {%- if dur != blank -%}
+                <span class="ppl-tut-card__duration">{{ dur | escape }}</span>
+              {%- endif -%}
+            </a>
+            <div class="ppl-tut-card__body">
+              <span class="ppl-tut-card__kicker">Stitch &amp; Knot Library</span>
+              <h3 class="ppl-tut-card__title"><a href="{{ art.url }}">{{ art.title | escape }}</a></h3>
+              <div class="ppl-tut-card__meta">
+                {%- render 'ppl-skill-badge', tags: art.tags, style: 'inline', fallback_level: lvl -%}
+              </div>
+              <a
+                class="ppl-tut-card__cta"
+                href="{{ art.url }}"
+                {% if yt_url != blank %}data-ppl-yt-play="{{ yt_url | escape }}"{% endif %}
+              >Watch Technique →</a>
+            </div>
+          </article>
+        {%- endfor -%}
+      {%- endif -%}
+
+      {%- comment %} Optional Theme-Editor Manual YouTube Blocks (for quick Mini/Library publishing without blog posts) {% endcomment -%}
+      {%- for block in section.blocks -%}
+        {%- assign card_idx = card_idx | plus: 1 -%}
+        <article
+          class="ppl-tut-card"
+          data-tut-group="{{ block.settings.tab_group }}"
+          data-level="{{ block.settings.level }}"
+          data-craft="{{ block.settings.craft }}"
+          data-title="{{ block.settings.title | downcase | escape }}"
+          data-order="{{ card_idx }}"
+          {{ block.shopify_attributes }}
+        >
+          <a
+            class="ppl-tut-card__media"
+            href="{{ block.settings.link | default: block.settings.video_url | default: '#' }}"
+            {% if block.settings.video_url != blank %}data-ppl-yt-play="{{ block.settings.video_url | escape }}"{% endif %}
+          >
+            {%- if block.settings.cover != blank -%}
+              <img src="{{ block.settings.cover | image_url: width: 720 }}" alt="{{ block.settings.title | escape }}" loading="lazy">
+            {%- else -%}
+              {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+            {%- endif -%}
+            <div class="ppl-card__top-left">
+              <span class="ppl-badge-pill {% if block.settings.tab_group == 'courses' %}ppl-badge-pill--video{% else %}ppl-badge-pill--free{% endif %}">
+                {% if block.settings.tab_group == 'courses' %}FREE PREVIEW{% else %}FREE{% endif %}
+              </span>
+            </div>
+            <span class="ppl-tut-card__play" aria-hidden="true">▶</span>
+            {%- if block.settings.duration != blank -%}
+              <span class="ppl-tut-card__duration">{{ block.settings.duration | escape }}</span>
+            {%- endif -%}
+          </a>
+          <div class="ppl-tut-card__body">
+            <h3 class="ppl-tut-card__title">{{ block.settings.title | escape }}</h3>
+            <div class="ppl-tut-card__meta">
+              {%- render 'ppl-skill-badge', tags: '', style: 'inline', fallback_level: block.settings.level -%}
+            </div>
+            <a
+              class="ppl-tut-card__cta"
+              href="{{ block.settings.link | default: block.settings.video_url | default: '#' }}"
+              {% if block.settings.video_url != blank %}data-ppl-yt-play="{{ block.settings.video_url | escape }}"{% endif %}
+            >
+              {% if block.settings.tab_group == 'courses' %}Watch First Lesson Free →{% else %}Watch Tutorial →{% endif %}
+            </a>
+          </div>
+        </article>
+      {%- endfor -%}
+    </div>
+
+    <div class="ppl-wl-empty" data-ppl-tut-empty hidden>
+      <p style="font-family:var(--ppl-font-serif);font-size:2rem;color:var(--ppl-ink);margin:0 0 8px;">New tutorials coming soon!</p>
+      <p style="margin:0 0 18px;">We regularly add new stitches, knots, and mini crochet videos here.</p>
+      <a href="/collections/all-kits" class="ppl-btn ppl-btn--primary">Shop DIY Kits</a>
+    </div>
+
+    <div class="ppl-load-more-wrap" data-ppl-tut-more-wrap hidden>
+      <button type="button" class="ppl-btn ppl-btn--outline" data-ppl-tut-more-btn>Load More</button>
+    </div>
+  </div>
+</section>
+
+{%- comment %} Contextual Bottom CTA Banner — switches copy per tab (Feishu image15) {% endcomment -%}
+<section class="ppl-promo-strip ppl-promo-strip--sage" id="PplTutCta-{{ section.id }}">
+  <div class="page-width">
+    <div class="ppl-promo-strip__inner">
+      <p class="ppl-promo-strip__text" data-ppl-tut-cta-text>Need materials for your project?</p>
+      <a class="ppl-btn ppl-btn--primary" data-ppl-tut-cta-btn href="/collections/all-kits">Shop DIY Kits →</a>
+    </div>
+  </div>
+</section>
+
+{%- comment %} Inline Video Player Modal for YouTube Mini & Library Videos {% endcomment -%}
+<div class="ppl-video-modal" id="PplTutModal-{{ section.id }}" role="dialog" aria-modal="true" aria-label="Tutorial video player">
+  <div class="ppl-video-modal__box">
+    <button type="button" class="ppl-video-modal__close" data-ppl-tut-close aria-label="Close video">&times;</button>
+    <div class="ppl-video-modal__stage" data-ppl-tut-stage></div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var root = document.getElementById('PplTutorialsHub-{{ section.id }}');
+    var ctaBar = document.getElementById('PplTutCta-{{ section.id }}');
+    var modal = document.getElementById('PplTutModal-{{ section.id }}');
+    if (!root) return;
+
+    var grid = root.querySelector('[data-ppl-tut-grid]');
+    var cards = [].slice.call(grid.querySelectorAll('[data-tut-group]'));
+    var tabsBar = root.querySelector('[data-ppl-tut-tabs]');
+    var introEl = root.querySelector('[data-ppl-tut-intro]');
+    var countEl = root.querySelector('[data-ppl-tut-count]');
+    var emptyEl = root.querySelector('[data-ppl-tut-empty]');
+    var moreWrap = root.querySelector('[data-ppl-tut-more-wrap]');
+    var moreBtn = root.querySelector('[data-ppl-tut-more-btn]');
+    var lvlSel = root.querySelector('[data-ppl-tut-level]');
+    var craftSel = root.querySelector('[data-ppl-tut-craft]');
+    var sortSel = root.querySelector('[data-ppl-tut-sort]');
+    var ctaText = ctaBar.querySelector('[data-ppl-tut-cta-text]');
+    var ctaBtn = ctaBar.querySelector('[data-ppl-tut-cta-btn]');
+    var stage = modal.querySelector('[data-ppl-tut-stage]');
+
+    var TAB_COPY = {
+      courses: {
+        intro: 'Watch Episode 1 free on every full project course. Unlock all episodes with a kit or standalone video class.',
+        ctaText: 'Need materials for your project?',
+        ctaLabel: 'Shop DIY Kits →',
+        ctaHref: '/collections/all-kits'
+      },
+      mini: {
+        intro: 'Free mini projects to practice your skills — quick, fun YouTube tutorials for beginners.',
+        ctaText: 'Ready for your next project?',
+        ctaLabel: 'Explore DIY Kits →',
+        ctaHref: '/collections/all-kits'
+      },
+      library: {
+        intro: 'Master the basics, one step at a time — essential crochet stitches and macrame knots.',
+        ctaText: 'Put your new skills to work.',
+        ctaLabel: 'Explore Beginner Kits →',
+        ctaHref: '/pages/beginner-projects'
+      }
+    };
+
+    var PAGE_SIZE = 9;
+    var activeTab = 'courses';
+    var visibleLimit = PAGE_SIZE;
+
+    var params = new URLSearchParams(window.location.search);
+    var urlTab = params.get('tab');
+    if (urlTab && TAB_COPY[urlTab]) activeTab = urlTab;
+
+    function syncTabs() {
+      tabsBar.querySelectorAll('[data-tut-tab]').forEach(function (b) {
+        var on = b.getAttribute('data-tut-tab') === activeTab;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      var copy = TAB_COPY[activeTab] || TAB_COPY.courses;
+      introEl.textContent = copy.intro;
+      ctaText.textContent = copy.ctaText;
+      ctaBtn.textContent = copy.ctaLabel;
+      ctaBtn.setAttribute('href', copy.ctaHref);
+    }
+
+    function apply() {
+      syncTabs();
+      var lvl = lvlSel.value;
+      var craft = craftSel.value;
+      var sort = sortSel.value;
+
+      var matched = cards.filter(function (c) {
+        return (
+          c.getAttribute('data-tut-group') === activeTab &&
+          (lvl === 'all' || c.getAttribute('data-level') === lvl) &&
+          (craft === 'all' || c.getAttribute('data-craft') === craft)
+        );
+      });
+
+      matched.sort(function (a, b) {
+        if (sort === 'title-asc') return (a.dataset.title || '').localeCompare(b.dataset.title || '');
+        return Number(a.dataset.order) - Number(b.dataset.order);
+      });
+
+      cards.forEach(function (c) { c.style.display = 'none'; });
+      matched.forEach(function (c, idx) {
+        grid.appendChild(c);
+        c.style.display = idx < visibleLimit ? '' : 'none';
+      });
+
+      countEl.textContent = matched.length + (matched.length === 1 ? ' tutorial' : ' tutorials');
+      emptyEl.hidden = matched.length > 0;
+      moreWrap.hidden = matched.length <= visibleLimit;
+    }
+
+    tabsBar.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-tut-tab]');
+      if (!btn) return;
+      activeTab = btn.getAttribute('data-tut-tab');
+      visibleLimit = PAGE_SIZE;
+      var url = new URL(window.location.href);
+      if (activeTab === 'courses') url.searchParams.delete('tab');
+      else url.searchParams.set('tab', activeTab);
+      window.history.replaceState({}, '', url.toString());
+      apply();
+    });
+
+    lvlSel.addEventListener('change', function () { visibleLimit = PAGE_SIZE; apply(); });
+    craftSel.addEventListener('change', function () { visibleLimit = PAGE_SIZE; apply(); });
+    sortSel.addEventListener('change', apply);
+    moreBtn.addEventListener('click', function () { visibleLimit += PAGE_SIZE; apply(); });
+
+    function toEmbed(url) {
+      var yt = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      if (yt) return 'https://www.youtube.com/embed/' + yt[1] + '?autoplay=1&rel=0';
+      var vm = url.match(/vimeo\.com\/(\d+)(?:\/([a-zA-Z0-9]+))?/);
+      if (vm) return 'https://player.vimeo.com/video/' + vm[1] + (vm[2] ? '?h=' + vm[2] + '&autoplay=1' : '?autoplay=1');
+      return '';
+    }
+
+    root.addEventListener('click', function (e) {
+      var trigger = e.target.closest('[data-ppl-yt-play]');
+      if (!trigger) return;
+      var embed = toEmbed(trigger.getAttribute('data-ppl-yt-play') || '');
+      if (!embed) return;
+      e.preventDefault();
+      stage.innerHTML = '<iframe src="' + embed + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+      modal.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+    });
+
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal || e.target.closest('[data-ppl-tut-close]')) {
+        modal.classList.remove('is-open');
+        stage.innerHTML = '';
+        document.body.style.overflow = '';
+      }
+    });
+
+    apply();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "PPL Tutorials Hub",
+  "tag": "section",
+  "blocks": [
+    {
+      "type": "tutorial_card",
+      "name": "Manual video card",
+      "settings": [
+        {
+          "type": "select",
+          "id": "tab_group",
+          "label": "Tab group",
+          "default": "mini",
+          "options": [
+            { "value": "courses", "label": "Project Courses" },
+            { "value": "mini", "label": "Mini Crochet Projects" },
+            { "value": "library", "label": "Stitch & Knot Library" }
+          ]
+        },
+        { "type": "image_picker", "id": "cover", "label": "Cover thumbnail" },
+        { "type": "text", "id": "title", "label": "Title", "default": "How to Crochet a Mini Bow" },
+        { "type": "text", "id": "duration", "label": "Duration", "default": "05:32" },
+        {
+          "type": "select",
+          "id": "level",
+          "label": "Skill level",
+          "default": "beginner",
+          "options": [
+            { "value": "beginner", "label": "Beginner" },
+            { "value": "easy", "label": "Easy" },
+            { "value": "intermediate", "label": "Intermediate" }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "craft",
+          "label": "Craft type",
+          "default": "crochet",
+          "options": [
+            { "value": "crochet", "label": "Crochet" },
+            { "value": "macrame", "label": "Macrame / Knots" }
+          ]
+        },
+        { "type": "url", "id": "video_url", "label": "YouTube or Vimeo URL (opens inline modal)" },
+        { "type": "url", "id": "link", "label": "Optional destination URL" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "PPL Tutorials Hub" }
+  ]
+}
+{% endschema %}

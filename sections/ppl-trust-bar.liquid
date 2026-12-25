@@ -1,0 +1,67 @@
+{% comment %}
+  PetPartyLab v2 — Hero Bottom Trust Bar (matches Feishu image1)
+{% endcomment %}
+<section class="ppl-trust-bar" aria-label="Included with every kit">
+  <div class="page-width">
+    <div class="ppl-trust-bar__grid">
+      {%- for block in section.blocks -%}
+        <div class="ppl-trust-bar__item" {{ block.shopify_attributes }}>
+          <span class="ppl-trust-bar__icon" aria-hidden="true">
+            {%- case block.settings.icon -%}
+              {%- when 'yarn' -%}
+                <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="10.5"/><path d="M6.5 9.5c4.5 1.2 9.5 4.8 12.5 11"/><path d="M4.5 14.5c4.5-.2 10.5 2.2 14.5 6.8"/><path d="M9.5 4.8c2.2 3.8 2.8 9.2 1.2 16.5"/><path d="M15.5 4.2c1.2 4.2.8 9.8-1.5 15.8"/><path d="M19.8 6.8c-2.8 2.5-6.5 4.2-11.8 4.8"/></svg>
+              {%- when 'video' -%}
+                <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="22" height="16" rx="3.5"/><polygon points="12,10.5 18,14 12,17.5" fill="currentColor" stroke="none"/></svg>
+              {%- else -%}
+                <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="14,4 24,9.5 14,15 4,9.5"/><polyline points="4,14.5 14,20 24,14.5"/><polyline points="4,19.5 14,25 24,19.5"/></svg>
+            {%- endcase -%}
+          </span>
+          <span>{{ block.settings.text | escape }}</span>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PPL Trust Bar",
+  "tag": "section",
+  "max_blocks": 3,
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Trust item",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "yarn",
+          "options": [
+            { "value": "yarn", "label": "Yarn / Materials" },
+            { "value": "video", "label": "Video / Play" },
+            { "value": "layers", "label": "Layers / Long-term access" }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Label",
+          "default": "Materials included"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "PPL Trust Bar",
+      "blocks": [
+        { "type": "item", "settings": { "icon": "yarn", "text": "Materials included" } },
+        { "type": "item", "settings": { "icon": "video", "text": "Step-by-step videos" } },
+        { "type": "item", "settings": { "icon": "layers", "text": "Long-term video access" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

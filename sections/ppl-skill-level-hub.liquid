@@ -1,0 +1,369 @@
+{% comment %}
+  PetPartyLab v2 — Skill Level Hub (/pages/beginner-projects, /pages/easy-projects, /pages/intermediate-projects)
+  Matches Feishu "Skill level页面" + image9, image10, image11:
+  - Row 1: [Beginner] [Easy] [Intermediate] (yellow active pill, navigates between URLs)
+  - Row 2: [All Projects] [Kits + Videos] [Video Only] [Free Tutorials] (instant filter + ?format= sync)
+  - Row 3: Category/Craft Filter + Live Item Count + Sort dropdown
+  - 4-col desktop / 2-col mobile grid with Load More (12 per batch)
+{% endcomment %}
+{%- liquid
+  assign current_level = section.settings.default_level | downcase | strip
+  assign ph = page.handle | default: '' | downcase
+  if ph contains 'easy'
+    assign current_level = 'easy'
+  elsif ph contains 'intermediate'
+    assign current_level = 'intermediate'
+  elsif ph contains 'beginner'
+    assign current_level = 'beginner'
+  endif
+  if current_level == blank
+    assign current_level = 'beginner'
+  endif
+
+  assign level_tag = 'level:' | append: current_level
+  assign source_col = collections['all']
+  if section.settings.source_collection != blank
+    assign source_col = section.settings.source_collection
+  endif
+-%}
+
+<section class="ppl-sec" style="padding-top: 16px;" id="PplSkillHub-{{ section.id }}" data-ppl-skill-hub>
+  <div class="page-width">
+    <nav class="ppl-breadcrumb" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url }}">Home</a>
+      <span>/</span>
+      <span>Skill Level</span>
+      <span>/</span>
+      <span aria-current="page">{{ current_level | capitalize }}</span>
+    </nav>
+
+    <h1 class="ppl-sec__title" style="margin-top:6px;">{{ section.settings.heading | default: 'Browse by Skill' | escape }}</h1>
+    <p class="ppl-sec__sub">
+      {%- if current_level == 'beginner' -%}
+        Never picked up a hook or tied a knot? Start here with beginner-friendly kits, video classes, and free mini projects.
+      {%- elsif current_level == 'easy' -%}
+        Know the basics? Build your confidence with repeating textures, two-color designs, and guided projects.
+      {%- else -%}
+        Explore more detailed patterns, multi-color stitches, and custom-fit handmade sets.
+      {%- endif -%}
+    </p>
+
+    {%- comment %} Row 1: Primary Skill Level Tabs (Yellow active) {% endcomment -%}
+    <div class="ppl-tabs-bar" role="navigation" aria-label="Skill level pages">
+      <a href="/pages/beginner-projects" class="ppl-tab-pill{% if current_level == 'beginner' %} is-active{% endif %}" {% if current_level == 'beginner' %}aria-current="page"{% endif %}>
+        <span class="ppl-dots" aria-hidden="true"><span class="ppl-dot is-filled"></span><span class="ppl-dot"></span><span class="ppl-dot"></span></span>
+        Beginner
+      </a>
+      <a href="/pages/easy-projects" class="ppl-tab-pill{% if current_level == 'easy' %} is-active{% endif %}" {% if current_level == 'easy' %}aria-current="page"{% endif %}>
+        <span class="ppl-dots" aria-hidden="true"><span class="ppl-dot is-filled"></span><span class="ppl-dot is-filled"></span><span class="ppl-dot"></span></span>
+        Easy
+      </a>
+      <a href="/pages/intermediate-projects" class="ppl-tab-pill{% if current_level == 'intermediate' %} is-active{% endif %}" {% if current_level == 'intermediate' %}aria-current="page"{% endif %}>
+        <span class="ppl-dots" aria-hidden="true"><span class="ppl-dot is-filled"></span><span class="ppl-dot is-filled"></span><span class="ppl-dot is-filled"></span></span>
+        Intermediate
+      </a>
+    </div>
+
+    {%- comment %} Row 2: Format Sub-tabs {% endcomment -%}
+    <div class="ppl-subtabs-bar" role="tablist" aria-label="Filter by project format" data-ppl-format-tabs>
+      <button type="button" class="ppl-subtab is-active" role="tab" aria-selected="true" data-format-tab="all">All Projects</button>
+      <button type="button" class="ppl-subtab" role="tab" aria-selected="false" data-format-tab="kit">Kits + Videos</button>
+      <button type="button" class="ppl-subtab" role="tab" aria-selected="false" data-format-tab="video">Video Only</button>
+      <button type="button" class="ppl-subtab" role="tab" aria-selected="false" data-format-tab="free">Free Tutorials</button>
+    </div>
+
+    {%- comment %} Row 3: Filter + Count + Sort {% endcomment -%}
+    <div class="ppl-toolbar">
+      <div class="ppl-toolbar__left">
+        <label for="PplSkillCat-{{ section.id }}" class="visually-hidden">Filter by category</label>
+        <select id="PplSkillCat-{{ section.id }}" class="ppl-select" data-ppl-cat-filter>
+          <option value="all">☷ Filter: All Categories</option>
+          <option value="leashes-collars">Leashes &amp; Collars</option>
+          <option value="scarves-bandanas">Scarves &amp; Bandanas</option>
+          <option value="sweaters-vests">Sweaters &amp; Vests</option>
+          <option value="matching-sets">Matching Sets</option>
+          <option value="crochet">Craft: Crochet</option>
+          <option value="macrame">Craft: Macrame</option>
+        </select>
+      </div>
+
+      <div class="ppl-toolbar__count" data-ppl-count>Loading projects...</div>
+
+      <div class="ppl-toolbar__right">
+        <label for="PplSkillSort-{{ section.id }}" class="visually-hidden">Sort projects</label>
+        <select id="PplSkillSort-{{ section.id }}" class="ppl-select" data-ppl-sort>
+          <option value="featured">Sort by: Featured</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="title-asc">Title: A–Z</option>
+        </select>
+      </div>
+    </div>
+
+    {%- comment %} Unified 4-Col Grid of Products (Kits + Video Only) & Free Tutorials {% endcomment -%}
+    <div class="ppl-grid-4" data-ppl-grid>
+      {%- assign item_order = 0 -%}
+
+      {%- if source_col != blank -%}
+        {%- for prod in source_col.products -%}
+          {%- liquid
+            assign matches_level = false
+            assign prod_format = 'kit'
+            assign prod_cats = ''
+
+            if prod.type == 'Video Tutorial' or prod.selected_or_first_available_variant.requires_shipping == false
+              assign prod_format = 'video'
+            endif
+
+            for t in prod.tags
+              assign tl = t | downcase | strip
+              if tl == level_tag
+                assign matches_level = true
+              elsif current_level == 'beginner' and (tl == 'beginner' or tl == 'beginner-friendly')
+                assign matches_level = true
+              elsif current_level == 'easy' and (tl == 'easy' or tl == 'beginner+')
+                assign matches_level = true
+              elsif current_level == 'intermediate' and (tl == 'intermediate' or tl == 'advanced')
+                assign matches_level = true
+              endif
+
+              if tl == 'format:video-only' or tl == 'video-tutorial' or tl == 'digital-only'
+                assign prod_format = 'video'
+              endif
+
+              if tl == 'cat:leashes-collars' or tl contains 'leash'
+                assign prod_cats = prod_cats | append: ' leashes-collars'
+              endif
+              if tl == 'cat:scarves-bandanas' or tl contains 'scarf' or tl contains 'bandana'
+                assign prod_cats = prod_cats | append: ' scarves-bandanas'
+              endif
+              if tl == 'cat:sweaters-vests' or tl contains 'sweater' or tl contains 'vest'
+                assign prod_cats = prod_cats | append: ' sweaters-vests'
+              endif
+              if tl == 'cat:matching-sets' or tl contains 'matching'
+                assign prod_cats = prod_cats | append: ' matching-sets'
+              endif
+              if tl == 'craft:crochet'
+                assign prod_cats = prod_cats | append: ' crochet'
+              endif
+              if tl == 'craft:macrame'
+                assign prod_cats = prod_cats | append: ' macrame'
+              endif
+            endfor
+          -%}
+          {%- if matches_level -%}
+            {%- assign item_order = item_order | plus: 1 -%}
+            <div
+              class="ppl-hub-item"
+              data-format="{{ prod_format }}"
+              data-cats="{{ prod_cats | strip }}"
+              data-price="{{ prod.price }}"
+              data-title="{{ prod.title | downcase | escape }}"
+              data-order="{{ item_order }}"
+            >
+              {% render 'ppl-product-card', card_product: prod, show_secondary_image: true %}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+
+      {%- comment %} Free Tutorials from Mini Crochet Projects & Stitch Library Blogs {% endcomment -%}
+      {%- assign free_blog_handles = 'mini-crochet-projects,stitch-knot-library,free-beginner-course,stitch-library' | split: ',' -%}
+      {%- for bh in free_blog_handles -%}
+        {%- assign fblog = blogs[bh] -%}
+        {%- if fblog != blank -%}
+          {%- for art in fblog.articles -%}
+            {%- if bh == 'free-beginner-course' -%}
+              {%- if art.handle contains '-01' or art.handle contains '-ep01' -%}{%- continue -%}{%- endif -%}
+            {%- endif -%}
+            {%- liquid
+              assign art_matches = false
+              assign art_cats = 'crochet'
+              assign art_has_level_tag = false
+
+              for t in art.tags
+                assign tl = t | downcase | strip
+                if tl contains 'level:' or tl == 'beginner' or tl == 'easy' or tl == 'intermediate'
+                  assign art_has_level_tag = true
+                endif
+                if tl == level_tag or (current_level == 'beginner' and (tl == 'beginner' or tl == 'beginner-friendly')) or (current_level == 'easy' and (tl == 'easy' or tl == 'beginner+')) or (current_level == 'intermediate' and tl == 'intermediate')
+                  assign art_matches = true
+                endif
+                if tl == 'craft:macrame' or tl contains 'knot' or tl contains 'leash'
+                  assign art_cats = art_cats | append: ' macrame leashes-collars'
+                endif
+              endfor
+
+              if art_has_level_tag == false and current_level == 'beginner'
+                assign art_matches = true
+              endif
+
+              assign dur = art.metafields.custom.video_duration.value | default: ''
+              assign kicker = 'Mini Crochet Project'
+              if bh contains 'stitch'
+                assign kicker = 'Stitch & Knot Library'
+              endif
+            -%}
+            {%- if art_matches -%}
+              {%- assign item_order = item_order | plus: 1 -%}
+              <div
+                class="ppl-hub-item"
+                data-format="free"
+                data-cats="{{ art_cats | strip }}"
+                data-price="0"
+                data-title="{{ art.title | downcase | escape }}"
+                data-order="{{ item_order }}"
+              >
+                <article class="ppl-tut-card">
+                  <a class="ppl-tut-card__media" href="{{ art.url }}">
+                    {%- if art.image -%}
+                      <img src="{{ art.image | image_url: width: 640 }}" alt="{{ art.title | escape }}" loading="lazy">
+                    {%- else -%}
+                      {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                    {%- endif -%}
+                    <div class="ppl-card__top-left">
+                      <span class="ppl-badge-pill ppl-badge-pill--free">FREE</span>
+                    </div>
+                    <span class="ppl-tut-card__play" aria-hidden="true">▶</span>
+                    {%- if dur != blank -%}
+                      <span class="ppl-tut-card__duration">{{ dur | escape }}</span>
+                    {%- endif -%}
+                  </a>
+                  <div class="ppl-tut-card__body">
+                    <span class="ppl-tut-card__kicker">{{ kicker }}</span>
+                    <h3 class="ppl-tut-card__title"><a href="{{ art.url }}">{{ art.title | escape }}</a></h3>
+                    <div class="ppl-tut-card__meta">
+                      {%- render 'ppl-skill-badge', tags: art.tags, style: 'inline', fallback_level: current_level -%}
+                    </div>
+                    <a class="ppl-tut-card__cta" href="{{ art.url }}">Watch Tutorial →</a>
+                  </div>
+                </article>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+    <div class="ppl-wl-empty" data-ppl-empty hidden>
+      <p style="font-family:var(--ppl-font-serif);font-size:2rem;color:var(--ppl-ink);margin:0 0 8px;">No matching projects yet</p>
+      <p style="margin:0 0 18px;">Try switching the format tab or clearing the category filter.</p>
+      <a href="/collections/all-kits" class="ppl-btn ppl-btn--primary">Shop All DIY Kits</a>
+    </div>
+
+    <div class="ppl-load-more-wrap" data-ppl-more-wrap hidden>
+      <button type="button" class="ppl-btn ppl-btn--outline" data-ppl-more-btn>Load More</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var root = document.getElementById('PplSkillHub-{{ section.id }}');
+    if (!root) return;
+    var grid = root.querySelector('[data-ppl-grid]');
+    var items = [].slice.call(grid.querySelectorAll('.ppl-hub-item'));
+    var countEl = root.querySelector('[data-ppl-count]');
+    var emptyEl = root.querySelector('[data-ppl-empty]');
+    var moreWrap = root.querySelector('[data-ppl-more-wrap]');
+    var moreBtn = root.querySelector('[data-ppl-more-btn]');
+    var catSel = root.querySelector('[data-ppl-cat-filter]');
+    var sortSel = root.querySelector('[data-ppl-sort]');
+    var formatTabs = root.querySelector('[data-ppl-format-tabs]');
+
+    var PAGE_SIZE = 12;
+    var activeFormat = 'all';
+    var visibleLimit = PAGE_SIZE;
+
+    var params = new URLSearchParams(window.location.search);
+    var urlFmt = params.get('format');
+    if (urlFmt && ['all', 'kit', 'video', 'free'].indexOf(urlFmt) !== -1) {
+      activeFormat = urlFmt;
+      formatTabs.querySelectorAll('[data-format-tab]').forEach(function (b) {
+        var on = b.getAttribute('data-format-tab') === activeFormat;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    }
+
+    function apply() {
+      var cat = catSel.value;
+      var sort = sortSel.value;
+
+      var matched = items.filter(function (el) {
+        var fOk = activeFormat === 'all' || el.getAttribute('data-format') === activeFormat;
+        var cOk = cat === 'all' || (el.getAttribute('data-cats') || '').indexOf(cat) !== -1;
+        return fOk && cOk;
+      });
+
+      matched.sort(function (a, b) {
+        if (sort === 'price-asc') return Number(a.dataset.price) - Number(b.dataset.price);
+        if (sort === 'price-desc') return Number(b.dataset.price) - Number(a.dataset.price);
+        if (sort === 'title-asc') return (a.dataset.title || '').localeCompare(b.dataset.title || '');
+        return Number(a.dataset.order) - Number(b.dataset.order);
+      });
+
+      items.forEach(function (el) { el.style.display = 'none'; });
+      matched.forEach(function (el, idx) {
+        grid.appendChild(el);
+        el.style.display = idx < visibleLimit ? '' : 'none';
+      });
+
+      countEl.textContent = matched.length + (matched.length === 1 ? ' project' : ' projects');
+      emptyEl.hidden = matched.length > 0;
+      moreWrap.hidden = matched.length <= visibleLimit;
+    }
+
+    formatTabs.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-format-tab]');
+      if (!btn) return;
+      activeFormat = btn.getAttribute('data-format-tab');
+      visibleLimit = PAGE_SIZE;
+      formatTabs.querySelectorAll('[data-format-tab]').forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      var url = new URL(window.location.href);
+      if (activeFormat === 'all') url.searchParams.delete('format');
+      else url.searchParams.set('format', activeFormat);
+      window.history.replaceState({}, '', url.toString());
+      apply();
+    });
+
+    catSel.addEventListener('change', function () { visibleLimit = PAGE_SIZE; apply(); });
+    sortSel.addEventListener('change', apply);
+    moreBtn.addEventListener('click', function () { visibleLimit += PAGE_SIZE; apply(); });
+
+    apply();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "PPL Skill Level Hub",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Browse by Skill" },
+    {
+      "type": "select",
+      "id": "default_level",
+      "label": "Default level (auto-overridden by page handle)",
+      "default": "beginner",
+      "options": [
+        { "value": "beginner", "label": "Beginner" },
+        { "value": "easy", "label": "Easy" },
+        { "value": "intermediate", "label": "Intermediate" }
+      ]
+    },
+    {
+      "type": "collection",
+      "id": "source_collection",
+      "label": "Product source collection (leave blank to use All products)"
+    }
+  ],
+  "presets": [
+    { "name": "PPL Skill Level Hub" }
+  ]
+}
+{% endschema %}

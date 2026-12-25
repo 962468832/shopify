@@ -12,224 +12,432 @@
     "slideshow": {
       "type": "slideshow",
       "blocks": {
-        "slide_1": {
+        "slide_all": {
           "type": "slide",
           "settings": {
             "image": "shopify://shop_images/petpartylab-hero-cozy-home.jpg",
             "image_overlay_opacity": 0,
-            "heading": "DIY MATCHING OUTFIT KITS FOR YOU & YOUR FUR BABY",
+            "heading": "Made by you, loved by them.",
             "heading_size": "h1",
-            "subheading": "Beginner Video Tutorials | Fits Dogs & Cats of All Sizes",
-            "button_label": "Shop Matching Kits",
-            "link": "/collections/matching-sets",
+            "subheading": "DIY kits and step-by-step video classes for pet lovers.",
+            "button_label": "Shop All Kits",
+            "link": "/collections/all-kits",
             "button_style_secondary": false,
-            "show_text_box": false,
+            "show_text_box": true,
             "box_align": "middle-left",
             "text_alignment": "left",
             "text_alignment_mobile": "left",
-            "color_scheme": "scheme-1"
+            "color_scheme": "scheme-white-semi-transparent"
+          }
+        },
+        "slide_leash": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/nb3-home-rhythm-02.jpg",
+            "image_overlay_opacity": 0,
+            "heading": "Made by you, loved by them.",
+            "heading_size": "h1",
+            "subheading": "DIY macrame dog leash & collar kits — pick your colors, braid at your own pace.",
+            "button_label": "Shop Leashes & Collars",
+            "link": "/collections/leashes-collars",
+            "button_style_secondary": false,
+            "show_text_box": true,
+            "box_align": "middle-left",
+            "text_alignment": "left",
+            "text_alignment_mobile": "left",
+            "color_scheme": "scheme-white-semi-transparent"
+          }
+        },
+        "slide_sweater": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/nb3-home-hulu-01.jpg",
+            "image_overlay_opacity": 0,
+            "heading": "Made by you, loved by them.",
+            "heading_size": "h1",
+            "subheading": "Cozy holiday & everyday crochet pet sweater kits with step-by-step video lessons.",
+            "button_label": "Shop Sweater Kits",
+            "link": "/collections/sweaters-vests",
+            "button_style_secondary": false,
+            "show_text_box": true,
+            "box_align": "middle-left",
+            "text_alignment": "left",
+            "text_alignment_mobile": "left",
+            "color_scheme": "scheme-white-semi-transparent"
           }
         }
       },
       "block_order": [
-        "slide_1"
+        "slide_all",
+        "slide_leash",
+        "slide_sweater"
       ],
       "custom_css": [
-        ".slideshow__text.banner__box {max-width: 50rem; background: transparent; padding-left: 3rem;}",
-        ".banner__heading {font-weight: 800; line-height: 1.12; color: #1e2081;}",
-        ".banner__text {color: #1e2081; margin-top: 1rem;}",
+        ".slideshow__text.banner__box {max-width: 54rem; background: rgba(250, 248, 243, 0.9); border-radius: 16px; padding: 3rem 3.4rem;}",
+        ".banner__heading {font-family: 'Lora', Georgia, serif; font-weight: 600; line-height: 1.15; color: #3a281a;}",
+        ".banner__text {color: #3e3830; margin-top: 1rem;}",
         ".banner__buttons {margin-top: 1.8rem;}",
-        ".banner__buttons .button {background: #f94c07; color: #fff; font-weight: 600;}"
+        ".banner__buttons .button {background: #1f4430; color: #fff; border-radius: 999px; font-weight: 600;}"
       ],
       "settings": {
         "layout": "full_bleed",
         "slide_height": "adapt_image",
-        "slider_visual": "counter",
-        "auto_rotate": false,
+        "slider_visual": "dots",
+        "auto_rotate": true,
         "change_slides_speed": 5,
         "image_behavior": "none",
         "show_text_below": true,
-        "accessibility_info": ""
+        "accessibility_info": "PetPartyLab DIY Kits Hero Slideshow"
       }
     },
-    "featured_collection_new": {
-      "type": "featured-collection",
-      "settings": {
-        "collection": "new-arrivals",
-        "products_to_show": 8,
-        "title": "New Arrivals",
-        "heading_size": "h2",
-        "description": "",
-        "show_description": false,
-        "description_style": "body",
-        "columns_desktop": 4,
-        "enable_desktop_slider": false,
-        "full_width": false,
-        "show_view_all": true,
-        "view_all_style": "link",
-        "color_scheme": "scheme-5",
-        "image_ratio": "adapt",
-        "image_shape": "default",
-        "show_secondary_image": false,
-        "show_vendor": false,
-        "show_rating": true,
-        "quick_add": "none",
-        "columns_mobile": "2",
-        "swipe_on_mobile": false,
-        "padding_top": 12,
-        "padding_bottom": 16
-      }
-    },
-    "video": {
-      "type": "video",
-      "settings": {
-        "heading": "Video",
-        "heading_size": "h2",
-        "enable_video_looping": false,
-        "video_url": "https://www.youtube.com/watch?v=ku3ldKOfSOE",
-        "vimeo_embed_url": "",
-        "cover_image": "shopify://shop_images/petpartylab-brandfilm-cover.jpg",
-        "description": "Pet Party Lab brand film: a pet parent and her dog wearing matching handmade crochet knitwear, made stitch by stitch",
-        "full_width": false,
-        "color_scheme": "scheme-1",
-        "padding_top": 12,
-        "padding_bottom": 0
-      }
-    },
-    "image_with_text": {
-      "type": "image-with-text",
+    "trust_bar": {
+      "type": "ppl-trust-bar",
       "blocks": {
-        "heading": {
-          "type": "heading",
+        "t1": {
+          "type": "item",
           "settings": {
-            "heading": "Our Story",
-            "heading_size": "h1"
+            "icon": "yarn",
+            "text": "Materials included"
           }
         },
-        "text": {
-          "type": "text",
+        "t2": {
+          "type": "item",
           "settings": {
-            "text": "<p>Every pet is a unique and irreplaceable family member, worthy of our wholehearted love and care.<br/>At petpartylab, every stitch is filled with the deep love between you and your beloved pet.<br/>At petpartylab, we can slow down and quietly cherish the warmest companionship with each other.</p>",
-            "text_style": "body"
+            "icon": "video",
+            "text": "Step-by-step videos"
           }
         },
-        "button": {
-          "type": "button",
+        "t3": {
+          "type": "item",
           "settings": {
-            "button_label": "Learn More",
-            "button_link": "shopify://pages/about-us",
-            "button_style_secondary": false
+            "icon": "layers",
+            "text": "Long-term video access"
           }
         }
       },
       "block_order": [
-        "heading",
-        "text",
-        "button"
+        "t1",
+        "t2",
+        "t3"
       ],
+      "settings": {}
+    },
+    "shop_by_kits": {
+      "type": "ppl-shop-by-kits",
+      "blocks": {
+        "kit_leash": {
+          "type": "kit_card",
+          "settings": {
+            "title": "Leash & Collar Kit",
+            "price_text": "From $19.99",
+            "link": "/collections/leashes-collars",
+            "image": "shopify://shop_images/nb3-home-rhythm-02.jpg",
+            "swatch_1": "#7B8E64",
+            "swatch_2": "#D8C5A5",
+            "swatch_3": "#D97246",
+            "swatch_4": "#263B6A",
+            "more_colors_count": 6
+          }
+        },
+        "kit_scarf": {
+          "type": "kit_card",
+          "settings": {
+            "title": "Crochet Scarf & Bandana Kit",
+            "price_text": "From $13.99",
+            "link": "/collections/scarves-bandanas",
+            "image": "shopify://shop_images/nb3-home-candy-life-04.jpg",
+            "swatch_1": "#7B8E64",
+            "swatch_2": "#E49DA3",
+            "swatch_3": "#E8BE4A",
+            "swatch_4": "#6B96B8",
+            "more_colors_count": 6
+          }
+        },
+        "kit_sweater": {
+          "type": "kit_card",
+          "settings": {
+            "title": "Pet Sweater Kit",
+            "price_text": "From $39.99",
+            "link": "/collections/sweaters-vests",
+            "image": "shopify://shop_images/nb3-home-hulu-01.jpg",
+            "swatch_1": "#2E593F",
+            "swatch_2": "#B53838",
+            "swatch_3": "#D8C5A5",
+            "swatch_4": "#8B5A3C",
+            "more_colors_count": 6
+          }
+        },
+        "kit_matching": {
+          "type": "kit_card",
+          "settings": {
+            "title": "Matching Kit",
+            "price_text": "From $49.99",
+            "link": "/collections/matching-sets",
+            "image": "shopify://shop_images/nb3-home-rhythm-01.jpg",
+            "swatch_1": "#263B6A",
+            "swatch_2": "#D97246",
+            "swatch_3": "#7B8E64",
+            "swatch_4": "#F4F1E8",
+            "more_colors_count": 6
+          }
+        }
+      },
+      "block_order": [
+        "kit_leash",
+        "kit_scarf",
+        "kit_sweater",
+        "kit_matching"
+      ],
+      "settings": {
+        "heading": "Shop by Kits",
+        "view_all_label": "View All Kits",
+        "view_all_link": "/collections/all-kits"
+      }
+    },
+    "how_it_works": {
+      "type": "ppl-how-it-works",
+      "blocks": {
+        "step_1": {
+          "type": "step",
+          "settings": {
+            "image": "shopify://shop_images/nb3-home-rhythm-04.jpg",
+            "title": "Pick Your Kit",
+            "text": "Choose your favorite design and colors. We'll send you the materials to get started."
+          }
+        },
+        "step_2": {
+          "type": "step",
+          "settings": {
+            "image": "shopify://shop_images/petpartylab-brandfilm-cover.jpg",
+            "title": "Follow the Video",
+            "text": "Learn at your own pace with step-by-step video tutorials and long-term access."
+          }
+        },
+        "step_3": {
+          "type": "step",
+          "settings": {
+            "image": "shopify://shop_images/nb3-home-rhythm-03.jpg",
+            "title": "Show It Off",
+            "text": "See your pet wear something made by you. Share your creation with us! @Petpartylab.official",
+            "hashtag": "#MadeWithPetPartyLab"
+          }
+        }
+      },
+      "block_order": [
+        "step_1",
+        "step_2",
+        "step_3"
+      ],
+      "settings": {
+        "eyebrow": "HOW IT WORKS",
+        "heading": "How It Works",
+        "subheading": "Everything you need to make something handmade for your pet, step by step."
+      }
+    },
+    "beginner_promo_strip": {
+      "type": "ppl-promo-strip",
+      "settings": {
+        "text": "New to crochet?",
+        "cta_label": "Explore our free tutorials",
+        "cta_link": "/pages/tutorials?tab=mini",
+        "tone": "cream",
+        "button_style": "yellow",
+        "centered": true
+      }
+    },
+    "skill_levels": {
+      "type": "ppl-skill-levels",
+      "blocks": {
+        "lvl_beginner": {
+          "type": "level",
+          "settings": {
+            "image": "shopify://shop_images/nb3-home-candy-life-03.jpg",
+            "dots": 1,
+            "title": "Beginner",
+            "description": "Never picked up a hook or tied a knot? Start here.",
+            "cta_label": "Explore",
+            "link": "/pages/beginner-projects"
+          }
+        },
+        "lvl_easy": {
+          "type": "level",
+          "settings": {
+            "image": "shopify://shop_images/nb3-home-clash-glow-02.jpg",
+            "dots": 2,
+            "title": "Easy",
+            "description": "Know the basics? Build your skills with simple projects.",
+            "cta_label": "Explore",
+            "link": "/pages/easy-projects"
+          }
+        },
+        "lvl_intermediate": {
+          "type": "level",
+          "settings": {
+            "image": "shopify://shop_images/nb3-home-hulu-04.jpg",
+            "dots": 3,
+            "title": "Intermediate",
+            "description": "Explore more detailed designs and new techniques.",
+            "cta_label": "Explore",
+            "link": "/pages/intermediate-projects"
+          }
+        }
+      },
+      "block_order": [
+        "lvl_beginner",
+        "lvl_easy",
+        "lvl_intermediate"
+      ],
+      "settings": {
+        "heading": "Browse by Skill Level",
+        "subheading": "Find a project that feels right for you.",
+        "show_images": true
+      }
+    },
+    "video_classes_banner": {
+      "type": "ppl-video-classes-banner",
+      "settings": {
+        "image": "shopify://shop_images/nb3-home-hand-in-hand-02.jpg",
+        "eyebrow": "VIDEO CLASSES",
+        "heading": "Already have your own materials?",
+        "subheading": "Buy just the video class and learn at your own pace.",
+        "bullet_1": "Step-by-step guidance",
+        "bullet_2": "Long-term video access",
+        "bullet_3": "Digital only — no materials shipped",
+        "cta_label": "Explore Video Classes",
+        "cta_link": "/collections/video-classes"
+      }
+    },
+    "ugc_reels": {
+      "type": "ppl-ugc-reels",
+      "blocks": {
+        "reel_1": {
+          "type": "reel",
+          "settings": {
+            "cover_image": "shopify://shop_images/nb3-home-candy-life-04.jpg",
+            "caption": "Scarf Making Process",
+            "cta_label": "Shop the Kit",
+            "cta_link": "/collections/scarves-bandanas"
+          }
+        },
+        "reel_2": {
+          "type": "reel",
+          "settings": {
+            "cover_image": "shopify://shop_images/nb3-home-rhythm-02.jpg",
+            "caption": "Macrame Leash Braiding",
+            "cta_label": "Shop the Kit",
+            "cta_link": "/collections/leashes-collars"
+          }
+        },
+        "reel_3": {
+          "type": "reel",
+          "settings": {
+            "cover_image": "shopify://shop_images/nb3-home-hulu-01.jpg",
+            "caption": "Dog Sweater Crochet",
+            "cta_label": "Shop the Kit",
+            "cta_link": "/collections/sweaters-vests"
+          }
+        },
+        "reel_4": {
+          "type": "reel",
+          "settings": {
+            "cover_image": "shopify://shop_images/nb3-home-rhythm-01.jpg",
+            "caption": "Pets Wearing Their Kits",
+            "cta_label": "Shop the Kit",
+            "cta_link": "/collections/matching-sets"
+          }
+        }
+      },
+      "block_order": [
+        "reel_1",
+        "reel_2",
+        "reel_3",
+        "reel_4"
+      ],
+      "settings": {
+        "hide_section": true,
+        "eyebrow": "#MADEWITHPETPARTYLAB",
+        "heading": "See What You Can Make",
+        "subheading": "Real people. Real pets. Handmade with love."
+      }
+    },
+    "home_faq": {
+      "type": "ppl-home-faq",
+      "blocks": {
+        "faq_1": {
+          "type": "faq",
+          "settings": {
+            "question": "Is this a DIY kit or a finished product?",
+            "answer": "<p>We sell DIY kits so you can create something special for your pet with your own hands. Each kit includes materials and step-by-step video tutorials to guide you through the project.</p>"
+          }
+        },
+        "faq_2": {
+          "type": "faq",
+          "settings": {
+            "question": "Can I make this with no experience?",
+            "answer": "<p>Absolutely! Our Beginner projects are designed for first-time makers. Follow our step-by-step videos at your own pace, and pause or replay whenever you need.</p>"
+          }
+        },
+        "faq_3": {
+          "type": "faq",
+          "settings": {
+            "question": "What if I get stuck?",
+            "answer": "<p>Don’t worry, we’re here to help! If you get stuck at any step, simply send us a photo or a short video of your work, along with the lesson you’re following. We’ll help you figure out what went wrong and guide you through the next step.</p>"
+          }
+        },
+        "faq_4": {
+          "type": "faq",
+          "settings": {
+            "question": "What's included in each kit?",
+            "answer": "<p>Each kit includes the materials for your chosen project and access to the full video tutorial. Tools and accessories may vary by project. Please check the product page for the complete list.</p>"
+          }
+        },
+        "faq_5": {
+          "type": "faq",
+          "settings": {
+            "question": "Can I purchase the video tutorial separately?",
+            "answer": "<p>Yes! If you already have your own materials, you can purchase the video class separately. Video-only purchases are digital and do not include physical materials.</p>"
+          }
+        },
+        "faq_6": {
+          "type": "faq",
+          "settings": {
+            "question": "How long can I access the video tutorials?",
+            "answer": "<p>Both DIY kits and individual video classes include long-term access to the tutorials, so you can revisit each lesson and learn at your own pace.</p>"
+          }
+        },
+        "faq_7": {
+          "type": "faq",
+          "settings": {
+            "question": "How do I choose the right size for my pet?",
+            "answer": "<p>Measure your pet and refer to the size guide on each product page. Sizing may vary by design, so we recommend checking the measurements before ordering.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "faq_1",
+        "faq_2",
+        "faq_3",
+        "faq_4",
+        "faq_5",
+        "faq_6",
+        "faq_7"
+      ],
+      "settings": {
+        "heading": "Frequently Asked Questions",
+        "open_first": true,
+        "view_all_label": "View All FAQs",
+        "view_all_link": "/pages/faq"
+      }
+    },
+    "story_teaser": {
+      "type": "ppl-story-teaser",
       "settings": {
         "image": "shopify://shop_images/ppl-home-why-choose-petpartylab.jpg",
-        "height": "medium",
-        "desktop_image_width": "medium",
-        "layout": "image_first",
-        "image_behavior": "none",
-        "content_layout": "no-overlap",
-        "desktop_content_position": "top",
-        "desktop_content_alignment": "left",
-        "mobile_content_alignment": "left",
-        "section_color_scheme": "scheme-ba30d4ad-a15b-4c4f-8228-07de4543e544",
-        "color_scheme": "scheme-ba30d4ad-a15b-4c4f-8228-07de4543e544",
-        "padding_top": 0,
-        "padding_bottom": 0
-      }
-    },
-    "featured_collection_travel": {
-      "type": "featured-collection",
-      "settings": {
-        "collection": "accessory-sets-leash",
-        "products_to_show": 3,
-        "title": "Pet Travel Gear",
-        "heading_size": "h2",
-        "description": "",
-        "show_description": false,
-        "description_style": "body",
-        "columns_desktop": 3,
-        "enable_desktop_slider": false,
-        "full_width": false,
-        "show_view_all": true,
-        "view_all_style": "solid",
-        "color_scheme": "scheme-1",
-        "image_ratio": "adapt",
-        "image_shape": "default",
-        "show_secondary_image": false,
-        "show_vendor": false,
-        "show_rating": true,
-        "quick_add": "none",
-        "columns_mobile": "2",
-        "swipe_on_mobile": false,
-        "padding_top": 16,
-        "padding_bottom": 16
-      }
-    },
-    "collection_list": {
-      "type": "collection-list",
-      "blocks": {
-        "c1": {
-          "type": "featured_collection",
-          "settings": {
-            "collection": "matching-sets"
-          }
-        },
-        "c2": {
-          "type": "featured_collection",
-          "settings": {
-            "collection": "pet-parent-outfits"
-          }
-        },
-        "c3": {
-          "type": "featured_collection",
-          "settings": {
-            "collection": "sweater-sets"
-          }
-        },
-        "c4": {
-          "type": "featured_collection",
-          "settings": {
-            "collection": "beginner-friendly"
-          }
-        },
-        "c5": {
-          "type": "featured_collection",
-          "settings": {
-            "collection": "intermediate"
-          }
-        },
-        "c6": {
-          "type": "featured_collection",
-          "settings": {
-            "collection": "advanced-custom"
-          }
-        }
-      },
-      "block_order": [
-        "c1",
-        "c2",
-        "c3",
-        "c4",
-        "c5",
-        "c6"
-      ],
-      "settings": {
-        "title": "Shop by Collection",
-        "heading_size": "h2",
-        "image_ratio": "square",
-        "columns_desktop": 3,
-        "color_scheme": "scheme-1",
-        "show_view_all": false,
-        "columns_mobile": "2",
-        "swipe_on_mobile": false,
-        "padding_top": 12,
-        "padding_bottom": 12
+        "eyebrow": "OUR STORY",
+        "heading": "It started with a little white dog.",
+        "body": "<p>Every pet is an irreplaceable family member. At PetPartyLab, every stitch slows life down so you can craft something filled with warmth and companionship.</p>",
+        "cta_label": "Discover Our Story",
+        "cta_link": "/pages/about-us"
       }
     },
     "newsletter": {
@@ -238,14 +446,14 @@
         "heading": {
           "type": "heading",
           "settings": {
-            "heading": "Subscribe to Our Emails",
+            "heading": "Join the Craft Club",
             "heading_size": "h2"
           }
         },
         "paragraph": {
           "type": "paragraph",
           "settings": {
-            "text": "<p>Be the first to know about new collections and exclusive offers.</p>"
+            "text": "<p>Get free tutorials, new DIY projects and exclusive offers straight to your inbox.</p>"
           }
         },
         "email_form": {
@@ -261,166 +469,22 @@
       "settings": {
         "color_scheme": "scheme-e84faeb7-2150-41b4-811b-c29c52568f74",
         "full_width": true,
-        "padding_top": 40,
-        "padding_bottom": 52
+        "padding_top": 48,
+        "padding_bottom": 56
       }
-    },
-    "rich_text": {
-      "type": "rich-text",
-      "blocks": {
-        "text": {
-          "type": "text",
-          "settings": {
-            "text": "<p>FOLLOW US</p>"
-          }
-        },
-        "heading": {
-          "type": "heading",
-          "settings": {
-            "heading": "@petpartylab",
-            "heading_size": "h1"
-          }
-        }
-      },
-      "block_order": [
-        "text",
-        "heading"
-      ],
-      "settings": {
-        "desktop_content_position": "center",
-        "content_alignment": "center",
-        "color_scheme": "scheme-1",
-        "full_width": true,
-        "padding_top": 36,
-        "padding_bottom": 4
-      }
-    },
-    "social_carousel": {
-      "type": "mojioo-social",
-      "blocks": {
-        "social-0": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/nb3-home-clash-glow-01.jpg",
-            "link": "/products/clash-glow-parent-vest",
-            "alt": "Clash Glow handmade crochet matching vest worn by pet parent"
-          }
-        },
-        "social-1": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/nb3-home-hulu-01.jpg",
-            "link": "/products/hulu-blessings-pet",
-            "alt": "Hulu Blessings crochet dog sweater DIY kit lookbook"
-          }
-        },
-        "social-2": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/nb3-home-clash-glow-02.jpg",
-            "link": "/products/clash-glow-parent-vest",
-            "alt": "Clash Glow crochet vest colorblock knit texture detail"
-          }
-        },
-        "social-3": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/nb3-home-hand-in-hand-01.jpg",
-            "link": "/products/hand-in-hand-pet",
-            "alt": "Hand in Hand matching crochet dog sweater by PetPartyLab"
-          }
-        },
-        "social-4": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/nb3-home-candy-life-04.jpg",
-            "link": "/products/candy-life-pet",
-            "alt": "Candy Life colorful crochet pet vest on small dog"
-          }
-        },
-        "social-5": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/nb3-home-hulu-04.jpg",
-            "link": "/products/hulu-blessings-pet",
-            "alt": "Hulu Blessings handmade knitted dog sweater close-up"
-          }
-        },
-        "social-6": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/nb3-home-candy-life-03.jpg",
-            "link": "/products/candy-life-pet",
-            "alt": "Candy Life beginner-friendly pet crochet vest outfit"
-          }
-        },
-        "social-7": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/nb3-home-rhythm-01.jpg",
-            "link": "/products/rhythm",
-            "alt": "Rhythm matching dog and owner crochet sweater kit"
-          }
-        },
-        "social-8": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/nb3-home-rhythm-02.jpg",
-            "link": "/products/rhythm-pet",
-            "alt": "Rhythm crochet dog sweater worn outdoors on a walk"
-          }
-        },
-        "social-9": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/nb3-home-rhythm-03.jpg",
-            "link": "/products/rhythm",
-            "alt": "Rhythm pet parent bucket hat and dog sweater matching set"
-          }
-        },
-        "social-10": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/nb3-home-rhythm-04.jpg",
-            "link": "/products/rhythm",
-            "alt": "Rhythm handmade crochet yarn stitch pattern close-up"
-          }
-        },
-        "social-11": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/nb3-home-hand-in-hand-02.jpg",
-            "link": "/products/hand-in-hand",
-            "alt": "Hand in Hand matching phone pouch and dog sweater crochet kit"
-          }
-        }
-      },
-      "block_order": [
-        "social-0",
-        "social-1",
-        "social-2",
-        "social-3",
-        "social-4",
-        "social-5",
-        "social-6",
-        "social-7",
-        "social-8",
-        "social-9",
-        "social-10",
-        "social-11"
-      ],
-      "settings": {}
     }
   },
   "order": [
     "slideshow",
-    "featured_collection_new",
-    "video",
-    "image_with_text",
-    "featured_collection_travel",
-    "collection_list",
-    "newsletter",
-    "rich_text",
-    "social_carousel"
+    "trust_bar",
+    "shop_by_kits",
+    "how_it_works",
+    "beginner_promo_strip",
+    "skill_levels",
+    "video_classes_banner",
+    "ugc_reels",
+    "home_faq",
+    "story_teaser",
+    "newsletter"
   ]
 }

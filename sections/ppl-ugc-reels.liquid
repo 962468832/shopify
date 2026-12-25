@@ -1,0 +1,163 @@
+{% comment %}
+  PetPartyLab v2 — "See What You Can Make" 9:16 Social Reels / Future Community UGC Section
+  Includes a one-click Theme Editor hide_section switch per Feishu note ("先做，后期开 / 暂时没有用户素材可以隐藏")
+{% endcomment %}
+{%- unless section.settings.hide_section -%}
+  <section class="ppl-sec ppl-sec--cream" id="PplReels-{{ section.id }}">
+    <div class="page-width">
+      <div class="ppl-sec__head">
+        <div>
+          {%- if section.settings.eyebrow != blank -%}
+            <p class="ppl-sec__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+          {%- endif -%}
+          <h2 class="ppl-sec__title">{{ section.settings.heading | escape }}</h2>
+          {%- if section.settings.subheading != blank -%}
+            <p class="ppl-sec__sub">{{ section.settings.subheading | escape }}</p>
+          {%- endif -%}
+        </div>
+      </div>
+
+      <div class="ppl-grid-4">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign prod = block.settings.product
+            assign kit_url = block.settings.cta_link
+            if kit_url == blank and prod != blank
+              assign kit_url = prod.url
+            endif
+            assign kit_url = kit_url | default: '/collections/all-kits'
+
+            assign cover = block.settings.cover_image
+            if cover == blank and prod != blank and prod.featured_media
+              assign cover = prod.featured_media
+            endif
+
+            assign mp4_url = ''
+            if block.settings.hosted_video != blank
+              for src in block.settings.hosted_video.sources
+                if src.mime_type == 'video/mp4'
+                  assign mp4_url = src.url
+                  break
+                endif
+              endfor
+            endif
+          -%}
+          <article class="ppl-reel-card" {{ block.shopify_attributes }}>
+            <div class="ppl-reel-card__frame">
+              {%- if cover != blank -%}
+                <img src="{{ cover | image_url: width: 640 }}" alt="{{ block.settings.caption | escape }}" loading="lazy">
+              {%- else -%}
+                {{ 'product-2' | placeholder_svg_tag: 'placeholder-svg' }}
+              {%- endif -%}
+              <button
+                type="button"
+                class="ppl-reel-card__play"
+                data-ppl-reel-play
+                data-video-url="{{ block.settings.video_url | escape }}"
+                data-mp4-url="{{ mp4_url | escape }}"
+                aria-label="Play {{ block.settings.caption | escape }}"
+              >▶</button>
+              {%- if block.settings.caption != blank -%}
+                <span class="ppl-reel-card__caption">{{ block.settings.caption | escape }}</span>
+              {%- endif -%}
+            </div>
+            <a class="ppl-reel-card__cta" href="{{ kit_url }}">
+              {{ block.settings.cta_label | default: 'Shop the Kit' | escape }} →
+            </a>
+          </article>
+        {%- endfor -%}
+      </div>
+    </div>
+  </section>
+
+  <div class="ppl-video-modal" id="PplReelModal-{{ section.id }}" role="dialog" aria-modal="true" aria-label="Video preview">
+    <div class="ppl-video-modal__box is-portrait">
+      <button type="button" class="ppl-video-modal__close" data-ppl-reel-close aria-label="Close video">&times;</button>
+      <div class="ppl-video-modal__stage" data-ppl-reel-stage></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var root = document.getElementById('PplReels-{{ section.id }}');
+      var modal = document.getElementById('PplReelModal-{{ section.id }}');
+      if (!root || !modal) return;
+      var stage = modal.querySelector('[data-ppl-reel-stage]');
+
+      function toEmbed(url) {
+        if (!url) return '';
+        var yt = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+        if (yt) return 'https://www.youtube.com/embed/' + yt[1] + '?autoplay=1&rel=0';
+        var vm = url.match(/vimeo\.com\/(\d+)(?:\/([a-zA-Z0-9]+))?/);
+        if (vm) return 'https://player.vimeo.com/video/' + vm[1] + (vm[2] ? '?h=' + vm[2] + '&autoplay=1' : '?autoplay=1');
+        return url;
+      }
+
+      function closeModal() {
+        modal.classList.remove('is-open');
+        stage.innerHTML = '';
+        document.body.style.overflow = '';
+      }
+
+      root.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-ppl-reel-play]');
+        if (!btn) return;
+        var mp4 = btn.getAttribute('data-mp4-url');
+        var vurl = btn.getAttribute('data-video-url');
+        if (mp4) {
+          stage.innerHTML = '<video src="' + mp4 + '" controls autoplay playsinline></video>';
+        } else if (vurl) {
+          stage.innerHTML = '<iframe src="' + toEmbed(vurl) + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+        } else {
+          return;
+        }
+        modal.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+      });
+
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal || e.target.closest('[data-ppl-reel-close]')) closeModal();
+      });
+    })();
+  </script>
+{%- endunless -%}
+
+{% schema %}
+{
+  "name": "PPL See What You Can Make",
+  "tag": "section",
+  "max_blocks": 8,
+  "settings": [
+    { "type": "checkbox", "id": "hide_section", "label": "Hide this section until UGC videos are ready", "default": true },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "#MADEWITHPETPARTYLAB" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "See What You Can Make" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Real people. Real pets. Handmade with love." }
+  ],
+  "blocks": [
+    {
+      "type": "reel",
+      "name": "9:16 Video card",
+      "settings": [
+        { "type": "image_picker", "id": "cover_image", "label": "9:16 Cover image" },
+        { "type": "video", "id": "hosted_video", "label": "Shopify hosted video (preferred)" },
+        { "type": "url", "id": "video_url", "label": "Or YouTube Shorts / Vimeo URL" },
+        { "type": "text", "id": "caption", "label": "Video label", "default": "Scarf Crochet Process" },
+        { "type": "product", "id": "product", "label": "Linked kit product" },
+        { "type": "text", "id": "cta_label", "label": "CTA label", "default": "Shop the Kit" },
+        { "type": "url", "id": "cta_link", "label": "Custom CTA link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "PPL See What You Can Make",
+      "blocks": [
+        { "type": "reel", "settings": { "caption": "Crochet Scarf Making", "cta_link": "/collections/scarves-bandanas" } },
+        { "type": "reel", "settings": { "caption": "Macrame Leash Braiding", "cta_link": "/collections/leashes-collars" } },
+        { "type": "reel", "settings": { "caption": "Dog Sweater Crochet", "cta_link": "/collections/sweaters-vests" } },
+        { "type": "reel", "settings": { "caption": "Pets Wearing Their Kits", "cta_link": "/collections/matching-sets" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

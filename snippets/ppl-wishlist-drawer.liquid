@@ -1,0 +1,19 @@
+{% comment %}
+  PetPartyLab Lightweight Local Wishlist Slide-Over Drawer
+  Synced via assets/ppl-wishlist.js (localStorage + window.PPLWishlist third-party hook)
+{% endcomment %}
+<div class="ppl-wl-overlay" data-ppl-wishlist-overlay></div>
+<aside
+  class="ppl-wl-drawer"
+  data-ppl-wishlist-drawer
+  role="dialog"
+  aria-modal="true"
+  aria-label="Saved Wishlist"
+  aria-hidden="true"
+>
+  <div class="ppl-wl-drawer__head">
+    <h2 class="ppl-wl-drawer__title">Saved Wishlist</h2>
+    <button type="button" class="ppl-wl-drawer__close" data-ppl-wishlist-close aria-label="Close wishlist">&times;</button>
+  </div>
+  <div class="ppl-wl-drawer__body" data-ppl-wishlist-body></div>
+</aside>

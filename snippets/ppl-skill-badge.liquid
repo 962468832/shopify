@@ -1,0 +1,70 @@
+{% comment %}
+  Renders skill level dots + label from a product or article's tags.
+  Accepts:
+  - tags: {Array} product.tags or article.tags
+  - style: 'badge' | 'inline' (default: 'badge')
+  - fallback_level: optional string ('beginner' | 'easy' | 'intermediate')
+{% endcomment %}
+{%- liquid
+  assign lvl_key = ''
+  assign lvl_label = ''
+  assign lvl_dots = 0
+
+  for t in tags
+    assign tl = t | downcase | strip
+    if tl == 'level:beginner' or tl == 'beginner' or tl == 'beginner-friendly'
+      assign lvl_key = 'beginner'
+      assign lvl_label = 'Beginner'
+      assign lvl_dots = 1
+      break
+    elsif tl == 'level:easy' or tl == 'easy' or tl == 'beginner+' or tl == 'beginner plus'
+      assign lvl_key = 'easy'
+      assign lvl_label = 'Easy'
+      assign lvl_dots = 2
+      break
+    elsif tl == 'level:intermediate' or tl == 'intermediate' or tl == 'advanced'
+      assign lvl_key = 'intermediate'
+      assign lvl_label = 'Intermediate'
+      assign lvl_dots = 3
+      break
+    endif
+  endfor
+
+  if lvl_key == '' and fallback_level != blank
+    assign fb = fallback_level | downcase | strip
+    if fb == 'beginner'
+      assign lvl_key = 'beginner'
+      assign lvl_label = 'Beginner'
+      assign lvl_dots = 1
+    elsif fb == 'easy'
+      assign lvl_key = 'easy'
+      assign lvl_label = 'Easy'
+      assign lvl_dots = 2
+    elsif fb == 'intermediate'
+      assign lvl_key = 'intermediate'
+      assign lvl_label = 'Intermediate'
+      assign lvl_dots = 3
+    endif
+  endif
+-%}
+{%- if lvl_dots > 0 -%}
+  {%- if style == 'inline' -%}
+    <span class="ppl-skill-inline" data-level="{{ lvl_key }}">
+      <span class="ppl-dots" aria-hidden="true">
+        <span class="ppl-dot{% if lvl_dots >= 1 %} is-filled{% endif %}"></span>
+        <span class="ppl-dot{% if lvl_dots >= 2 %} is-filled{% endif %}"></span>
+        <span class="ppl-dot{% if lvl_dots >= 3 %} is-filled{% endif %}"></span>
+      </span>
+      <span>{{ lvl_label }}</span>
+    </span>
+  {%- else -%}
+    <span class="ppl-badge-pill" data-level="{{ lvl_key }}">
+      <span class="ppl-dots" aria-hidden="true">
+        <span class="ppl-dot{% if lvl_dots >= 1 %} is-filled{% endif %}"></span>
+        <span class="ppl-dot{% if lvl_dots >= 2 %} is-filled{% endif %}"></span>
+        <span class="ppl-dot{% if lvl_dots >= 3 %} is-filled{% endif %}"></span>
+      </span>
+      <span>{{ lvl_label }}</span>
+    </span>
+  {%- endif -%}
+{%- endif -%}

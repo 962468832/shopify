@@ -1,0 +1,189 @@
+{% comment %}
+  PetPartyLab Storefront v2 Product Card
+  Matches Feishu wireframes:
+  - Hover swaps primary finished-item photo to media[1] flat-lay materials kit photo
+  - Top-left: Skill Level badge (●○○ Beginner / ●●○ Easy / ●●● Intermediate) or ▶ FIRST LESSON FREE for Video Only
+  - Top-right: Wishlist ♡ button (localStorage + third-party adapter hook)
+  - Title + Price ("From $XX.XX" when variants vary)
+  - Format line: "✓ DIY Kit + Video Course" or "▷ Video Course Only" + "✓ Long-term Access"
+  - Swatch dots row (up to 4 dots + "+N")
+{% endcomment %}
+{%- if card_product and card_product != empty -%}
+  {%- liquid
+    assign is_video_only = false
+    if card_product.type == 'Video Tutorial'
+      assign is_video_only = true
+    endif
+    for t in card_product.tags
+      assign tl = t | downcase | strip
+      if tl == 'format:video-only' or tl == 'video-tutorial' or tl == 'digital-only'
+        assign is_video_only = true
+      endif
+    endfor
+    if card_product.selected_or_first_available_variant.requires_shipping == false
+      assign is_video_only = true
+    endif
+
+    assign color_values = ''
+    for opt in card_product.options_with_values
+      assign opt_name = opt.name | downcase
+      if opt_name contains 'color' or opt_name contains 'colour'
+        assign color_values = opt.values
+        break
+      endif
+    endfor
+
+    assign price_label = card_product.price | money
+    if card_product.price_varies
+      assign price_label = 'From ' | append: price_label
+    endif
+
+    assign img_url = ''
+    if card_product.featured_media
+      assign img_url = card_product.featured_media | image_url: width: 540
+    endif
+
+    assign show_hover = show_secondary_image
+    if show_hover == nil
+      assign show_hover = true
+    endif
+  -%}
+  <article class="ppl-card" data-product-handle="{{ card_product.handle }}">
+    <div class="ppl-card__media">
+      <a href="{{ card_product.url }}" aria-label="{{ card_product.title | escape }}">
+        {%- if card_product.featured_media -%}
+          <img
+            class="ppl-card__img-primary"
+            src="{{ card_product.featured_media | image_url: width: 640 }}"
+            srcset="
+              {{ card_product.featured_media | image_url: width: 360 }} 360w,
+              {{ card_product.featured_media | image_url: width: 540 }} 540w,
+              {{ card_product.featured_media | image_url: width: 720 }} 720w
+            "
+            sizes="(min-width: 990px) 24vw, 48vw"
+            alt="{{ card_product.featured_media.alt | default: card_product.title | escape }}"
+            loading="{% if lazy_load == false %}eager{% else %}lazy{% endif %}"
+            width="{{ card_product.featured_media.width }}"
+            height="{{ card_product.featured_media.height }}"
+          >
+          {%- if show_hover and card_product.media[1] != null -%}
+            <img
+              class="ppl-card__img-secondary"
+              src="{{ card_product.media[1] | image_url: width: 640 }}"
+              alt="{{ card_product.media[1].alt | default: card_product.title | escape }} — kit materials"
+              loading="lazy"
+              width="{{ card_product.media[1].width }}"
+              height="{{ card_product.media[1].height }}"
+            >
+          {%- endif -%}
+        {%- else -%}
+          {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+        {%- endif -%}
+      </a>
+
+      <div class="ppl-card__top-left">
+        {%- if is_video_only -%}
+          <span class="ppl-badge-pill ppl-badge-pill--video">▶ FIRST LESSON FREE</span>
+        {%- else -%}
+          {%- render 'ppl-skill-badge', tags: card_product.tags, style: 'badge' -%}
+        {%- endif -%}
+      </div>
+
+      <button
+        type="button"
+        class="ppl-wishlist-btn"
+        data-ppl-wishlist-btn
+        data-handle="{{ card_product.handle | escape }}"
+        data-title="{{ card_product.title | escape }}"
+        data-url="{{ card_product.url }}"
+        data-price="{{ price_label | escape }}"
+        data-image="{{ img_url | escape }}"
+        data-format="{% if is_video_only %}video-only{% else %}diy-kit{% endif %}"
+        aria-label="Save {{ card_product.title | escape }} to wishlist"
+        aria-pressed="false"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.8-9.5-9.1C.8 7.8 3.2 4.5 6.8 4.5c2 0 3.7 1.1 5.2 2.8 1.5-1.7 3.2-2.8 5.2-2.8 3.6 0 6 3.3 4.3 6.9-2 4.3-9.5 9.1-9.5 9.1Z"/></svg>
+      </button>
+    </div>
+
+    <div class="ppl-card__body">
+      <h3 class="ppl-card__title">
+        <a href="{{ card_product.url }}">{{ card_product.title | escape }}</a>
+      </h3>
+
+      <div class="ppl-card__price">{{ price_label }}</div>
+
+      <div class="ppl-card__format">
+        {%- if is_video_only -%}
+          <span>▷ Video Course Only</span>
+          <span>✓ Long-term Access</span>
+        {%- else -%}
+          <span>✓ DIY Kit + Video Course</span>
+        {%- endif -%}
+      </div>
+
+      {%- if is_video_only == false and color_values != blank and color_values.size > 0 -%}
+        <div class="ppl-card__swatches" aria-label="{{ color_values.size }} color options">
+          {%- for val in color_values limit: 4 -%}
+            {%- liquid
+              assign vn = val | downcase
+              assign hex = '#C9B99B'
+              if vn contains 'ivory' or vn contains 'white' or vn contains 'cream'
+                assign hex = '#F4F1E8'
+              elsif vn contains 'sand' or vn contains 'beige' or vn contains 'jute' or vn contains 'oat'
+                assign hex = '#D8C5A5'
+              elsif vn contains 'olive' or vn contains 'sage' or vn contains 'avocado'
+                assign hex = '#7B8E64'
+              elsif vn contains 'forest' or vn contains 'emerald' or vn contains 'green'
+                assign hex = '#2E593F'
+              elsif vn contains 'yellow' or vn contains 'lemon' or vn contains 'gold' or vn contains 'butter' or vn contains 'mustard'
+                assign hex = '#E8BE4A'
+              elsif vn contains 'orange' or vn contains 'amber' or vn contains 'coral' or vn contains 'terracotta'
+                assign hex = '#D97246'
+              elsif vn contains 'red' or vn contains 'crimson' or vn contains 'burgundy' or vn contains 'watermelon'
+                assign hex = '#B53838'
+              elsif vn contains 'pink' or vn contains 'blush' or vn contains 'rose' or vn contains 'peach'
+                assign hex = '#E49DA3'
+              elsif vn contains 'navy' or vn contains 'midnight' or vn contains 'royal'
+                assign hex = '#263B6A'
+              elsif vn contains 'blue' or vn contains 'denim' or vn contains 'glacier' or vn contains 'aqua' or vn contains 'sky'
+                assign hex = '#6B96B8'
+              elsif vn contains 'purple' or vn contains 'violet' or vn contains 'berry' or vn contains 'lavender'
+                assign hex = '#886796'
+              elsif vn contains 'brown' or vn contains 'caramel' or vn contains 'coffee'
+                assign hex = '#8B5A3C'
+              elsif vn contains 'black' or vn contains 'charcoal'
+                assign hex = '#2B2927'
+              elsif vn contains 'grey' or vn contains 'gray' or vn contains 'slate'
+                assign hex = '#8F9194'
+              endif
+            -%}
+            <span class="ppl-swatch-dot" style="background: {{ hex }};" title="{{ val | escape }}"></span>
+          {%- endfor -%}
+          {%- if color_values.size > 4 -%}
+            <span class="ppl-swatch-more">+{{ color_values.size | minus: 4 }}</span>
+          {%- endif -%}
+        </div>
+      {%- elsif is_video_only == false -%}
+        {%- comment %} Custom-color Yarn/Macrame Kits use the 22/43-color palette on PDP {% endcomment -%}
+        {%- assign is_custom_palette = false -%}
+        {%- for t in card_product.tags -%}
+          {%- assign tl = t | downcase | strip -%}
+          {%- if tl == 'craft:macrame' or tl == 'craft:crochet' or tl == 'format:diy-kit' -%}
+            {%- assign is_custom_palette = true -%}
+            {%- break -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if is_custom_palette -%}
+          <div class="ppl-card__swatches" aria-label="Custom yarn colors available">
+            <span class="ppl-swatch-dot" style="background:#7B8E64;" title="Olive Green"></span>
+            <span class="ppl-swatch-dot" style="background:#D8C5A5;" title="Sand Beige"></span>
+            <span class="ppl-swatch-dot" style="background:#D97246;" title="Amber Orange"></span>
+            <span class="ppl-swatch-dot" style="background:#263B6A;" title="Midnight Blue"></span>
+            <span class="ppl-swatch-more">+18</span>
+          </div>
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+  </article>
+{%- endif -%}

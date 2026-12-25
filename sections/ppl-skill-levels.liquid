@@ -1,0 +1,110 @@
+{% comment %}
+  PetPartyLab v2 — "Browse by Skill Level" Sage Section (matches Feishu image6-8)
+  Links directly to /pages/beginner-projects, /pages/easy-projects, /pages/intermediate-projects
+{% endcomment %}
+<section class="ppl-skill-sec">
+  <div class="page-width">
+    <div class="ppl-sec__head ppl-sec__head--center">
+      <h2 class="ppl-sec__title">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.subheading != blank -%}
+        <p class="ppl-sec__sub">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="ppl-grid-3">
+      {%- for block in section.blocks -%}
+        {%- assign dots = block.settings.dots | default: 1 -%}
+        <a
+          class="ppl-skill-card"
+          href="{{ block.settings.link | default: '/pages/beginner-projects' }}"
+          {{ block.shopify_attributes }}
+        >
+          {%- if section.settings.show_images -%}
+            <div class="ppl-skill-card__media">
+              {%- if block.settings.image != blank -%}
+                <img
+                  src="{{ block.settings.image | image_url: width: 720 }}"
+                  alt="{{ block.settings.title | escape }} crochet stitch texture"
+                  loading="lazy"
+                >
+              {%- else -%}
+                {{ 'collection-2' | placeholder_svg_tag: 'placeholder-svg' }}
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+
+          <div class="ppl-dots ppl-dots--lg" aria-label="Skill level {{ dots }} of 3">
+            <span class="ppl-dot{% if dots >= 1 %} is-filled{% endif %}"></span>
+            <span class="ppl-dot{% if dots >= 2 %} is-filled{% endif %}"></span>
+            <span class="ppl-dot{% if dots >= 3 %} is-filled{% endif %}"></span>
+          </div>
+
+          <h3 class="ppl-skill-card__title">{{ block.settings.title | escape }}</h3>
+          <p class="ppl-skill-card__desc">{{ block.settings.description | escape }}</p>
+          <span class="ppl-skill-card__cta">{{ block.settings.cta_label | default: 'Explore' | escape }} →</span>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PPL Browse by Skill Level",
+  "tag": "section",
+  "max_blocks": 3,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Browse by Skill Level" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Find a project that feels right for you." },
+    { "type": "checkbox", "id": "show_images", "label": "Show stitch texture images (uncheck for clean minimal layout)", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "level",
+      "name": "Skill tier",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Stitch / craft texture image" },
+        { "type": "range", "id": "dots", "label": "Filled dots", "min": 1, "max": 3, "step": 1, "default": 1 },
+        { "type": "text", "id": "title", "label": "Level name", "default": "Beginner" },
+        { "type": "textarea", "id": "description", "label": "Description", "default": "Never picked up a hook or tied a knot? Start here." },
+        { "type": "text", "id": "cta_label", "label": "Link text", "default": "Explore" },
+        { "type": "url", "id": "link", "label": "Destination URL" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "PPL Browse by Skill Level",
+      "blocks": [
+        {
+          "type": "level",
+          "settings": {
+            "dots": 1,
+            "title": "Beginner",
+            "description": "Never picked up a hook or tied a knot? Start here.",
+            "link": "/pages/beginner-projects"
+          }
+        },
+        {
+          "type": "level",
+          "settings": {
+            "dots": 2,
+            "title": "Easy",
+            "description": "Know the basics? Build your skills with simple projects.",
+            "link": "/pages/easy-projects"
+          }
+        },
+        {
+          "type": "level",
+          "settings": {
+            "dots": 3,
+            "title": "Intermediate",
+            "description": "Explore more detailed designs and new techniques.",
+            "link": "/pages/intermediate-projects"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

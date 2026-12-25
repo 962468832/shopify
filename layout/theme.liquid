@@ -302,10 +302,15 @@
       }
     {% endstyle %}
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Lora:ital,wght@0,500..700;1,500..600&display=swap" rel="stylesheet">
     {{ 'base.css' | asset_url | stylesheet_tag }}
     <link rel="stylesheet" href="{{ 'mojioo-custom.css' | asset_url }}">
     <link rel="stylesheet" href="{{ 'petpartylab-digital.css' | asset_url }}">
+    <link rel="stylesheet" href="{{ 'ppl-v2-theme.css' | asset_url }}">
     <link rel="stylesheet" href="{{ 'mojioo-variant-drawer.css' | asset_url }}">
+    <script src="{{ 'ppl-wishlist.js' | asset_url }}" defer></script>
     <script src="{{ 'mojioo-variant-drawer.js' | asset_url }}" defer></script>
     <script>
       /* Fallback: if the drawer script could not enhance a variant block, show native controls again */
@@ -368,6 +373,7 @@
     {%- if settings.cart_type == 'drawer' -%}
       {%- render 'cart-drawer' -%}
     {%- endif -%}
+    {%- render 'ppl-wishlist-drawer' -%}
 
     {% sections 'header-group' %}
 

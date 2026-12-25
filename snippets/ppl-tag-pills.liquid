@@ -1,0 +1,76 @@
+{% comment %}
+  Renders clickable, human-friendly tag pills for a product or article.
+  Translates structured taxonomy tags (level:*, cat:*, craft:*, format:*, pet:*, theme:*)
+  into clean English labels linked to the appropriate collection/page/search URL.
+{% endcomment %}
+{%- if tags != blank -%}
+  <div class="ppl-tag-pills" aria-label="Project tags">
+    {%- for raw_tag in tags -%}
+      {%- assign t = raw_tag | strip -%}
+      {%- assign tl = t | downcase -%}
+      {%- assign label = '' -%}
+      {%- assign href = '' -%}
+
+      {%- case tl -%}
+        {%- when 'level:beginner' -%}
+          {%- assign label = '●○○ Beginner' -%}
+          {%- assign href = '/pages/beginner-projects' -%}
+        {%- when 'level:easy' -%}
+          {%- assign label = '●●○ Easy' -%}
+          {%- assign href = '/pages/easy-projects' -%}
+        {%- when 'level:intermediate' -%}
+          {%- assign label = '●●● Intermediate' -%}
+          {%- assign href = '/pages/intermediate-projects' -%}
+        {%- when 'format:diy-kit' -%}
+          {%- assign label = 'DIY Kit + Video' -%}
+          {%- assign href = '/collections/all-kits' -%}
+        {%- when 'format:video-only' -%}
+          {%- assign label = 'Video Course Only' -%}
+          {%- assign href = '/collections/video-classes' -%}
+        {%- when 'format:free-mini' -%}
+          {%- assign label = 'Free Mini Project' -%}
+          {%- assign href = '/pages/tutorials?tab=mini' -%}
+        {%- when 'format:free-library' -%}
+          {%- assign label = 'Stitch & Knot Library' -%}
+          {%- assign href = '/pages/tutorials?tab=library' -%}
+        {%- when 'cat:leashes-collars' -%}
+          {%- assign label = 'Leashes & Collars' -%}
+          {%- assign href = '/collections/leashes-collars' -%}
+        {%- when 'cat:scarves-bandanas' -%}
+          {%- assign label = 'Scarves & Bandanas' -%}
+          {%- assign href = '/collections/scarves-bandanas' -%}
+        {%- when 'cat:sweaters-vests' -%}
+          {%- assign label = 'Sweaters & Vests' -%}
+          {%- assign href = '/collections/sweaters-vests' -%}
+        {%- when 'cat:matching-sets' -%}
+          {%- assign label = 'Matching Sets' -%}
+          {%- assign href = '/collections/matching-sets' -%}
+        {%- when 'craft:crochet' -%}
+          {%- assign label = 'Crochet' -%}
+          {%- assign href = '/search?q=crochet' -%}
+        {%- when 'craft:macrame' -%}
+          {%- assign label = 'Macrame' -%}
+          {%- assign href = '/search?q=macrame' -%}
+        {%- when 'craft:knitting' -%}
+          {%- assign label = 'Knitting' -%}
+          {%- assign href = '/search?q=knitting' -%}
+        {%- when 'pet:dog' -%}
+          {%- assign label = 'For Dogs' -%}
+          {%- assign href = '/search?q=dog' -%}
+        {%- when 'pet:cat' -%}
+          {%- assign label = 'For Cats' -%}
+          {%- assign href = '/search?q=cat' -%}
+        {%- when 'pet:human-pet' -%}
+          {%- assign label = 'Human & Pet Matching' -%}
+          {%- assign href = '/collections/matching-sets' -%}
+        {%- when 'theme:christmas' -%}
+          {%- assign label = 'Holiday & Christmas' -%}
+          {%- assign href = '/search?q=christmas' -%}
+      {%- endcase -%}
+
+      {%- if label != blank -%}
+        <a class="ppl-tag-pill" href="{{ href }}">{{ label }}</a>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+{%- endif -%}

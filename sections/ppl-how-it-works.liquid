@@ -1,0 +1,97 @@
+{% comment %}
+  PetPartyLab v2 — "How It Works" 3-step visual narrative (Feishu image3-5)
+  Includes #MadeWithPetPartyLab hashtag on Step 3
+{% endcomment %}
+<section class="ppl-sec ppl-sec--cream">
+  <div class="page-width">
+    <div class="ppl-sec__head ppl-sec__head--center">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="ppl-sec__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      <h2 class="ppl-sec__title">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.subheading != blank -%}
+        <p class="ppl-sec__sub">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="ppl-grid-3">
+      {%- for block in section.blocks -%}
+        <article class="ppl-hiw-card" {{ block.shopify_attributes }}>
+          <div class="ppl-hiw-card__media">
+            <span class="ppl-hiw-card__step">{{ forloop.index }}</span>
+            {%- if block.settings.image != blank -%}
+              <img
+                src="{{ block.settings.image | image_url: width: 720 }}"
+                alt="{{ block.settings.title | escape }}"
+                loading="lazy"
+              >
+            {%- else -%}
+              {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+            {%- endif -%}
+          </div>
+          <div class="ppl-hiw-card__body">
+            <h3 class="ppl-hiw-card__title">{{ block.settings.title | escape }}</h3>
+            <p class="ppl-hiw-card__text">{{ block.settings.text | escape }}</p>
+            {%- if block.settings.hashtag != blank -%}
+              <span class="ppl-hiw-card__hashtag">{{ block.settings.hashtag | escape }}</span>
+            {%- endif -%}
+          </div>
+        </article>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PPL How It Works",
+  "tag": "section",
+  "max_blocks": 3,
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "HOW IT WORKS" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "From Yarn to Tail Wags in 3 Simple Steps" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Everything you need arrives at your door — no guesswork, just cozy making." }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Step photo" },
+        { "type": "text", "id": "title", "label": "Step title", "default": "Pick Your Kit" },
+        { "type": "textarea", "id": "text", "label": "Step description", "default": "Choose your favorite design and colors. We'll send you the materials to get started." },
+        { "type": "text", "id": "hashtag", "label": "Optional hashtag badge" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "PPL How It Works",
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "title": "Pick Your Kit",
+            "text": "Choose your favorite design and colors. We'll send you the materials to get started."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "title": "Follow the Video",
+            "text": "Learn at your own pace with step-by-step video tutorials and long-term access."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "title": "Show It Off",
+            "text": "See your pet wear something made by you. Share your creation with us! @Petpartylab.official",
+            "hashtag": "#MadeWithPetPartyLab"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

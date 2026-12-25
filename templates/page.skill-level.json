@@ -1,0 +1,43 @@
+{
+  "sections": {
+    "skill_hub": {
+      "type": "ppl-skill-level-hub",
+      "settings": {
+        "heading": "Browse by Skill",
+        "default_level": "beginner"
+      }
+    },
+    "video_classes_strip": {
+      "type": "ppl-promo-strip",
+      "settings": {
+        "text": "Already have your own materials?",
+        "cta_label": "Explore Video Classes",
+        "cta_link": "/collections/video-classes",
+        "tone": "sage",
+        "button_style": "primary",
+        "centered": false
+      }
+    },
+    "ugc_reels": {
+      "type": "ppl-ugc-reels",
+      "blocks": {
+        "r1": { "type": "reel", "settings": { "caption": "Crochet Scarf Making", "cta_link": "/collections/scarves-bandanas" } },
+        "r2": { "type": "reel", "settings": { "caption": "Macrame Leash Braiding", "cta_link": "/collections/leashes-collars" } },
+        "r3": { "type": "reel", "settings": { "caption": "Dog Sweater Crochet", "cta_link": "/collections/sweaters-vests" } },
+        "r4": { "type": "reel", "settings": { "caption": "Pets Wearing Their Kits", "cta_link": "/collections/matching-sets" } }
+      },
+      "block_order": ["r1", "r2", "r3", "r4"],
+      "settings": {
+        "hide_section": true,
+        "eyebrow": "#MADEWITHPETPARTYLAB",
+        "heading": "See What You Can Make",
+        "subheading": "Real people. Real pets. Handmade with love."
+      }
+    }
+  },
+  "order": [
+    "skill_hub",
+    "video_classes_strip",
+    "ugc_reels"
+  ]
+}

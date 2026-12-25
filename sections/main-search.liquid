@@ -131,6 +131,17 @@
         {%- if settings.predictive_search_enabled -%}
           </predictive-search>
         {%- endif -%}
+        <div class="ppl-tag-pills" style="justify-content:center;margin-top:16px;" aria-label="Popular search tags">
+          <a class="ppl-tag-pill" href="/search?q=beginner">●○○ Beginner</a>
+          <a class="ppl-tag-pill" href="/search?q=easy">●●○ Easy</a>
+          <a class="ppl-tag-pill" href="/search?q=intermediate">●●● Intermediate</a>
+          <a class="ppl-tag-pill" href="/search?q=leash">Leashes &amp; Collars</a>
+          <a class="ppl-tag-pill" href="/search?q=scarf">Scarves &amp; Bandanas</a>
+          <a class="ppl-tag-pill" href="/search?q=sweater">Sweaters &amp; Vests</a>
+          <a class="ppl-tag-pill" href="/search?q=matching">Matching Sets</a>
+          <a class="ppl-tag-pill" href="/search?q=video">Video Classes</a>
+          <a class="ppl-tag-pill" href="/pages/tutorials?tab=mini">Free Tutorials</a>
+        </div>
       </div>
       {%- if search.performed -%}
         {%- unless section.settings.enable_filtering or section.settings.enable_sorting -%}
@@ -252,9 +263,16 @@
               data-id="{{ section.id }}"
             >
               <div class="loading-overlay gradient"></div>
+              <div class="ppl-subtabs-bar" data-ppl-search-tabs style="margin-bottom:20px;">
+                <button type="button" class="ppl-subtab is-active" data-search-tab="all">All Results</button>
+                <button type="button" class="ppl-subtab" data-search-tab="diy-kit">DIY Kits</button>
+                <button type="button" class="ppl-subtab" data-search-tab="video-only">Video Classes</button>
+                <button type="button" class="ppl-subtab" data-search-tab="tutorial">Tutorials &amp; Guides</button>
+              </div>
               <ul
                 class="grid product-grid  grid--{{ section.settings.columns_mobile }}-col-tablet-down grid--{{ section.settings.columns_desktop }}-col-desktop"
                 role="list"
+                data-ppl-search-list
               >
                 {%- assign skip_card_product_styles = false -%}
                 {%- for item in search.results -%}
@@ -263,62 +281,88 @@
                     {%- assign lazy_load = true -%}
                   {%- endif -%}
 
+                  {%- liquid
+                    assign ppl_kind = 'tutorial'
+                    if item.object_type == 'product'
+                      assign ppl_kind = 'diy-kit'
+                      if item.type == 'Video Tutorial' or item.selected_or_first_available_variant.requires_shipping == false
+                        assign ppl_kind = 'video-only'
+                      else
+                        for t in item.tags
+                          assign tl = t | downcase | strip
+                          if tl == 'format:video-only' or tl == 'video-tutorial' or tl == 'digital-only'
+                            assign ppl_kind = 'video-only'
+                            break
+                          endif
+                        endfor
+                      endif
+                    endif
+                  -%}
+
                   <li
                     class="grid__item{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+                    data-search-kind="{{ ppl_kind }}"
                     {% if settings.animations_reveal_on_scroll %}
                       data-cascade
                     {% endif %}
                   >
                     {%- case item.object_type -%}
                       {%- when 'product' -%}
-                        {%- capture product_settings -%}{%- if section.settings.product_show_vendor -%}vendor,{%- endif -%}title,price{%- endcapture -%}
-                        {% render 'card-product',
+                        {% render 'ppl-product-card',
                           card_product: item,
-                          media_aspect_ratio: section.settings.image_ratio,
-                          image_shape: section.settings.image_shape,
-                          show_secondary_image: section.settings.show_secondary_image,
-                          show_vendor: section.settings.show_vendor,
-                          show_rating: section.settings.show_rating,
-                          lazy_load: lazy_load,
-                          skip_styles: skip_card_product_styles
-                        %}
-                        {%- assign skip_card_product_styles = true -%}
-                      {%- when 'article' -%}
-                        {% render 'article-card',
-                          article: item,
-                          show_image: true,
-                          show_date: section.settings.article_show_date,
-                          show_author: section.settings.article_show_author,
-                          show_badge: true,
-                          media_aspect_ratio: 1,
+                          show_secondary_image: true,
                           lazy_load: lazy_load
                         %}
-                      {%- when 'page' -%}
-                        <div class="article-card-wrapper card-wrapper underline-links-hover">
-                          <div
-                            class="card card--card card--text ratio color-{{ settings.blog_card_color_scheme }}"
-                            style="--ratio-percent: 100%;"
-                          >
-                            <div class="card__content">
-                              <div class="card__information">
-                                <h3 class="card__heading">
-                                  <a href="{{ item.url }}" class="full-unstyled-link">
-                                    {{ item.title | truncate: 50 | escape }}
-                                  </a>
-                                </h3>
-                              </div>
-                              <div class="card__badge {{ settings.badge_position }}">
-                                <span class="badge color-{{ settings.color_schemes | first }}">
-                                  {{- 'templates.search.page' | t -}}
-                                </span>
-                              </div>
+                      {%- when 'article' -%}
+                        <article class="ppl-tut-card">
+                          <a class="ppl-tut-card__media" href="{{ item.url }}">
+                            {%- if item.image -%}
+                              <img src="{{ item.image | image_url: width: 640 }}" alt="{{ item.title | escape }}" loading="lazy">
+                            {%- endif -%}
+                            <div class="ppl-card__top-left">
+                              <span class="ppl-badge-pill ppl-badge-pill--free">TUTORIAL</span>
                             </div>
+                            <span class="ppl-tut-card__play" aria-hidden="true">▶</span>
+                          </a>
+                          <div class="ppl-tut-card__body">
+                            <h3 class="ppl-tut-card__title"><a href="{{ item.url }}">{{ item.title | escape }}</a></h3>
+                            <div class="ppl-tut-card__meta">
+                              {%- render 'ppl-skill-badge', tags: item.tags, style: 'inline' -%}
+                            </div>
+                            <a class="ppl-tut-card__cta" href="{{ item.url }}">Watch Tutorial →</a>
                           </div>
-                        </div>
+                        </article>
+                      {%- when 'page' -%}
+                        <article class="ppl-tut-card">
+                          <div class="ppl-tut-card__body">
+                            <span class="ppl-tut-card__kicker">Guide &amp; Page</span>
+                            <h3 class="ppl-tut-card__title"><a href="{{ item.url }}">{{ item.title | escape }}</a></h3>
+                            <a class="ppl-tut-card__cta" href="{{ item.url }}">View Page →</a>
+                          </div>
+                        </article>
                     {%- endcase -%}
                   </li>
                 {%- endfor -%}
               </ul>
+              <script>
+                (function () {
+                  var bar = document.querySelector('[data-ppl-search-tabs]');
+                  var list = document.querySelector('[data-ppl-search-list]');
+                  if (!bar || !list) return;
+                  var items = [].slice.call(list.querySelectorAll('[data-search-kind]'));
+                  bar.addEventListener('click', function (e) {
+                    var btn = e.target.closest('[data-search-tab]');
+                    if (!btn) return;
+                    var kind = btn.getAttribute('data-search-tab');
+                    bar.querySelectorAll('[data-search-tab]').forEach(function (b) {
+                      b.classList.toggle('is-active', b === btn);
+                    });
+                    items.forEach(function (li) {
+                      li.style.display = (kind === 'all' || li.getAttribute('data-search-kind') === kind) ? '' : 'none';
+                    });
+                  });
+                })();
+              </script>
               {%- if paginate.pages > 1 -%}
                 {% render 'pagination', paginate: paginate %}
               {%- endif -%}
