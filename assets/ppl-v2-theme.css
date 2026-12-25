@@ -163,13 +163,13 @@ a:hover {
 }
 
 /* Header — Spec 02: bg #F2F0ED, heading & text #152853 */
-#MainContent {
-  position: relative;
-  z-index: 1;
+/* Fix WebKit/Safari bug where .gradient (background-attachment:fixed) + transform/filter makes drawers transparent */
+.gradient {
+  background-attachment: scroll !important;
 }
 .section-header.shopify-section-group-header-group,
 .shopify-section-group-header-group.section-header {
-  z-index: 200 !important;
+  z-index: 30 !important;
 }
 .header-wrapper {
   background-color: var(--ppl-bg) !important;
@@ -184,11 +184,41 @@ a:hover {
   background-attachment: scroll !important;
 }
 .menu-drawer {
-  z-index: 201 !important;
+  z-index: 35 !important;
   box-shadow: 0 14px 36px rgba(21, 40, 83, 0.16);
 }
 .js .menu-drawer__submenu {
-  z-index: 202 !important;
+  z-index: 36 !important;
+}
+/* Mobile Filter & Sort Drawer — sit cleanly ABOVE sticky header with solid opaque surface */
+.mobile-facets {
+  z-index: 500 !important;
+  background-color: rgba(21, 40, 83, 0.45) !important;
+}
+.mobile-facets__close {
+  z-index: 505 !important;
+  color: var(--ppl-navy) !important;
+}
+.mobile-facets__inner,
+.mobile-facets__main,
+.mobile-facets__submenu,
+.mobile-facets__footer {
+  background: var(--ppl-white) !important;
+  background-color: var(--ppl-white) !important;
+  background-attachment: scroll !important;
+  color: var(--ppl-navy) !important;
+}
+.mobile-facets__header {
+  background: var(--ppl-bg) !important;
+  background-color: var(--ppl-bg) !important;
+  border-bottom: 1px solid var(--ppl-border) !important;
+  color: var(--ppl-navy) !important;
+}
+.mobile-facets__heading {
+  color: var(--ppl-red) !important;
+}
+.mobile-facets__footer {
+  border-top: 1px solid var(--ppl-border) !important;
 }
 .header__icons {
   align-items: center;
