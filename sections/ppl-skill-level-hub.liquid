@@ -7,8 +7,16 @@
   - 4-col desktop / 2-col mobile grid with Load More (12 per batch)
 {% endcomment %}
 {%- liquid
-  assign current_level = section.settings.default_level | downcase | strip
   assign ph = page.handle | default: '' | downcase
+  assign should_render = true
+  if section.settings.only_on_skill_pages
+    assign should_render = false
+    if ph == 'beginner-projects' or ph == 'easy-projects' or ph == 'intermediate-projects'
+      assign should_render = true
+    endif
+  endif
+
+  assign current_level = section.settings.default_level | downcase | strip
   if ph contains 'easy'
     assign current_level = 'easy'
   elsif ph contains 'intermediate'
@@ -27,6 +35,7 @@
   endif
 -%}
 
+{%- if should_render -%}
 <section class="ppl-sec" style="padding-top: 16px;" id="PplSkillHub-{{ section.id }}" data-ppl-skill-hub>
   <div class="page-width">
     <nav class="ppl-breadcrumb" aria-label="Breadcrumb">
@@ -338,12 +347,14 @@
     apply();
   })();
 </script>
+{%- endif -%}
 
 {% schema %}
 {
   "name": "PPL Skill Level Hub",
   "tag": "section",
   "settings": [
+    { "type": "checkbox", "id": "only_on_skill_pages", "label": "Only render on beginner/easy/intermediate project pages", "default": false },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Browse by Skill" },
     {
       "type": "select",

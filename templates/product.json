@@ -168,6 +168,12 @@
         "padding_bottom": 20
       }
     },
+    "video_course_details": {
+      "type": "ppl-video-course-pdp",
+      "settings": {
+        "only_on_video_products": true
+      }
+    },
     "related-products": {
       "type": "related-products",
       "settings": {
@@ -209,6 +215,7 @@
   },
   "order": [
     "main",
+    "video_course_details",
     "related-products",
     "179800816252bcd202"
   ]

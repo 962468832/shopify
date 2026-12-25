@@ -6,9 +6,25 @@
         "padding_top": 28,
         "padding_bottom": 28
       }
+    },
+    "skill_hub": {
+      "type": "ppl-skill-level-hub",
+      "settings": {
+        "only_on_skill_pages": true,
+        "heading": "Browse by Skill",
+        "default_level": "beginner"
+      }
+    },
+    "tutorials_hub": {
+      "type": "ppl-tutorials-hub",
+      "settings": {
+        "only_on_tutorials_page": true
+      }
     }
   },
   "order": [
-    "main"
+    "main",
+    "skill_hub",
+    "tutorials_hub"
   ]
 }

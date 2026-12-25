@@ -8,6 +8,10 @@
   - Contextual bottom CTA banner switches automatically per tab (image15)
 {% endcomment %}
 {%- liquid
+  assign should_render = true
+  if section.settings.only_on_tutorials_page and page.handle != 'tutorials'
+    assign should_render = false
+  endif
   assign courses_col = collections['video-classes']
   if courses_col == blank or courses_col.products_count == 0
     assign courses_col = collections['all']
@@ -25,6 +29,7 @@
   endif
 -%}
 
+{%- if should_render -%}
 <section class="ppl-sec" style="padding-top:16px;" id="PplTutorialsHub-{{ section.id }}">
   <div class="page-width">
     <nav class="ppl-breadcrumb" aria-label="Breadcrumb">
@@ -531,11 +536,15 @@
     apply();
   })();
 </script>
+{%- endif -%}
 
 {% schema %}
 {
   "name": "PPL Tutorials Hub",
   "tag": "section",
+  "settings": [
+    { "type": "checkbox", "id": "only_on_tutorials_page", "label": "Only render on /pages/tutorials", "default": false }
+  ],
   "blocks": [
     {
       "type": "tutorial_card",

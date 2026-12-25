@@ -9,6 +9,22 @@
   - 100% compatible with existing /pages/course-* & /pages/my-courses unlock pipeline!
 {% endcomment %}
 {%- liquid
+  assign should_render = true
+  if section.settings.only_on_video_products
+    assign should_render = false
+    if product.type == 'Video Tutorial' or product.selected_or_first_available_variant.requires_shipping == false
+      assign should_render = true
+    else
+      for t in product.tags
+        assign tl = t | downcase | strip
+        if tl == 'format:video-only' or tl == 'video-tutorial' or tl == 'digital-only'
+          assign should_render = true
+          break
+        endif
+      endfor
+    endif
+  endif
+
   assign course_url = product.metafields.custom.course_url.value | default: '' | strip
   assign course_article = blank
 
@@ -90,6 +106,7 @@
   assign materials_note = product.metafields.custom.materials_checklist.value | default: ''
 -%}
 
+{%- if should_render -%}
 <section class="ppl-sec ppl-sec--cream" id="PplVideoCourseDetails-{{ section.id }}">
   <div class="page-width" style="max-width: 1020px;">
     {%- if customer_has_access and locked_url != blank -%}
@@ -233,12 +250,15 @@
     {%- endif -%}
   </div>
 </section>
+{%- endif -%}
 
 {% schema %}
 {
   "name": "PPL Video Course Details",
   "tag": "section",
-  "settings": [],
+  "settings": [
+    { "type": "checkbox", "id": "only_on_video_products", "label": "Only render on Video Tutorial / digital-only products", "default": false }
+  ],
   "presets": [
     { "name": "PPL Video Course Details" }
   ]
