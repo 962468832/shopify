@@ -1,4 +1,4 @@
-/* PetPartyLab Storefront v2 — Core Layout & Wordmark Tweaks */
+/* PetPartyLab Storefront v2 — Core Layout & Wordmark Tweaks (Vintage American Craft) */
 @media screen and (max-width: 749px) {
   .product__media { position: relative !important; padding-top: 0 !important; }
   .product__media img { position: static !important; height: auto !important; }
@@ -10,14 +10,14 @@ slideshow-component .slideshow__media img { transition: transform 0.6s ease; }
 .mojioo-hero-link { display: block; position: absolute; inset: 0; z-index: 2; }
 .footer-custom a { text-decoration: none; }
 
-/* Text wordmark (petpartylab) */
+/* Text wordmark (petpartylab) — Navy Blue #152853 */
 .header__heading-link span.h2 {
   font-family: 'Lora', Georgia, serif !important;
   font-weight: 700 !important;
   font-size: 2.6rem !important;
   line-height: 1 !important;
   letter-spacing: -0.01em !important;
-  color: #3A281A !important;
+  color: #152853 !important;
   text-transform: lowercase !important;
   margin: 0 !important;
 }

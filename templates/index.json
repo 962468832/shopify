@@ -73,11 +73,12 @@
         "slide_sweater"
       ],
       "custom_css": [
-        ".slideshow__text.banner__box {max-width: 54rem; background: rgba(250, 248, 243, 0.9); border-radius: 16px; padding: 3rem 3.4rem;}",
-        ".banner__heading {font-family: 'Lora', Georgia, serif; font-weight: 600; line-height: 1.15; color: #3a281a;}",
-        ".banner__text {color: #3e3830; margin-top: 1rem;}",
+        ".slideshow__text.banner__box {max-width: 54rem; background: rgba(242, 240, 237, 0.92); border-radius: 16px; padding: 3rem 3.4rem; border: 1px solid #b8c3cf;}",
+        ".banner__heading {font-family: 'Lora', Georgia, serif; font-weight: 600; line-height: 1.15; color: #aa3829;}",
+        ".banner__text {color: #152853; margin-top: 1rem;}",
         ".banner__buttons {margin-top: 1.8rem;}",
-        ".banner__buttons .button {background: #1f4430; color: #fff; border-radius: 999px; font-weight: 600;}"
+        ".banner__buttons .button {background: #152853; color: #ffffff; border-radius: 999px; font-weight: 600;}",
+        ".banner__buttons .button:hover {background: #aa3829; color: #ffffff;}"
       ],
       "settings": {
         "layout": "full_bleed",

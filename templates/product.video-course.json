@@ -14,7 +14,7 @@
         "course_badges": {
           "type": "custom_liquid",
           "settings": {
-            "custom_liquid": "<div style=\"display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px;\"><span class=\"ppl-badge-pill ppl-badge-pill--video\">▶ FIRST LESSON FREE</span>{% render 'ppl-skill-badge', tags: product.tags, style: 'badge', fallback_level: 'beginner' %}<span class=\"ppl-badge-pill\" style=\"background:#FDF4D7;color:#2E2216;\">Digital Only · No Shipping</span></div>{% render 'ppl-tag-pills', tags: product.tags %}<hr style=\"border:none;border-top:1px solid #E3DCCE;margin:10px 0;\">"
+            "custom_liquid": "<div style=\"display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px;\"><span class=\"ppl-badge-pill ppl-badge-pill--video\">▶ FIRST LESSON FREE</span>{% render 'ppl-skill-badge', tags: product.tags, style: 'badge', fallback_level: 'beginner' %}<span class=\"ppl-badge-pill\" style=\"background:#F3D9B9;color:#152853;border-color:#B8C3CF;\">Digital Only · No Shipping</span></div>{% render 'ppl-tag-pills', tags: product.tags %}<hr style=\"border:none;border-top:1px solid #B8C3CF;margin:10px 0;\">"
           }
         },
         "description": {
@@ -35,7 +35,7 @@
         "digital_highlights": {
           "type": "custom_liquid",
           "settings": {
-            "custom_liquid": "<div style=\"margin-top:16px;padding:16px 18px;border-radius:12px;background:#EBF0E5;border:1px solid #C7D4BD;color:#3A281A;\">\n  <p style=\"margin:0 0 8px;font-weight:700;color:#1F4430;\">What's Included in This Video Class</p>\n  <p style=\"margin:4px 0;font-size:14px;\">✓ Step-by-step HD English video lessons</p>\n  <p style=\"margin:4px 0;font-size:14px;\">✓ Instant unlock after checkout — long-term video access</p>\n  <p style=\"margin:4px 0;font-size:14px;\">✓ Digital only — no physical materials shipped</p>\n  <p style=\"margin:8px 0 0;font-size:13px;color:#6F675C;\">Already purchased? <a href=\"/pages/my-courses\" style=\"color:#1F4430;font-weight:600;text-decoration:underline;\">Go to My Courses →</a></p>\n</div>"
+            "custom_liquid": "<div style=\"margin-top:16px;padding:16px 18px;border-radius:12px;background:#D6E2ED;border:1px solid #B8C3CF;color:#152853;\">\n  <p style=\"margin:0 0 8px;font-weight:700;color:#AA3829;\">What's Included in This Video Class</p>\n  <p style=\"margin:4px 0;font-size:14px;\">✓ Step-by-step HD English video lessons</p>\n  <p style=\"margin:4px 0;font-size:14px;\">✓ Instant unlock after checkout — long-term video access</p>\n  <p style=\"margin:4px 0;font-size:14px;\">✓ Digital only — no physical materials shipped</p>\n  <p style=\"margin:8px 0 0;font-size:13px;\">Already purchased? <a href=\"/pages/my-courses\" style=\"color:#152853;font-weight:600;text-decoration:underline;\">Go to My Courses →</a></p>\n</div>"
           }
         },
         "share": {
