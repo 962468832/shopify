@@ -244,7 +244,7 @@
           "type": "level",
           "settings": {
             "fallback_asset": "ppl-skill-beginner.jpg",
-            "image_alt": "Beginner single-color cream crochet stitch swatch with wooden hook and basic cotton macrame knot",
+            "image_alt": "Beginner dusty denim blue and cream scalloped lace crochet pet collar flatlay with wooden crochet hook and yarn",
             "dots": 1,
             "title": "Beginner",
             "description": "Never picked up a hook or tied a knot? Start here.",
@@ -256,7 +256,7 @@
           "type": "level",
           "settings": {
             "fallback_asset": "ppl-skill-easy.jpg",
-            "image_alt": "Easy two-tone cream and vintage denim blue striped crochet pet bandana in progress with wooden hook",
+            "image_alt": "Easy handmade brick-red, denim-blue, and cream braided cotton macrame dog leash flatlay with polka-dot bow and swivel clasp",
             "dots": 2,
             "title": "Easy",
             "description": "Know the basics? Build your skills with simple projects.",
@@ -268,7 +268,7 @@
           "type": "level",
           "settings": {
             "fallback_asset": "ppl-skill-intermediate.jpg",
-            "image_alt": "Intermediate multi-color floral granny square crochet swatch with textured stitches, wooden hook, and brass scissors",
+            "image_alt": "Intermediate Evergreen hand-crocheted cream turtleneck dog sweater flatlay with embroidered pine tree, wooden hook, and yarn",
             "dots": 3,
             "title": "Intermediate",
             "description": "Explore more detailed designs and new techniques.",
