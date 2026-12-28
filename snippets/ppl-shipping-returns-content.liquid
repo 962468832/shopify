@@ -1,7 +1,6 @@
 {%- comment -%}
   PetPartyLab v2.1 — Unified Shipping & Returns Content Snippet
-  Single source of truth for PDP Shipping & Returns accordion and Shipping Policy modal
-  (easy to update in one place once Sheet 9 policy copy is finalized).
+  Synced with official U.S. Shipping & Delivery and Returns & Refunds policies.
   Params:
     mode: 'accordion' | 'modal'
 {%- endcomment -%}
@@ -9,54 +8,54 @@
   <div class="ppl-modal-header">
     <div class="ppl-modal-ornament"><span></span>★<span></span></div>
     <h2 class="ppl-modal-title">Shipping &amp; Delivery</h2>
-    <p class="ppl-modal-sub">Clear, tracked delivery for every DIY kit order.</p>
+    <p class="ppl-modal-sub">Carefully prepared U.S. delivery with import duties covered.</p>
   </div>
   <div class="ppl-ship-grid">
     <div class="ppl-ship-card">
-      <h3>📍 Delivery Region</h3>
-      <p>U.S. shipping only for physical DIY kits. Standalone digital video courses unlock worldwide immediately after checkout.</p>
+      <h3>📍 Shipping Destinations</h3>
+      <p>Physical DIY kits ship within the <strong>United States only</strong>. Digital-only video courses are delivered electronically after purchase with no shipping fees.</p>
     </div>
     <div class="ppl-ship-card">
-      <h3>📦 Processing Time</h3>
-      <p>Standard orders ship within <strong>3 business days</strong>. Personalized pet name labels are hand-embroidered with care before dispatch.</p>
+      <h3>📦 Order Processing</h3>
+      <p>Standard orders ship within <strong>3 business days</strong> of payment confirmation (excluding weekends &amp; public holidays). Complimentary pet name labels add no extra processing time. All physical items ship together (no split shipments).</p>
     </div>
     <div class="ppl-ship-card">
-      <h3>🚚 Shipping Rates &amp; Free Threshold</h3>
-      <p><strong>Free standard shipping on orders of $100+</strong> ($7.99 US standard below $100). Free first standard delivery for eligible new subscribers. Expedited shipping available at checkout.</p>
+      <h3>🚚 Rates &amp; Free Shipping</h3>
+      <p>Shipping fees are calculated at checkout by order weight and delivery location. <strong>Free standard shipping on eligible U.S. orders of $100+</strong> — plus free standard shipping on your <strong>first physical order</strong> with our mailing-list welcome code. Expedited shipping is always charged at the full rate.</p>
     </div>
     <div class="ppl-ship-card">
-      <h3>⏱ Estimated Transit &amp; Duties</h3>
-      <p>Standard U.S. delivery typically arrives in 7–12 business days after dispatch. <strong>Import duties are included</strong> — no surprise delivery fees.</p>
+      <h3>⏱ Delivery Times &amp; Duties</h3>
+      <p><strong>Standard:</strong> 10–15 business days after dispatch · <strong>Expedited:</strong> 7–9 business days after dispatch. <strong>U.S. import duties and customs clearance fees are covered by Pet PartyLab</strong> — no fees upon delivery.</p>
     </div>
     <div class="ppl-ship-card ppl-ship-card--full">
-      <h3>🔎 Order Tracking</h3>
-      <p>As soon as your kit ships, we'll email you a tracking link so you can follow your package every step of the way. Need help with an order? <a href="/pages/contact">Contact Us →</a></p>
+      <h3>🔎 Tracking &amp; Support</h3>
+      <p>We’ll email your tracking confirmation as soon as your order ships. Questions or address changes? Email <a href="mailto:pet1@petpartylab.com">pet1@petpartylab.com</a> or visit <a href="/pages/contact">Contact Us →</a></p>
     </div>
   </div>
   <div class="ppl-modal-foot-links">
-    <a href="/policies/shipping-policy">View Full Shipping Policy →</a>
+    <a href="/policies/shipping-policy">View Full Shipping &amp; Delivery →</a>
     <a href="/policies/refund-policy">View Returns &amp; Refunds →</a>
   </div>
 {%- else -%}
   <div class="ppl-acc-policy">
-    <p class="ppl-acc-policy__head">Shipping</p>
+    <p class="ppl-acc-policy__head">Shipping &amp; Delivery</p>
     <ul>
-      <li>U.S. shipping only.</li>
-      <li>Orders ship within 3 business days.</li>
-      <li>Shipping rates calculated at checkout ($7.99 US standard).</li>
-      <li><strong>Free standard shipping on orders of $100+.</strong></li>
-      <li>Free first standard delivery for eligible new subscribers.</li>
-      <li>Expedited shipping available.</li>
-      <li>Import duties included.</li>
+      <li>U.S. shipping only (digital courses delivered electronically with no shipping fees).</li>
+      <li>Standard orders ship within <strong>3 business days</strong>; complimentary pet name labels add no extra processing time.</li>
+      <li>Standard shipping: <strong>10–15 business days</strong> · Expedited: <strong>7–9 business days</strong> after dispatch.</li>
+      <li>Shipping rates calculated at checkout by order weight and delivery location.</li>
+      <li><strong>Free standard shipping on U.S. orders of $100+</strong> (and on your first physical order when you join our mailing list).</li>
+      <li>U.S. import duties and customs clearance fees covered by Pet PartyLab.</li>
     </ul>
     <p><a href="/policies/shipping-policy" class="ppl-inline-link">View Shipping &amp; Delivery →</a></p>
 
-    <p class="ppl-acc-policy__head" style="margin-top:14px;">Returns</p>
+    <p class="ppl-acc-policy__head" style="margin-top:14px;">Returns &amp; Refunds</p>
     <ul>
-      <li>30-day returns on eligible physical products.</li>
-      <li>Items must be unused and in their original packaging.</li>
-      <li>Customers cover return shipping for change-of-mind returns.</li>
-      <li>Custom-made items are excluded from change-of-mind returns.</li>
+      <li><strong>30-day returns &amp; exchanges</strong> on eligible unused physical items in original packaging (you’re welcome to open your kit to inspect; yarn &amp; cords must remain uncut and unused).</li>
+      <li>Complimentary pet name labels do not affect return eligibility.</li>
+      <li>Customers cover return shipping for change-of-mind returns; we cover it for damaged, defective, or incorrect items.</li>
+      <li>Approved refunds are processed within <strong>10 business days</strong> of receiving your return.</li>
+      <li>Custom-sized/made-to-order items, Final Sale items, and standalone digital video courses are ineligible for change-of-mind returns.</li>
     </ul>
     <p style="margin-bottom:0;"><a href="/policies/refund-policy" class="ppl-inline-link">View Returns &amp; Refunds →</a></p>
   </div>
