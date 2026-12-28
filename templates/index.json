@@ -243,7 +243,8 @@
         "lvl_beginner": {
           "type": "level",
           "settings": {
-            "image": "shopify://shop_images/nb3-home-candy-life-03.jpg",
+            "fallback_asset": "ppl-skill-beginner.jpg",
+            "image_alt": "Beginner single-color cream crochet stitch swatch with wooden hook and basic cotton macrame knot",
             "dots": 1,
             "title": "Beginner",
             "description": "Never picked up a hook or tied a knot? Start here.",
@@ -254,7 +255,8 @@
         "lvl_easy": {
           "type": "level",
           "settings": {
-            "image": "shopify://shop_images/nb3-home-clash-glow-02.jpg",
+            "fallback_asset": "ppl-skill-easy.jpg",
+            "image_alt": "Easy two-tone cream and vintage denim blue striped crochet pet bandana in progress with wooden hook",
             "dots": 2,
             "title": "Easy",
             "description": "Know the basics? Build your skills with simple projects.",
@@ -265,7 +267,8 @@
         "lvl_intermediate": {
           "type": "level",
           "settings": {
-            "image": "shopify://shop_images/nb3-home-hulu-04.jpg",
+            "fallback_asset": "ppl-skill-intermediate.jpg",
+            "image_alt": "Intermediate multi-color floral granny square crochet swatch with textured stitches, wooden hook, and brass scissors",
             "dots": 3,
             "title": "Intermediate",
             "description": "Explore more detailed designs and new techniques.",
