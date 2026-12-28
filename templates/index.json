@@ -189,7 +189,8 @@
         "step_1": {
           "type": "step",
           "settings": {
-            "image": "shopify://shop_images/nb3-home-rhythm-04.jpg",
+            "video_url": "https://cdn.shopify.com/videos/c/o/v/961ac3d7b7954fc998ab59b2f2cc6f3a.mp4",
+            "image": "shopify://shop_images/ppl-hiw-step1-pick-your-kit-poster.jpg",
             "title": "Pick Your Kit",
             "text": "Choose your favorite design and colors. We'll send you the materials to get started."
           }
@@ -197,7 +198,8 @@
         "step_2": {
           "type": "step",
           "settings": {
-            "image": "shopify://shop_images/petpartylab-brandfilm-cover.jpg",
+            "video_url": "https://cdn.shopify.com/videos/c/o/v/4e9ecca528be4e2dae8cfdc2515fba28.mp4",
+            "image": "shopify://shop_images/ppl-hiw-step2-follow-the-video-poster.jpg",
             "title": "Follow the Video",
             "text": "Learn at your own pace with step-by-step video tutorials and long-term access."
           }
@@ -205,7 +207,8 @@
         "step_3": {
           "type": "step",
           "settings": {
-            "image": "shopify://shop_images/nb3-home-rhythm-03.jpg",
+            "video_url": "https://cdn.shopify.com/videos/c/o/v/103099c1f56d4d019c91af48aa52e432.mp4",
+            "image": "shopify://shop_images/ppl-hiw-step3-show-it-off-poster.jpg",
             "title": "Show It Off",
             "text": "See your pet wear something made by you. Share your creation with us! @Petpartylab.official",
             "hashtag": "#MadeWithPetPartyLab"

@@ -16,10 +16,64 @@
 
     <div class="ppl-grid-3">
       {%- for block in section.blocks -%}
+        {%- liquid
+          assign has_shopify_video = false
+          if block.settings.video != blank
+            assign has_shopify_video = true
+          endif
+          assign has_video = false
+          if has_shopify_video or block.settings.video_url != blank
+            assign has_video = true
+          endif
+
+          assign poster_image = block.settings.image
+          if poster_image == blank and has_shopify_video and block.settings.video.preview_image != blank
+            assign poster_image = block.settings.video.preview_image
+          endif
+          assign poster_url = ''
+          if poster_image != blank
+            assign poster_url = poster_image | image_url: width: 960
+          endif
+        -%}
         <article class="ppl-hiw-card" {{ block.shopify_attributes }}>
           <div class="ppl-hiw-card__media">
             <span class="ppl-hiw-card__step">{{ forloop.index }}</span>
-            {%- if block.settings.image != blank -%}
+            {%- if has_video -%}
+              {%- if poster_image != blank -%}
+                <img
+                  class="ppl-hiw-card__poster"
+                  src="{{ poster_image | image_url: width: 720 }}"
+                  alt="{{ block.settings.title | escape }}"
+                  loading="lazy"
+                >
+              {%- endif -%}
+              <video
+                class="ppl-hiw-card__video"
+                autoplay
+                loop
+                muted
+                playsinline
+                webkit-playsinline
+                preload="metadata"
+                {%- if poster_url != blank %} poster="{{ poster_url }}"{% endif -%}
+                aria-label="{{ block.settings.title | escape }}"
+              >
+                {%- if has_shopify_video -%}
+                  {%- for source in block.settings.video.sources -%}
+                    {%- if source.mime_type == 'video/mp4' -%}
+                      <source src="{{ source.url }}" type="{{ source.mime_type }}">
+                    {%- endif -%}
+                  {%- endfor -%}
+                  {%- for source in block.settings.video.sources -%}
+                    {%- unless source.mime_type == 'video/mp4' -%}
+                      <source src="{{ source.url }}" type="{{ source.mime_type }}">
+                    {%- endunless -%}
+                  {%- endfor -%}
+                {%- else -%}
+                  <source src="{{ block.settings.video_url | escape }}" type="video/mp4">
+                {%- endif -%}
+              </video>
+            {%- elsif block.settings.image != blank -%}
               <img
                 src="{{ block.settings.image | image_url: width: 720 }}"
                 alt="{{ block.settings.title | escape }}"
@@ -57,7 +111,9 @@
       "type": "step",
       "name": "Step",
       "settings": [
-        { "type": "image_picker", "id": "image", "label": "Step photo" },
+        { "type": "video", "id": "video", "label": "Step video (Shopify hosted, autoplays muted)" },
+        { "type": "url", "id": "video_url", "label": "Or direct MP4 video URL (optional)" },
+        { "type": "image_picker", "id": "image", "label": "Step photo / video cover fallback" },
         { "type": "text", "id": "title", "label": "Step title", "default": "Pick Your Kit" },
         { "type": "textarea", "id": "text", "label": "Step description", "default": "Choose your favorite design and colors. We'll send you the materials to get started." },
         { "type": "text", "id": "hashtag", "label": "Optional hashtag badge" }
