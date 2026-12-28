@@ -127,43 +127,47 @@
         "kit_scarf": {
           "type": "kit_card",
           "settings": {
-            "title": "Crochet Scarf & Bandana Kit",
-            "price_text": "From $13.99",
-            "link": "/collections/scarves-bandanas",
-            "image": "shopify://shop_images/nb3-home-candy-life-04.jpg",
-            "swatch_1": "#7B8E64",
-            "swatch_2": "#E49DA3",
-            "swatch_3": "#E8BE4A",
-            "swatch_4": "#6B96B8",
+            "product": "evergreen-christmas-dog-sweater-kit",
+            "title": "Evergreen Dog – Christmas Tree Crochet Dog Sweater Kit",
+            "price_text": "From $33.90",
+            "link": "/products/evergreen-christmas-dog-sweater-kit",
+            "image": "shopify://shop_images/evergreen-square.jpg",
+            "swatch_1": "#1F4E3D",
+            "swatch_2": "#AA3829",
+            "swatch_3": "#E8D28B",
+            "swatch_4": "#F2F0ED",
             "more_colors_count": 6
           }
         },
         "kit_sweater": {
           "type": "kit_card",
           "settings": {
-            "title": "Pet Sweater Kit",
-            "price_text": "From $39.99",
-            "link": "/collections/sweaters-vests",
-            "image": "shopify://shop_images/nb3-home-hulu-01.jpg",
-            "swatch_1": "#2E593F",
-            "swatch_2": "#B53838",
-            "swatch_3": "#D8C5A5",
-            "swatch_4": "#8B5A3C",
+            "product": "camo-stroll-dog-turtleneck-crochet-kit",
+            "title": "Camo Stroll Dog – Turtleneck Crochet Dog Sweater Kit",
+            "price_text": "From $33.90",
+            "link": "/products/camo-stroll-dog-turtleneck-crochet-kit",
+            "image": "shopify://shop_images/camo-square.jpg",
+            "swatch_1": "#4A5D41",
+            "swatch_2": "#7A6348",
+            "swatch_3": "#C8B898",
+            "swatch_4": "#2B3529",
             "more_colors_count": 6
           }
         },
         "kit_matching": {
           "type": "kit_card",
           "settings": {
-            "title": "Matching Kit",
-            "price_text": "From $49.99",
-            "link": "/collections/matching-sets",
-            "image": "shopify://shop_images/nb3-home-rhythm-01.jpg",
-            "swatch_1": "#263B6A",
-            "swatch_2": "#D97246",
-            "swatch_3": "#7B8E64",
-            "swatch_4": "#F4F1E8",
-            "more_colors_count": 6
+            "product": "easy-walk-dog-leash-macrame-kit",
+            "title": "Easy Walk – Dog Leash Macramé Kit",
+            "price_text": "From $19.90",
+            "link": "/products/easy-walk-dog-leash-macrame-kit",
+            "image": "shopify://shop_images/easy_walk_hd.jpg",
+            "hover_image": "shopify://shop_images/easy-walk-dog-leash-macrame-kit-lifestyle.jpg",
+            "swatch_1": "#7B8E64",
+            "swatch_2": "#D8C5A5",
+            "swatch_3": "#D97246",
+            "swatch_4": "#263B6A",
+            "more_colors_count": 18
           }
         }
       },
