@@ -561,17 +561,32 @@
     root.addEventListener('click', function (e) {
       var trigger = e.target.closest('[data-ppl-yt-play]');
       if (!trigger) return;
-      var embed = toEmbed(trigger.getAttribute('data-ppl-yt-play') || '');
-      if (!embed) return;
+      var rawUrl = (trigger.getAttribute('data-ppl-yt-play') || '').trim();
+      var isMp4 = /\.mp4(?:$|\?)/i.test(rawUrl) || rawUrl.indexOf('cdn.shopify.com/videos/') !== -1;
+      var embed = isMp4 ? '' : toEmbed(rawUrl);
+      if (!isMp4 && !embed) return;
       e.preventDefault();
       returnFocus = trigger;
       modal.querySelector('.ppl-video-modal__box').classList.toggle('is-portrait', !!trigger.closest('.ppl-mini'));
-      var player = document.createElement('iframe');
-      player.src = embed;
-      player.title = trigger.getAttribute('aria-label') || trigger.closest('article')?.querySelector('h3')?.textContent || 'Tutorial video';
-      player.allow = 'autoplay; fullscreen; picture-in-picture';
-      player.allowFullscreen = true;
-      stage.replaceChildren(player);
+      if (isMp4) {
+        var vid = document.createElement('video');
+        vid.src = rawUrl;
+        vid.controls = true;
+        vid.autoplay = true;
+        vid.playsInline = true;
+        vid.style.width = '100%';
+        vid.style.height = '100%';
+        vid.style.objectFit = 'contain';
+        vid.style.background = '#0E1A36';
+        stage.replaceChildren(vid);
+      } else {
+        var player = document.createElement('iframe');
+        player.src = embed;
+        player.title = trigger.getAttribute('aria-label') || trigger.closest('article')?.querySelector('h3')?.textContent || 'Tutorial video';
+        player.allow = 'autoplay; fullscreen; picture-in-picture';
+        player.allowFullscreen = true;
+        stage.replaceChildren(player);
+      }
       modal.classList.add('is-open');
       modal.querySelector('[data-ppl-tut-close]').focus();
       document.body.style.overflow = 'hidden';

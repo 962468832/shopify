@@ -6,12 +6,20 @@
   {%- for lesson in lessons offset: start limit: 50 -%}
     {%- liquid
       assign fields = lesson | strip | split: '|'
-      assign video_id = fields[6] | strip
-      if video_id.size != 11
+      assign video_ref = fields[6] | strip
+      if video_ref == blank
+        continue
+      endif
+      assign is_mp4 = false
+      if video_ref contains 'http'
+        assign url = video_ref
+        assign is_mp4 = true
+      elsif video_ref.size == 11
+        assign url = 'https://www.youtube.com/watch?v=' | append: video_ref
+      else
         continue
       endif
       assign title = fields[1]
-      assign url = 'https://www.youtube.com/watch?v=' | append: video_id
       assign sheet = 'ppl-mini-' | append: fields[3] | append: '.webp'
     -%}
     <article class="ppl-tut-card ppl-mini" data-tut-group="mini" data-level="beginner"
