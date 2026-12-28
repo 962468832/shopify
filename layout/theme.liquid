@@ -46,10 +46,14 @@
       {%- if mj_title != blank -%}
         {{- mj_title | replace: 'themojioo.com', 'petpartylab.com' | replace: 'mojioo.co', 'petpartylab.com' | replace: 'MOJIOO', 'PetPartyLab' | replace: 'Mojioo', 'PetPartyLab' | replace: 'mojioo', 'PetPartyLab' -}}
       {%- else -%}
-        {{ page_title | replace: 'themojioo.com', 'petpartylab.com' | replace: 'mojioo.co', 'petpartylab.com' | replace: 'MOJIOO', 'PetPartyLab' | replace: 'Mojioo', 'PetPartyLab' | replace: 'mojioo', 'PetPartyLab' }}
+        {%- assign clean_page_title = page_title | replace: 'themojioo.com', 'petpartylab.com' | replace: 'mojioo.co', 'petpartylab.com' | replace: 'MOJIOO', 'PetPartyLab' | replace: 'Mojioo', 'PetPartyLab' | replace: 'mojioo', 'PetPartyLab' -%}
+        {%- assign clean_shop_name = shop.name | replace: 'MOJIOO', 'PetPartyLab' | replace: 'Mojioo', 'PetPartyLab' | replace: 'mojioo', 'PetPartyLab' -%}
+        {%- assign pt_lower = clean_page_title | downcase -%}
+        {%- assign sn_lower = clean_shop_name | downcase -%}
+        {{- clean_page_title -}}
         {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
         {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
-        {%- unless page_title contains shop.name %} &ndash; {{ shop.name | replace: 'MOJIOO', 'PetPartyLab' | replace: 'Mojioo', 'PetPartyLab' | replace: 'mojioo', 'PetPartyLab' }}{% endunless -%}
+        {%- unless pt_lower contains sn_lower %} &ndash; {{ clean_shop_name }}{% endunless -%}
       {%- endif -%}
     </title>
 

@@ -91,6 +91,7 @@
       {%- comment %} TAB 1: Project Courses — Video Only PDPs (Feishu image12) with fallback to full-project-courses blog {% endcomment -%}
       {%- assign rendered_course_products = 0 -%}
       {%- if courses_col != blank -%}
+        {%- paginate courses_col.products by 250 -%}
         {%- for prod in courses_col.products -%}
           {%- liquid
             assign is_vo = false
@@ -104,19 +105,50 @@
               endif
             endfor
 
-            assign lvl = 'beginner'
+            assign explicit_dots = 0
+            assign legacy_dots = 0
             assign craft = 'crochet'
             for t in prod.tags
               assign tl = t | downcase | strip
-              if tl == 'level:easy' or tl == 'easy' or tl == 'beginner+'
-                assign lvl = 'easy'
-              elsif tl == 'level:intermediate' or tl == 'intermediate'
-                assign lvl = 'intermediate'
+              if tl == 'level:intermediate'
+                if explicit_dots < 3
+                  assign explicit_dots = 3
+                endif
+              elsif tl == 'level:easy'
+                if explicit_dots < 2
+                  assign explicit_dots = 2
+                endif
+              elsif tl == 'level:beginner'
+                if explicit_dots < 1
+                  assign explicit_dots = 1
+                endif
+              elsif tl == 'intermediate' or tl == 'advanced'
+                if legacy_dots < 3
+                  assign legacy_dots = 3
+                endif
+              elsif tl == 'easy' or tl == 'beginner+' or tl == 'beginner plus'
+                if legacy_dots < 2
+                  assign legacy_dots = 2
+                endif
+              elsif tl == 'beginner' or tl == 'beginner-friendly'
+                if legacy_dots < 1
+                  assign legacy_dots = 1
+                endif
               endif
               if tl == 'craft:macrame' or tl contains 'leash'
                 assign craft = 'macrame'
               endif
             endfor
+            assign resolved_dots = explicit_dots
+            if resolved_dots == 0
+              assign resolved_dots = legacy_dots
+            endif
+            assign lvl = 'beginner'
+            if resolved_dots == 2
+              assign lvl = 'easy'
+            elsif resolved_dots == 3
+              assign lvl = 'intermediate'
+            endif
 
             assign dur = prod.metafields.custom.video_duration.value | default: ''
           -%}
@@ -155,6 +187,7 @@
             </article>
           {%- endif -%}
         {%- endfor -%}
+        {%- endpaginate -%}
       {%- endif -%}
 
       {%- comment %} Fallback: if Video Only products aren't tagged yet, show Full Project Courses blog articles {% endcomment -%}
@@ -509,9 +542,18 @@
     function toEmbed(url) {
       var yt = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
       if (yt) return 'https://www.youtube.com/embed/' + yt[1] + '?autoplay=1&rel=0';
+      var pvm = url.match(/player\.vimeo\.com\/video\/(\d+)([^"']*)/);
+      if (pvm) return 'https://player.vimeo.com/video/' + pvm[1] + (pvm[2] ? (pvm[2].indexOf('autoplay=') !== -1 ? pvm[2] : pvm[2] + '&autoplay=1') : '?autoplay=1');
       var vm = url.match(/vimeo\.com\/(\d+)(?:\/([a-zA-Z0-9]+))?/);
       if (vm) return 'https://player.vimeo.com/video/' + vm[1] + (vm[2] ? '?h=' + vm[2] + '&autoplay=1' : '?autoplay=1');
       return '';
+    }
+
+    function closeTutModal() {
+      if (!modal.classList.contains('is-open')) return;
+      modal.classList.remove('is-open');
+      stage.innerHTML = '';
+      document.body.style.overflow = '';
     }
 
     root.addEventListener('click', function (e) {
@@ -527,10 +569,12 @@
 
     modal.addEventListener('click', function (e) {
       if (e.target === modal || e.target.closest('[data-ppl-tut-close]')) {
-        modal.classList.remove('is-open');
-        stage.innerHTML = '';
-        document.body.style.overflow = '';
+        closeTutModal();
       }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeTutModal();
     });
 
     apply();

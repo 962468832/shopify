@@ -91,20 +91,22 @@
                 {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
               {%- endif -%}
             </a>
-            <button
-              type="button"
-              class="ppl-wishlist-btn"
-              data-ppl-wishlist-btn
-              data-handle="{{ wl_handle | escape }}"
-              data-title="{{ card_title | escape }}"
-              data-url="{{ card_url }}"
-              data-price="{{ card_price | escape }}"
-              data-image="{{ wl_img | escape }}"
-              aria-label="Save {{ card_title | escape }} to wishlist"
-              aria-pressed="false"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.8-9.5-9.1C.8 7.8 3.2 4.5 6.8 4.5c2 0 3.7 1.1 5.2 2.8 1.5-1.7 3.2-2.8 5.2-2.8 3.6 0 6 3.3 4.3 6.9-2 4.3-9.5 9.1-9.5 9.1Z"/></svg>
-            </button>
+            {%- if prod != blank -%}
+              <button
+                type="button"
+                class="ppl-wishlist-btn"
+                data-ppl-wishlist-btn
+                data-handle="{{ wl_handle | escape }}"
+                data-title="{{ card_title | escape }}"
+                data-url="{{ card_url }}"
+                data-price="{{ card_price | escape }}"
+                data-image="{{ wl_img | escape }}"
+                aria-label="Save {{ card_title | escape }} to wishlist"
+                aria-pressed="false"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.8-9.5-9.1C.8 7.8 3.2 4.5 6.8 4.5c2 0 3.7 1.1 5.2 2.8 1.5-1.7 3.2-2.8 5.2-2.8 3.6 0 6 3.3 4.3 6.9-2 4.3-9.5 9.1-9.5 9.1Z"/></svg>
+              </button>
+            {%- endif -%}
           </div>
 
           <div class="ppl-card__body">

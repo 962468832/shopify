@@ -167,6 +167,63 @@ a:hover {
 .gradient {
   background-attachment: scroll !important;
 }
+body.gradient,
+.color-scheme-1 {
+  background-color: var(--ppl-bg) !important;
+}
+/* Search Modal, Predictive Search & Cart Drawer/Notification — guaranteed opaque surfaces */
+.search-modal,
+.search-modal.modal__content {
+  background: var(--ppl-bg) !important;
+  background-color: var(--ppl-bg) !important;
+  border-bottom: 1px solid var(--ppl-border) !important;
+  z-index: 220 !important;
+}
+.search-modal .field__input {
+  background: var(--ppl-white) !important;
+  color: var(--ppl-navy) !important;
+  border-radius: var(--ppl-radius-pill) !important;
+}
+.predictive-search,
+.predictive-search--header,
+.predictive-search--search-template {
+  background: var(--ppl-white) !important;
+  background-color: var(--ppl-white) !important;
+  border: 1px solid var(--ppl-border) !important;
+  border-radius: var(--ppl-radius) !important;
+  box-shadow: var(--ppl-shadow-md) !important;
+  z-index: 225 !important;
+}
+.cart-notification {
+  background: var(--ppl-white) !important;
+  background-color: var(--ppl-white) !important;
+  border: 1px solid var(--ppl-border) !important;
+  border-radius: 0 0 var(--ppl-radius) var(--ppl-radius) !important;
+  box-shadow: var(--ppl-shadow-md) !important;
+  z-index: 230 !important;
+}
+.cart-drawer .drawer__inner,
+cart-drawer .drawer__inner {
+  background: var(--ppl-bg) !important;
+  background-color: var(--ppl-bg) !important;
+}
+/* Hero Slideshow pagination dots — visible high-contrast Navy dots */
+.slideshow__controls {
+  background: var(--ppl-bg) !important;
+}
+.slider-counter__link--dots .dot {
+  width: 1rem !important;
+  height: 1rem !important;
+  border-radius: 50% !important;
+  border: 1.5px solid var(--ppl-navy) !important;
+  background-color: transparent !important;
+  opacity: 0.75;
+}
+.slider-counter__link--active.slider-counter__link--dots .dot {
+  background-color: var(--ppl-navy) !important;
+  border-color: var(--ppl-navy) !important;
+  opacity: 1;
+}
 .section-header.shopify-section-group-header-group,
 .shopify-section-group-header-group.section-header {
   z-index: 30 !important;

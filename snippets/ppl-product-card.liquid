@@ -11,13 +11,25 @@
 {%- if card_product and card_product != empty -%}
   {%- liquid
     assign is_video_only = false
+    assign is_tool = false
+    assign has_no_swatch = false
+    assign has_custom_slots = false
+
     if card_product.type == 'Video Tutorial'
       assign is_video_only = true
+    elsif card_product.type == 'Tools'
+      assign is_tool = true
     endif
     for t in card_product.tags
       assign tl = t | downcase | strip
       if tl == 'format:video-only' or tl == 'video-tutorial' or tl == 'digital-only'
         assign is_video_only = true
+      elsif tl == 'format:tool' or tl == 'cat:tools'
+        assign is_tool = true
+      elsif tl == 'no-yarn-swatch'
+        assign has_no_swatch = true
+      elsif tl contains 'color-slots-' or tl contains 'palette-'
+        assign has_custom_slots = true
       endif
     endfor
     if card_product.selected_or_first_available_variant.requires_shipping == false
@@ -117,12 +129,14 @@
         {%- if is_video_only -%}
           <span>▷ Video Course Only</span>
           <span>✓ Long-term Access</span>
+        {%- elsif is_tool -%}
+          <span>✓ Craft Tool &amp; Accessory</span>
         {%- else -%}
           <span>✓ DIY Kit + Video Course</span>
         {%- endif -%}
       </div>
 
-      {%- if is_video_only == false and color_values != blank and color_values.size > 0 -%}
+      {%- if is_video_only == false and is_tool == false and color_values != blank and color_values.size > 0 -%}
         <div class="ppl-card__swatches" aria-label="{{ color_values.size }} color options">
           {%- for val in color_values limit: 4 -%}
             {%- liquid
@@ -164,25 +178,15 @@
             <span class="ppl-swatch-more">+{{ color_values.size | minus: 4 }}</span>
           {%- endif -%}
         </div>
-      {%- elsif is_video_only == false -%}
+      {%- elsif is_video_only == false and is_tool == false and has_no_swatch == false and has_custom_slots -%}
         {%- comment %} Custom-color Yarn/Macrame Kits use the 22/43-color palette on PDP {% endcomment -%}
-        {%- assign is_custom_palette = false -%}
-        {%- for t in card_product.tags -%}
-          {%- assign tl = t | downcase | strip -%}
-          {%- if tl == 'craft:macrame' or tl == 'craft:crochet' or tl == 'format:diy-kit' -%}
-            {%- assign is_custom_palette = true -%}
-            {%- break -%}
-          {%- endif -%}
-        {%- endfor -%}
-        {%- if is_custom_palette -%}
-          <div class="ppl-card__swatches" aria-label="Custom yarn colors available">
-            <span class="ppl-swatch-dot" style="background:#7B8E64;" title="Olive Green"></span>
-            <span class="ppl-swatch-dot" style="background:#D8C5A5;" title="Sand Beige"></span>
-            <span class="ppl-swatch-dot" style="background:#D97246;" title="Amber Orange"></span>
-            <span class="ppl-swatch-dot" style="background:#263B6A;" title="Midnight Blue"></span>
-            <span class="ppl-swatch-more">+18</span>
-          </div>
-        {%- endif -%}
+        <div class="ppl-card__swatches" aria-label="Custom yarn colors available">
+          <span class="ppl-swatch-dot" style="background:#7B8E64;" title="Olive Green"></span>
+          <span class="ppl-swatch-dot" style="background:#D8C5A5;" title="Sand Beige"></span>
+          <span class="ppl-swatch-dot" style="background:#D97246;" title="Amber Orange"></span>
+          <span class="ppl-swatch-dot" style="background:#263B6A;" title="Midnight Blue"></span>
+          <span class="ppl-swatch-more">+18</span>
+        </div>
       {%- endif -%}
     </div>
   </article>

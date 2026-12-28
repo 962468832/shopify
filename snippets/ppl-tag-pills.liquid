@@ -4,6 +4,19 @@
   into clean English labels linked to the appropriate collection/page/search URL.
 {% endcomment %}
 {%- if tags != blank -%}
+  {%- liquid
+    assign max_level_dots = 0
+    for raw_tag in tags
+      assign tl_chk = raw_tag | strip | downcase
+      if tl_chk == 'level:intermediate' and max_level_dots < 3
+        assign max_level_dots = 3
+      elsif tl_chk == 'level:easy' and max_level_dots < 2
+        assign max_level_dots = 2
+      elsif tl_chk == 'level:beginner' and max_level_dots < 1
+        assign max_level_dots = 1
+      endif
+    endfor
+  -%}
   <div class="ppl-tag-pills" aria-label="Project tags">
     {%- for raw_tag in tags -%}
       {%- assign t = raw_tag | strip -%}
@@ -13,14 +26,20 @@
 
       {%- case tl -%}
         {%- when 'level:beginner' -%}
-          {%- assign label = '●○○ Beginner' -%}
-          {%- assign href = '/pages/beginner-projects' -%}
+          {%- if max_level_dots == 1 -%}
+            {%- assign label = '●○○ Beginner' -%}
+            {%- assign href = '/pages/beginner-projects' -%}
+          {%- endif -%}
         {%- when 'level:easy' -%}
-          {%- assign label = '●●○ Easy' -%}
-          {%- assign href = '/pages/easy-projects' -%}
+          {%- if max_level_dots == 2 -%}
+            {%- assign label = '●●○ Easy' -%}
+            {%- assign href = '/pages/easy-projects' -%}
+          {%- endif -%}
         {%- when 'level:intermediate' -%}
-          {%- assign label = '●●● Intermediate' -%}
-          {%- assign href = '/pages/intermediate-projects' -%}
+          {%- if max_level_dots == 3 -%}
+            {%- assign label = '●●● Intermediate' -%}
+            {%- assign href = '/pages/intermediate-projects' -%}
+          {%- endif -%}
         {%- when 'format:diy-kit' -%}
           {%- assign label = 'DIY Kit + Video' -%}
           {%- assign href = '/collections/all-kits' -%}

@@ -88,12 +88,15 @@
         if (!url) return '';
         var yt = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
         if (yt) return 'https://www.youtube.com/embed/' + yt[1] + '?autoplay=1&rel=0';
+        var pvm = url.match(/player\.vimeo\.com\/video\/(\d+)([^"']*)/);
+        if (pvm) return 'https://player.vimeo.com/video/' + pvm[1] + (pvm[2] ? (pvm[2].indexOf('autoplay=') !== -1 ? pvm[2] : pvm[2] + '&autoplay=1') : '?autoplay=1');
         var vm = url.match(/vimeo\.com\/(\d+)(?:\/([a-zA-Z0-9]+))?/);
         if (vm) return 'https://player.vimeo.com/video/' + vm[1] + (vm[2] ? '?h=' + vm[2] + '&autoplay=1' : '?autoplay=1');
         return url;
       }
 
       function closeModal() {
+        if (!modal.classList.contains('is-open')) return;
         modal.classList.remove('is-open');
         stage.innerHTML = '';
         document.body.style.overflow = '';
@@ -117,6 +120,10 @@
 
       modal.addEventListener('click', function (e) {
         if (e.target === modal || e.target.closest('[data-ppl-reel-close]')) closeModal();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeModal();
       });
     })();
   </script>

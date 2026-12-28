@@ -185,44 +185,51 @@
                   Load More
                 </a>
               </div>
-              <script>
-                (function () {
-                  var wrap = document.querySelector('[data-ppl-load-more-wrap]');
-                  if (!wrap || wrap.dataset.bound === '1') return;
-                  wrap.dataset.bound = '1';
-                  wrap.addEventListener('click', function (e) {
-                    var btn = e.target.closest('[data-ppl-load-more]');
-                    if (!btn) return;
-                    e.preventDefault();
-                    var url = btn.getAttribute('href');
-                    if (!url) return;
-                    btn.textContent = 'Loading...';
-                    fetch(url)
-                      .then(function (r) { return r.text(); })
-                      .then(function (html) {
-                        var doc = new DOMParser().parseFromString(html, 'text/html');
-                        var nextItems = doc.querySelectorAll('#product-grid > li');
-                        var grid = document.getElementById('product-grid');
-                        nextItems.forEach(function (li) { grid.appendChild(li); });
-                        var nextBtn = doc.querySelector('[data-ppl-load-more]');
-                        if (nextBtn) {
-                          btn.setAttribute('href', nextBtn.getAttribute('href'));
-                          btn.textContent = 'Load More';
-                        } else {
-                          wrap.remove();
-                        }
-                        if (window.PPLWishlist) window.PPLWishlist.sync();
-                      })
-                      .catch(function () { window.location.href = url; });
-                  });
-                })();
-              </script>
             {%- endif -%}
           </div>
         {%- endif -%}
       </div>
     </div>
   {%- endpaginate -%}
+  <script>
+    (function () {
+      if (window.__pplLoadMoreBound) return;
+      window.__pplLoadMoreBound = true;
+      document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-ppl-load-more]');
+        if (!btn) return;
+        e.preventDefault();
+        var url = btn.getAttribute('href');
+        if (!url || btn.dataset.loading === '1') return;
+        btn.dataset.loading = '1';
+        btn.textContent = 'Loading...';
+        var wrap = btn.closest('[data-ppl-load-more-wrap]');
+        fetch(url)
+          .then(function (r) { return r.text(); })
+          .then(function (html) {
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            var nextItems = doc.querySelectorAll('#product-grid > li');
+            var grid = document.getElementById('product-grid');
+            if (grid) {
+              nextItems.forEach(function (li) {
+                li.classList.remove('scroll-trigger--offscreen');
+                grid.appendChild(li);
+              });
+            }
+            var nextBtn = doc.querySelector('[data-ppl-load-more]');
+            if (nextBtn) {
+              btn.setAttribute('href', nextBtn.getAttribute('href'));
+              btn.textContent = 'Load More';
+              btn.dataset.loading = '0';
+            } else if (wrap) {
+              wrap.remove();
+            }
+            if (window.PPLWishlist) window.PPLWishlist.sync();
+          })
+          .catch(function () { window.location.href = url; });
+      });
+    })();
+  </script>
   {% if section.settings.image_shape == 'arch' %}
     {{ 'mask-arch.svg' | inline_asset_content }}
   {%- endif -%}

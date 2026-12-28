@@ -160,9 +160,12 @@
           var stage = document.querySelector('#PplVideoCourseDetails-{{ section.id }} [data-pdp-video-stage]');
           var frame = stage && stage.querySelector('[data-pdp-video-frame]');
           if (!stage || !frame) return;
-          var m = String(frame.dataset.vimeoSrc || '').match(/vimeo\.com\/video\/(\d+)/);
+          var srcStr = String(frame.dataset.vimeoSrc || '');
+          var m = srcStr.match(/vimeo\.com\/video\/(\d+)/);
           if (!m) return;
-          fetch('https://vimeo.com/api/oembed.json?url=' + encodeURIComponent('https://vimeo.com/' + m[1]))
+          var hm = srcStr.match(/[?&]h=([a-zA-Z0-9]+)/);
+          var oembedTarget = 'https://vimeo.com/' + m[1] + (hm ? '/' + hm[1] : '');
+          fetch('https://vimeo.com/api/oembed.json?url=' + encodeURIComponent(oembedTarget))
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (d) {
               if (!d || !d.width || !d.height) return;

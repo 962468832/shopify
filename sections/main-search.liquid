@@ -344,25 +344,7 @@
                   </li>
                 {%- endfor -%}
               </ul>
-              <script>
-                (function () {
-                  var bar = document.querySelector('[data-ppl-search-tabs]');
-                  var list = document.querySelector('[data-ppl-search-list]');
-                  if (!bar || !list) return;
-                  var items = [].slice.call(list.querySelectorAll('[data-search-kind]'));
-                  bar.addEventListener('click', function (e) {
-                    var btn = e.target.closest('[data-search-tab]');
-                    if (!btn) return;
-                    var kind = btn.getAttribute('data-search-tab');
-                    bar.querySelectorAll('[data-search-tab]').forEach(function (b) {
-                      b.classList.toggle('is-active', b === btn);
-                    });
-                    items.forEach(function (li) {
-                      li.style.display = (kind === 'all' || li.getAttribute('data-search-kind') === kind) ? '' : 'none';
-                    });
-                  });
-                })();
-              </script>
+              <p class="ppl-wl-empty" data-ppl-search-tab-empty hidden style="padding:28px 16px;">No matching items in this category on this page.</p>
               {%- if paginate.pages > 1 -%}
                 {% render 'pagination', paginate: paginate %}
               {%- endif -%}
@@ -373,6 +355,32 @@
     {%- endif -%}
   </div>
 {% endpaginate %}
+<script>
+  (function () {
+    if (window.__pplSearchTabsBound) return;
+    window.__pplSearchTabsBound = true;
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-ppl-search-tabs] [data-search-tab]');
+      if (!btn) return;
+      var bar = btn.closest('[data-ppl-search-tabs]');
+      var container = bar && bar.closest('#product-grid, #ProductGridContainer, .template-search__results');
+      var list = container ? container.querySelector('[data-ppl-search-list]') : document.querySelector('[data-ppl-search-list]');
+      if (!list) return;
+      var kind = btn.getAttribute('data-search-tab');
+      bar.querySelectorAll('[data-search-tab]').forEach(function (b) {
+        b.classList.toggle('is-active', b === btn);
+      });
+      var shown = 0;
+      list.querySelectorAll('[data-search-kind]').forEach(function (li) {
+        var match = kind === 'all' || li.getAttribute('data-search-kind') === kind;
+        li.style.display = match ? '' : 'none';
+        if (match) shown++;
+      });
+      var emptyMsg = container && container.querySelector('[data-ppl-search-tab-empty]');
+      if (emptyMsg) emptyMsg.hidden = shown > 0;
+    });
+  })();
+</script>
 {% if section.settings.image_shape == 'arch' %}
   {{ 'mask-arch.svg' | inline_asset_content }}
 {%- endif -%}
