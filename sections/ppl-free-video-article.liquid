@@ -38,9 +38,9 @@
       assign ifr_parts = article.content | split: '<iframe'
       assign first_ifr = ifr_parts[1] | split: '>' | first
       if first_ifr contains 'src="'
-        assign video_url = first_ifr | split: 'src="' | last | split: '"' | first
+        assign video_url = first_ifr | split: 'src="' | last | split: '"' | first | replace: '&amp;', '&'
       elsif first_ifr contains "src='"
-        assign video_url = first_ifr | split: "src='" | last | split: "'" | first
+        assign video_url = first_ifr | split: "src='" | last | split: "'" | first | replace: '&amp;', '&'
       endif
     endif
     if video_url == blank and article.content contains 'youtu.be/'

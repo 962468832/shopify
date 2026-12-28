@@ -247,10 +247,15 @@
                   {%- assign is_free = false -%}
                   {%- if ep_acc == 'free' or ep_idx == 1 and ep_acc != 'locked' -%}{%- assign is_free = true -%}{%- endif -%}
                   {%- assign num_str = ep_idx | prepend: '0' | slice: -2, 2 -%}
+                  {%- assign ep_prefix = ep_title | slice: 0, 2 -%}
+                  {%- assign ep_display_title = num_str | append: '. ' | append: ep_title -%}
+                  {%- if ep_prefix == num_str -%}
+                    {%- assign ep_display_title = ep_title -%}
+                  {%- endif -%}
                   <li class="ppl-curr-item{% if is_free %} is-active{% endif %}">
                     <span class="ppl-curr-ico" aria-hidden="true">{% if is_free %}▷{% elsif customer_has_access %}▶{% else %}🔒{% endif %}</span>
                     <div class="ppl-curr-main">
-                      <span class="ppl-curr-title">{{ num_str }}. {{ ep_title | escape }}</span>
+                      <span class="ppl-curr-title">{{ ep_display_title | escape }}</span>
                       <div class="ppl-curr-meta">
                         {%- if ep_dur != blank -%}<span class="ppl-curr-dur">{{ ep_dur | escape }}</span>{%- endif -%}
                         {%- if is_free -%}<span class="ppl-curr-free">FREE</span>{%- endif -%}
@@ -350,12 +355,17 @@
                   {%- assign is_free = false -%}
                   {%- if ep_acc == 'free' or ep_idx == 1 and ep_acc != 'locked' -%}{%- assign is_free = true -%}{%- endif -%}
                   {%- assign num_str = ep_idx | prepend: '0' | slice: -2, 2 -%}
+                  {%- assign ep_prefix = ep_title | slice: 0, 2 -%}
+                  {%- assign ep_display_title = num_str | append: '. ' | append: ep_title -%}
+                  {%- if ep_prefix == num_str -%}
+                    {%- assign ep_display_title = ep_title -%}
+                  {%- endif -%}
                   <li class="ppl-curr-item{% if is_free %} is-active{% elsif customer_has_access %} is-unlocked{% else %} is-locked{% endif %}">
                     {%- if customer_has_access and locked_url != blank and is_free == false -%}
                       <a href="{{ locked_url }}#ep-{{ ep_idx }}" class="ppl-curr-row-link">
                         <span class="ppl-curr-ico" aria-hidden="true">▶</span>
                         <div class="ppl-curr-main">
-                          <span class="ppl-curr-title">{{ num_str }}. {{ ep_title | escape }}</span>
+                          <span class="ppl-curr-title">{{ ep_display_title | escape }}</span>
                           <div class="ppl-curr-meta">
                             {%- if ep_dur != blank -%}<span class="ppl-curr-dur">{{ ep_dur | escape }}</span>{%- endif -%}
                           </div>
@@ -365,7 +375,7 @@
                       <a href="#PplCourseConversion" class="ppl-curr-row-link">
                         <span class="ppl-curr-ico" aria-hidden="true">🔒</span>
                         <div class="ppl-curr-main">
-                          <span class="ppl-curr-title">{{ num_str }}. {{ ep_title | escape }}</span>
+                          <span class="ppl-curr-title">{{ ep_display_title | escape }}</span>
                           <div class="ppl-curr-meta">
                             {%- if ep_dur != blank -%}<span class="ppl-curr-dur">{{ ep_dur | escape }}</span>{%- endif -%}
                           </div>
@@ -374,7 +384,7 @@
                     {%- else -%}
                       <span class="ppl-curr-ico" aria-hidden="true">▷</span>
                       <div class="ppl-curr-main">
-                        <span class="ppl-curr-title">{{ num_str }}. {{ ep_title | escape }}</span>
+                        <span class="ppl-curr-title">{{ ep_display_title | escape }}</span>
                         <div class="ppl-curr-meta">
                           {%- if ep_dur != blank -%}<span class="ppl-curr-dur">{{ ep_dur | escape }}</span>{%- endif -%}
                           <span class="ppl-curr-free">FREE</span>
