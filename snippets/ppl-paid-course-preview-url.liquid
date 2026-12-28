@@ -1,0 +1,34 @@
+{%- comment -%}
+  Resolves the 30-second preview MP4 URL for paid-from-start video courses.
+  Checks article metafield `custom.course_preview_video` first, then falls back
+  to the Shopify Files CDN preview clips for the 5 standalone collar/scarf courses.
+  Never exposes full paid course URLs.
+{%- endcomment -%}
+{%- liquid
+  assign preview_url = ''
+  if article != blank and article.metafields.custom.course_preview_video.value != blank
+    assign preview_url = article.metafields.custom.course_preview_video.value | strip
+  endif
+  if preview_url == blank
+    assign slug = ''
+    if article != blank
+      assign slug = article.handle | split: '/' | last
+    elsif product != blank
+      assign slug = product.handle
+    endif
+    assign slug = slug | remove_last: '-crochet-tutorial' | remove_last: '-video-tutorial'
+    case slug
+      when 'christmas-star-pet-collar'
+        assign preview_url = 'https://cdn.shopify.com/videos/c/o/v/4b329dd5e5dd4fb3a6d5db1e4233868b.mp4'
+      when 'new-year-double-petal-pet-collar'
+        assign preview_url = 'https://cdn.shopify.com/videos/c/o/v/fd1b78b20c0a491b86d81e2578c87ddf.mp4'
+      when 'scalloped-lace-pet-collar'
+        assign preview_url = 'https://cdn.shopify.com/videos/c/o/v/4fee656dcc9c49e5a32396b402388359.mp4'
+      when 'sophie-ribbed-pet-scarf'
+        assign preview_url = 'https://cdn.shopify.com/videos/c/o/v/eb55ba02688d4aa99a0bd29e0140db4a.mp4'
+      when 'spring-pet-scarf'
+        assign preview_url = 'https://cdn.shopify.com/videos/c/o/v/7db65473011149e18fd0b4a81e4560aa.mp4'
+    endcase
+  endif
+  echo preview_url
+-%}

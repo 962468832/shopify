@@ -170,7 +170,7 @@
                   {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
                 {%- endif -%}
                 <div class="ppl-card__top-left">
-                  <span class="ppl-badge-pill ppl-badge-pill--video">{% if prod.tags contains 'paid-from-start' %}PAID COURSE{% else %}FREE PREVIEW{% endif %}</span>
+                  <span class="ppl-badge-pill ppl-badge-pill--video">{% if prod.tags contains 'paid-from-start' %}▶ 30s PREVIEW{% else %}FREE PREVIEW{% endif %}</span>
                 </div>
                 <span class="ppl-tut-card__play" aria-hidden="true">▶</span>
                 {%- if dur != blank -%}
@@ -182,7 +182,7 @@
                 <div class="ppl-tut-card__meta">
                   {%- render 'ppl-skill-badge', tags: prod.tags, style: 'inline', fallback_level: lvl -%}
                 </div>
-                <a class="ppl-tut-card__cta" href="{{ prod.url }}">{% if prod.tags contains 'paid-from-start' %}View Course · {{ prod.price | money }}{% else %}Watch First Lesson Free{% endif %} →</a>
+                <a class="ppl-tut-card__cta" href="{{ prod.url }}">{% if prod.tags contains 'paid-from-start' %}Watch 30s Preview · {{ prod.price | money }}{% else %}Watch First Lesson Free{% endif %} →</a>
               </div>
             </article>
           {%- endif -%}
@@ -216,7 +216,7 @@
                 <img src="{{ art.image | image_url: width: 720 }}" alt="{{ art.title | escape }}" loading="lazy">
               {%- endif -%}
               <div class="ppl-card__top-left">
-                <span class="ppl-badge-pill ppl-badge-pill--video">{% if art.tags contains 'paid-from-start' %}PAID COURSE{% else %}FREE PREVIEW{% endif %}</span>
+                <span class="ppl-badge-pill ppl-badge-pill--video">{% if art.tags contains 'paid-from-start' %}▶ 30s PREVIEW{% else %}FREE PREVIEW{% endif %}</span>
               </div>
               <span class="ppl-tut-card__play" aria-hidden="true">▶</span>
               {%- if dur != blank -%}
@@ -228,7 +228,7 @@
               <div class="ppl-tut-card__meta">
                 {%- render 'ppl-skill-badge', tags: art.tags, style: 'inline', fallback_level: lvl -%}
               </div>
-              <a class="ppl-tut-card__cta" href="{{ art.url }}">{% if art.tags contains 'paid-from-start' %}View Paid Course{% else %}Watch First Lesson Free{% endif %} →</a>
+              <a class="ppl-tut-card__cta" href="{{ art.url }}">{% if art.tags contains 'paid-from-start' %}Watch 30s Preview{% else %}Watch First Lesson Free{% endif %} →</a>
             </div>
           </article>
         {%- endfor -%}

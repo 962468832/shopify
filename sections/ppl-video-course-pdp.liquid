@@ -77,8 +77,13 @@
   endif
 
   assign ep1_embed = ''
+  assign preview_video_url = ''
   if product.tags contains 'paid-from-start'
     assign ep1_raw = ''
+    capture preview_video_url
+      render 'ppl-paid-course-preview-url', article: course_article, product: product
+    endcapture
+    assign preview_video_url = preview_video_url | strip
   endif
   if ep1_raw != blank
     if ep1_raw contains 'player.vimeo.com/video/'
@@ -101,12 +106,12 @@
     endif
   endif
 
-  if is_vo == false and ep1_embed == blank
+  if is_vo == false and ep1_embed == blank and preview_video_url == blank
     assign should_render = false
   endif
 
   assign show_preview = false
-  if ep1_embed != blank
+  if ep1_embed != blank or preview_video_url != blank
     assign show_preview = true
   endif
   assign customer_has_access = false
@@ -335,6 +340,25 @@
             {%- if ep1_embed != blank -%}
               {%- assign p_key = 'course_' | append: product.handle | append: '_ep1' -%}
               {% render 'ppl-video-player', video_url: ep1_embed, video_key: p_key, poster_url: poster_img, title: course_heading, badge_text: 'FREE LESSON 1' %}
+            {%- elsif preview_video_url != blank -%}
+              {%- assign p_key = 'course_' | append: product.handle | append: '_preview30' -%}
+              {%- assign preview_vid = product.selected_or_first_available_variant.id -%}
+              {%- assign preview_price = product.selected_or_first_available_variant.price | money -%}
+              {%- assign preview_unlocked_url = '' -%}
+              {%- if customer_has_access and locked_url != blank -%}
+                {%- assign preview_unlocked_url = locked_url -%}
+              {%- endif -%}
+              {% render 'ppl-video-player',
+                video_url: preview_video_url,
+                video_key: p_key,
+                poster_url: poster_img,
+                title: course_heading,
+                badge_text: '▶ 30s FREE PREVIEW',
+                preview_mode: true,
+                unlock_variant_id: preview_vid,
+                unlock_price: preview_price,
+                unlocked_url: preview_unlocked_url
+              %}
             {%- else -%}
               <div class="ppl-player ppl-player--empty">
                 <div class="ppl-player__viewport">
@@ -355,6 +379,20 @@
             </div>
             {%- if episodes_raw != blank -%}
               <ol class="ppl-curr-list">
+                {%- if ep1_embed == blank and preview_video_url != blank -%}
+                  <li class="ppl-curr-item is-active">
+                    <button type="button" class="ppl-curr-row-btn" data-ppl-play-preview>
+                      <span class="ppl-curr-ico" aria-hidden="true">▷</span>
+                      <div class="ppl-curr-main">
+                        <span class="ppl-curr-title">Course Preview (Finished Piece + Close-Up Demo)</span>
+                        <div class="ppl-curr-meta">
+                          <span class="ppl-curr-dur">0:30</span>
+                          <span class="ppl-curr-free">FREE PREVIEW</span>
+                        </div>
+                      </div>
+                    </button>
+                  </li>
+                {%- endif -%}
                 {%- assign ep_idx = 0 -%}
                 {%- for raw_line in ep_lines -%}
                   {%- assign clean = raw_line | strip -%}
