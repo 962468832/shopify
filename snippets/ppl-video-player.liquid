@@ -1,0 +1,86 @@
+{%- comment -%}
+  PetPartyLab v2.1 — Shared Enhanced Video Player (Vimeo SDK + YouTube API + HTML5 MP4 Preview)
+  Features: Poster cover before play, -10s / Play-Pause / +10s tactile controls,
+  localStorage resume-from-last-pause memory, and 30s preview end-card CTA.
+  Params:
+    video_url: Vimeo, YouTube, or direct MP4 URL
+    video_key: unique persistence key (e.g. handle + ep1)
+    poster_url: optional cover image URL
+    title: video title for aria-label
+    badge_text: optional pill badge on poster (e.g. 'FREE LESSON 1' or '▶ 30s FREE PREVIEW')
+    preview_mode: optional boolean for 30s preview clips (shows end-of-preview unlock overlay)
+    unlock_variant_id: optional Shopify variant ID for instant AJAX unlock CTA
+    unlock_price: optional formatted price string for CTA button
+    unlocked_url: optional full-course URL when customer already owns access
+{%- endcomment -%}
+{%- liquid
+  assign v_url = video_url | default: '' | strip
+  assign v_key = video_key | default: v_url
+  assign v_title = title | default: 'Video Lesson'
+  assign v_poster = poster_url | default: ''
+  assign is_preview = preview_mode | default: false
+  assign v_unlock_vid = unlock_variant_id | default: ''
+  assign v_unlock_price = unlock_price | default: ''
+  assign v_unlocked_url = unlocked_url | default: ''
+-%}
+<div
+  class="ppl-player{% if is_preview %} ppl-player--preview{% endif %}"
+  data-ppl-player
+  data-video-url="{{ v_url | escape }}"
+  data-video-key="{{ v_key | escape }}"
+  {% if is_preview %}data-preview-mode="true"{% endif %}
+>
+  <div class="ppl-player__viewport">
+    <div class="ppl-player__stage" data-ppl-stage></div>
+    <div class="ppl-player__poster" data-ppl-poster>
+      {%- if v_poster != blank -%}
+        <img src="{{ v_poster }}" alt="{{ v_title | escape }}" loading="eager">
+      {%- else -%}
+        <div class="ppl-player__poster-fallback"></div>
+      {%- endif -%}
+      <div class="ppl-player__poster-scrim"></div>
+      {%- if badge_text != blank -%}
+        <span class="ppl-player__badge">{{ badge_text | escape }}</span>
+      {%- endif -%}
+      <button type="button" class="ppl-player__play-big" data-ppl-start-play aria-label="Play {{ v_title | escape }}">
+        <span aria-hidden="true">▶</span>
+      </button>
+      <button type="button" class="ppl-player__resume" data-ppl-resume-btn hidden>▶ Resume</button>
+    </div>
+    {%- if is_preview -%}
+      <div class="ppl-player__preview-end" data-ppl-preview-end hidden>
+        <div class="ppl-player__preview-end-card">
+          {%- if v_unlocked_url != blank -%}
+            <span class="ppl-player__preview-end-pill">✓ FULL COURSE UNLOCKED</span>
+            <h4>You already have full access</h4>
+            <p>Jump straight into the complete step-by-step HD tutorial.</p>
+            <div class="ppl-player__preview-end-actions">
+              <a class="ppl-btn ppl-btn--primary" href="{{ v_unlocked_url }}">Watch Full Course →</a>
+              <button type="button" class="ppl-btn ppl-btn--ghost-light" data-ppl-replay-preview>↺ Replay Preview</button>
+            </div>
+          {%- else -%}
+            <span class="ppl-player__preview-end-pill">30s PREVIEW COMPLETE</span>
+            <h4>Ready to crochet the full project?</h4>
+            <p>Unlock the complete step-by-step HD English video tutorial with instant, long-term access.</p>
+            <div class="ppl-player__preview-end-actions">
+              {%- if v_unlock_vid != blank -%}
+                <button type="button" class="ppl-btn ppl-btn--primary" data-ppl-atc-variant="{{ v_unlock_vid }}">
+                  Unlock Full Course{% if v_unlock_price != blank %} · {{ v_unlock_price }}{% endif %}
+                </button>
+              {%- else -%}
+                <a class="ppl-btn ppl-btn--primary" href="#PplCourseConversion">Unlock Full Course →</a>
+              {%- endif -%}
+              <button type="button" class="ppl-btn ppl-btn--ghost-light" data-ppl-replay-preview>↺ Replay Preview</button>
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+  <div class="ppl-player__controls" role="group" aria-label="Video playback controls">
+    <button type="button" class="ppl-player__ctrl" data-ppl-ctrl="back" aria-label="Rewind 10 seconds">↺ -10s</button>
+    <button type="button" class="ppl-player__ctrl ppl-player__ctrl--primary" data-ppl-ctrl="toggle" aria-pressed="false">{% if is_preview %}▶ Play 30s Preview{% else %}▶ Play{% endif %}</button>
+    <button type="button" class="ppl-player__ctrl" data-ppl-ctrl="fwd" aria-label="Forward 10 seconds">+10s ↻</button>
+    <span class="ppl-player__time" data-ppl-time>{% if is_preview %}30s free preview{% else %}Ready to play{% endif %}</span>
+  </div>
+</div>
