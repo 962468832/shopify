@@ -41,8 +41,8 @@
             "subheading": "Soft core-spun cotton macramé leash & collar kits in your favorite colors — sturdy, cozy, and doable in an afternoon.",
             "button_label": "Shop Leashes & Collars",
             "link": "/collections/leashes-collars",
-            "secondary_label": "▷ Browse by Skill Level",
-            "secondary_link": "/pages/beginner-projects"
+            "secondary_label": "▷ Shop Flower Walk Leash",
+            "secondary_link": "/products/flower-walk-dog-leash-macrame-kit"
           }
         },
         "slide_sweater": {
@@ -115,11 +115,12 @@
             "title": "Leash & Collar Kit",
             "price_text": "From $19.99",
             "link": "/collections/leashes-collars",
-            "image": "shopify://shop_images/nb3-home-rhythm-02.jpg",
-            "swatch_1": "#7B8E64",
-            "swatch_2": "#D8C5A5",
-            "swatch_3": "#D97246",
-            "swatch_4": "#263B6A",
+            "image": "shopify://shop_images/retro-twist-dog-leash-macrame-kit-lifestyle.jpg",
+            "hover_image": "shopify://shop_images/xhs_08_clean.jpg",
+            "swatch_1": "#6F8FAF",
+            "swatch_2": "#AA3829",
+            "swatch_3": "#E8D28B",
+            "swatch_4": "#152853",
             "more_colors_count": 6
           }
         },
