@@ -228,6 +228,8 @@
         {%- assign fblog = blogs[bh] -%}
         {%- if fblog != blank -%}
           {%- for art in fblog.articles -%}
+            {%- capture paid_slug -%}{% render 'ppl-legacy-paid-course', article: art %}{%- endcapture -%}
+            {%- if paid_slug != blank -%}{%- continue -%}{%- endif -%}
             {%- if bh == 'free-beginner-course' -%}
               {%- if art.handle contains '-01' or art.handle contains '-ep01' -%}{%- continue -%}{%- endif -%}
             {%- endif -%}

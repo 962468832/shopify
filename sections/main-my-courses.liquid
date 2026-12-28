@@ -44,7 +44,7 @@
       </p>
       <div class="ppl-my-courses__gate-btns">
         <a class="button" href="{{ routes.account_login_url }}">Log in with checkout email →</a>
-        <a class="button button--secondary" href="{{ course_blog.url | default: '/blogs/full-project-courses' }}">Watch Episode 1 Free</a>
+        <a class="button button--secondary" href="{{ course_blog.url | default: '/blogs/full-project-courses' }}">Explore courses</a>
       </div>
     </div>
   {%- else -%}
@@ -85,6 +85,9 @@
 
             assign is_unlocked = false
             for order in customer.orders
+              if article.tags contains 'paid-from-start' and order.financial_status != 'paid'
+                continue
+              endif
               unless order.cancelled
                 if order.financial_status == 'paid' or order.financial_status == 'partially_paid' or order.financial_status == 'authorized'
                   for line_item in order.line_items
@@ -242,6 +245,9 @@
               assign course_is_parent = true
             endif
             for order in customer.orders
+              if article.tags contains 'paid-from-start' and order.financial_status != 'paid'
+                continue
+              endif
               unless order.cancelled
                 if order.financial_status == 'paid' or order.financial_status == 'partially_paid' or order.financial_status == 'authorized'
                   for line_item in order.line_items
@@ -309,15 +315,15 @@
                   loading="lazy"
                 >
               {%- else -%}
-                <div class="ppl-course-card__placeholder">▶ Episode 1 Free</div>
+                <div class="ppl-course-card__placeholder">Video Course</div>
               {%- endif -%}
-              <span class="ppl-course-card__badge">Episode 1 Free</span>
+              <span class="ppl-course-card__badge">{% if article.tags contains 'paid-from-start' %}Paid Course{% else %}Episode 1 Free{% endif %}</span>
             </a>
             <div class="ppl-course-card__body">
               <h3><a href="{{ article.url }}">{{ article.title }}</a></h3>
               <p class="ppl-course-card__sub">{{ course_subtitle }}</p>
               <div class="ppl-course-card__foot">
-                <a class="button button--secondary" href="{{ article.url }}">Watch Episode 1 Free →</a>
+                <a class="button button--secondary" href="{{ article.url }}">{% if article.tags contains 'paid-from-start' %}View Paid Course{% else %}Watch Episode 1 Free{% endif %} →</a>
               </div>
             </div>
           </article>
@@ -332,7 +338,7 @@
             {%- if customer and unlocked_count > 0 -%}
               Explore more video courses
             {%- else -%}
-              All video courses (Episode 1 Free)
+              All video courses
             {%- endif -%}
           </h2>
           <a class="link underlined-link" href="{{ course_blog.url }}">View full catalog →</a>

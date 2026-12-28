@@ -1,0 +1,6 @@
+{%- comment -%}Match both Shopify's blog/slug article handle and the short slug. Never render an old full-video body for these lessons.{%- endcomment -%}
+{%- assign slug = article.handle | split: '/' | last -%}
+{%- case slug -%}
+  {%- when 'sophie-ribbed-pet-scarf-crochet-tutorial', 'christmas-star-pet-collar-crochet-tutorial', 'scalloped-lace-pet-collar-crochet-tutorial', 'spring-pet-scarf-crochet-tutorial', 'new-year-double-petal-pet-collar-crochet-tutorial' -%}
+    {{- slug | remove_last: '-crochet-tutorial' -}}
+{%- endcase -%}

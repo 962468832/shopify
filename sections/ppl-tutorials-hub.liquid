@@ -42,7 +42,7 @@
       <div>
         <h1 class="ppl-sec__title">Tutorials</h1>
         <p class="ppl-sec__sub">
-          Watch the first lesson of every project for free. Unlock the full course with a DIY kit or purchase the video course separately.
+          Explore project courses, free mini projects and step-by-step stitch guides.
         </p>
       </div>
       <a class="ppl-btn ppl-btn--primary" href="/pages/my-courses">My Courses →</a>
@@ -57,7 +57,7 @@
 
     {%- comment %} Dynamic Tab Intro {% endcomment -%}
     <p class="ppl-sec__sub" data-ppl-tut-intro style="margin:14px 0 4px;">
-      Watch Episode 1 free on every full project course. Unlock all episodes with a kit or standalone video class.
+      Look for Free Preview to try the first lesson. Paid courses unlock after checkout.
     </p>
 
     {%- comment %} Filter + Count + Sort {% endcomment -%}
@@ -170,7 +170,7 @@
                   {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
                 {%- endif -%}
                 <div class="ppl-card__top-left">
-                  <span class="ppl-badge-pill ppl-badge-pill--video">FREE PREVIEW</span>
+                  <span class="ppl-badge-pill ppl-badge-pill--video">{% if prod.tags contains 'paid-from-start' %}PAID COURSE{% else %}FREE PREVIEW{% endif %}</span>
                 </div>
                 <span class="ppl-tut-card__play" aria-hidden="true">▶</span>
                 {%- if dur != blank -%}
@@ -182,7 +182,7 @@
                 <div class="ppl-tut-card__meta">
                   {%- render 'ppl-skill-badge', tags: prod.tags, style: 'inline', fallback_level: lvl -%}
                 </div>
-                <a class="ppl-tut-card__cta" href="{{ prod.url }}">Watch First Lesson Free →</a>
+                <a class="ppl-tut-card__cta" href="{{ prod.url }}">{% if prod.tags contains 'paid-from-start' %}View Course · {{ prod.price | money }}{% else %}Watch First Lesson Free{% endif %} →</a>
               </div>
             </article>
           {%- endif -%}
@@ -216,7 +216,7 @@
                 <img src="{{ art.image | image_url: width: 720 }}" alt="{{ art.title | escape }}" loading="lazy">
               {%- endif -%}
               <div class="ppl-card__top-left">
-                <span class="ppl-badge-pill ppl-badge-pill--video">FREE PREVIEW</span>
+                <span class="ppl-badge-pill ppl-badge-pill--video">{% if art.tags contains 'paid-from-start' %}PAID COURSE{% else %}FREE PREVIEW{% endif %}</span>
               </div>
               <span class="ppl-tut-card__play" aria-hidden="true">▶</span>
               {%- if dur != blank -%}
@@ -228,15 +228,19 @@
               <div class="ppl-tut-card__meta">
                 {%- render 'ppl-skill-badge', tags: art.tags, style: 'inline', fallback_level: lvl -%}
               </div>
-              <a class="ppl-tut-card__cta" href="{{ art.url }}">Watch First Lesson Free →</a>
+              <a class="ppl-tut-card__cta" href="{{ art.url }}">{% if art.tags contains 'paid-from-start' %}View Paid Course{% else %}Watch First Lesson Free{% endif %} →</a>
             </div>
           </article>
         {%- endfor -%}
       {%- endif -%}
 
       {%- comment %} TAB 2: Mini Crochet Projects (YouTube free mini tutorials, Feishu image13) {% endcomment -%}
+      {% render 'ppl-mini-projects', order: card_idx %}
+      {%- assign card_idx = card_idx | plus: 67 -%}
       {%- if blog_mini != blank -%}
         {%- for art in blog_mini.articles -%}
+          {%- capture paid_slug -%}{% render 'ppl-legacy-paid-course', article: art %}{%- endcapture -%}
+          {%- if paid_slug != blank -%}{%- continue -%}{%- endif -%}
           {%- if using_mini_fallback -%}
             {%- if art.handle contains '-01' or art.handle contains '-ep01' -%}{%- continue -%}{%- endif -%}
           {%- endif -%}
@@ -448,7 +452,7 @@
 
     var TAB_COPY = {
       courses: {
-        intro: 'Watch Episode 1 free on every full project course. Unlock all episodes with a kit or standalone video class.',
+        intro: 'Look for Free Preview to try the first lesson. Paid courses unlock after checkout.',
         ctaText: 'Need materials for your project?',
         ctaLabel: 'Shop DIY Kits →',
         ctaHref: '/collections/all-kits'
@@ -545,10 +549,12 @@
       return '';
     }
 
+    var returnFocus;
     function closeTutModal() {
       if (!modal.classList.contains('is-open')) return;
       modal.classList.remove('is-open');
-      stage.innerHTML = '';
+      stage.replaceChildren();
+      if (returnFocus) returnFocus.focus();
       document.body.style.overflow = '';
     }
 
@@ -558,8 +564,16 @@
       var embed = toEmbed(trigger.getAttribute('data-ppl-yt-play') || '');
       if (!embed) return;
       e.preventDefault();
-      stage.innerHTML = '<iframe src="' + embed + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+      returnFocus = trigger;
+      modal.querySelector('.ppl-video-modal__box').classList.toggle('is-portrait', !!trigger.closest('.ppl-mini'));
+      var player = document.createElement('iframe');
+      player.src = embed;
+      player.title = trigger.getAttribute('aria-label') || trigger.closest('article')?.querySelector('h3')?.textContent || 'Tutorial video';
+      player.allow = 'autoplay; fullscreen; picture-in-picture';
+      player.allowFullscreen = true;
+      stage.replaceChildren(player);
       modal.classList.add('is-open');
+      modal.querySelector('[data-ppl-tut-close]').focus();
       document.body.style.overflow = 'hidden';
     });
 

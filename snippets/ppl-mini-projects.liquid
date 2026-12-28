@@ -1,0 +1,35 @@
+{%- capture catalog -%}{% render 'ppl-mini-catalog' %}{%- endcapture -%}
+{%- assign lessons = catalog | newline_to_br | split: '<br />' -%}
+{%- comment -%}Keep the two batches below Shopify's 50-item loop limit.{%- endcomment -%}
+{%- for batch in (0..1) -%}
+  {%- assign start = batch | times: 50 -%}
+  {%- for lesson in lessons offset: start limit: 50 -%}
+    {%- liquid
+      assign fields = lesson | strip | split: '|'
+      assign video_id = fields[6] | strip
+      if video_id.size != 11
+        continue
+      endif
+      assign title = fields[1]
+      assign url = 'https://www.youtube.com/watch?v=' | append: video_id
+      assign sheet = 'ppl-mini-' | append: fields[3] | append: '.webp'
+    -%}
+    <article class="ppl-tut-card ppl-mini" data-tut-group="mini" data-level="beginner"
+      data-craft="crochet" data-title="{{ title | downcase | escape }}"
+      data-order="{{ order | plus: start | plus: forloop.index }}">
+      <a class="ppl-tut-card__media" href="{{ url }}" data-ppl-yt-play="{{ url }}" aria-label="Watch {{ title | escape }}">
+        <img src="{{ sheet | asset_url }}" width="1536" height="1024" alt="{{ title | escape }}" loading="lazy"
+          style="--x:{{ fields[4] }}%; --y:{{ fields[5] }}%">
+        <div class="ppl-card__top-left"><span class="ppl-badge-pill ppl-badge-pill--free">FREE</span></div>
+        <span class="ppl-tut-card__play" aria-hidden="true">▶</span>
+        <span class="ppl-tut-card__duration">{{ fields[2] }}</span>
+      </a>
+      <div class="ppl-tut-card__body">
+        <span class="ppl-tut-card__kicker">Mini Crochet Project</span>
+        <h3 class="ppl-tut-card__title"><a href="{{ url }}" data-ppl-yt-play="{{ url }}">{{ title | escape }}</a></h3>
+        <div class="ppl-tut-card__meta">{% render 'ppl-skill-badge', style: 'inline', fallback_level: 'beginner' %}</div>
+        <a class="ppl-tut-card__cta" href="{{ url }}" data-ppl-yt-play="{{ url }}">Watch Tutorial →</a>
+      </div>
+    </article>
+  {%- endfor -%}
+{%- endfor -%}

@@ -27,10 +27,19 @@
   assign linked_unlock_products = linked_article.metafields.custom.course_unlock_products.value
 
   assign has_course_access = false
-  if section.settings.require_purchase == false
+  assign paid_from_start = false
+  if linked_article.tags contains 'paid-from-start'
+    assign paid_from_start = true
+  endif
+  if paid_from_start and linked_unlock_products == blank
+    assign has_course_access = false
+  elsif section.settings.require_purchase == false and paid_from_start == false
     assign has_course_access = true
   elsif customer
     for order in customer.orders
+      if paid_from_start and order.financial_status != 'paid'
+        continue
+      endif
       unless order.cancelled
         if order.financial_status == 'paid' or order.financial_status == 'partially_paid' or order.financial_status == 'authorized'
           for line_item in order.line_items
@@ -113,7 +122,7 @@
         </p>
         <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
           <a class="button" href="{{ routes.account_login_url }}">Log in with checkout email →</a>
-          <a class="button button--secondary" href="{{ back_url }}">Watch Episode 1 free</a>
+          <a class="button button--secondary" href="{{ back_url }}">View course details</a>
         </div>
       {%- endif -%}
     </div>

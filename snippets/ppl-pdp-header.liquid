@@ -101,7 +101,7 @@
 
 <div class="ppl-pdp-badges">
   {%- if is_vo -%}
-    <span class="ppl-badge-pill ppl-badge-pill--video">▶ FIRST LESSON FREE</span>
+    <span class="ppl-badge-pill ppl-badge-pill--video">{% if product.tags contains 'paid-from-start' %}PAID COURSE{% else %}▶ FIRST LESSON FREE{% endif %}</span>
   {%- endif -%}
   {% render 'ppl-skill-badge', tags: product.tags, style: 'badge', fallback_level: 'beginner' %}
   {%- if is_vo -%}
@@ -120,6 +120,6 @@
   <p class="ppl-pdp-quote">{{ pet_quote | escape }}</p>
 {%- else -%}
   <div class="ppl-pdp-vo-jump">
-    <a href="#PplVideoCourseSection" class="ppl-pdp-preview-cta">▷ Watch Lesson 1 Free &amp; View Full Curriculum ↓</a>
+    <a href="#PplVideoCourseSection" class="ppl-pdp-preview-cta">{% if product.tags contains 'paid-from-start' %}View Course Details ↓{% else %}▷ Watch Lesson 1 Free &amp; View Full Curriculum ↓{% endif %}</a>
   </div>
 {%- endunless -%}

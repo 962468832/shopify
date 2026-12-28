@@ -77,6 +77,9 @@
   endif
 
   assign ep1_embed = ''
+  if product.tags contains 'paid-from-start'
+    assign ep1_raw = ''
+  endif
   if ep1_raw != blank
     if ep1_raw contains 'player.vimeo.com/video/'
       assign ep1_embed = ep1_raw
@@ -102,9 +105,16 @@
     assign should_render = false
   endif
 
+  assign show_preview = false
+  if ep1_embed != blank
+    assign show_preview = true
+  endif
   assign customer_has_access = false
   if customer and unlock_products != blank
     for order in customer.orders
+      if product.tags contains 'paid-from-start' and order.financial_status != 'paid'
+        continue
+      endif
       unless order.cancelled
         if order.financial_status == 'paid' or order.financial_status == 'partially_paid' or order.financial_status == 'authorized'
           for line_item in order.line_items
@@ -231,7 +241,7 @@
           <aside class="ppl-curriculum-card" aria-label="Course curriculum">
             <div class="ppl-curriculum-card__head">
               <h3>Course Curriculum</h3>
-              <span>{% if ep_count > 0 %}{{ ep_count }} Lessons · {{ total_dur_label }}{% else %}Full Step-by-Step Course{% endif %}</span>
+              <span>{% if ep_count > 0 %}{{ ep_count }} Lesson{% unless ep_count == 1 %}s{% endunless %} · {{ total_dur_label }}{% else %}Full Step-by-Step Course{% endif %}</span>
             </div>
             {%- if episodes_raw != blank -%}
               <ol class="ppl-curr-list">
@@ -245,7 +255,9 @@
                   {%- assign ep_dur = cols[1] | default: '' | strip -%}
                   {%- assign ep_acc = cols[2] | default: 'locked' | strip | downcase -%}
                   {%- assign is_free = false -%}
-                  {%- if ep_acc == 'free' or ep_idx == 1 and ep_acc != 'locked' -%}{%- assign is_free = true -%}{%- endif -%}
+                  {%- unless product.tags contains 'paid-from-start' -%}
+                    {%- if ep_acc == 'free' or ep_idx == 1 and ep_acc != 'locked' -%}{%- assign is_free = true -%}{%- endif -%}
+                  {%- endunless -%}
                   {%- assign num_str = ep_idx | prepend: '0' | slice: -2, 2 -%}
                   {%- assign ep_prefix = ep_title | slice: 0, 2 -%}
                   {%- assign ep_display_title = num_str | append: '. ' | append: ep_title -%}
@@ -300,7 +312,7 @@
           <div class="ppl-course-meta-strip">
             {% render 'ppl-skill-badge', tags: product.tags, style: 'inline', fallback_level: 'beginner' %}
             <span class="ppl-meta-sep" aria-hidden="true">·</span>
-            <span>{% if ep_count > 0 %}{{ ep_count }} Lessons{% else %}Step-by-Step Lessons{% endif %}</span>
+            <span>{% if ep_count > 0 %}{{ ep_count }} Lesson{% unless ep_count == 1 %}s{% endunless %}{% else %}Step-by-Step Lessons{% endif %}</span>
             <span class="ppl-meta-sep" aria-hidden="true">·</span>
             <span>{{ total_dur_label }}</span>
             <span class="ppl-meta-sep" aria-hidden="true">·</span>
@@ -339,7 +351,7 @@
           <aside class="ppl-curriculum-card" aria-label="Course curriculum">
             <div class="ppl-curriculum-card__head">
               <h3>Course Curriculum</h3>
-              <span>{% if ep_count > 0 %}{{ ep_count }} Lessons · {{ total_dur_label }}{% else %}HD English Lessons{% endif %}</span>
+              <span>{% if ep_count > 0 %}{{ ep_count }} Lesson{% unless ep_count == 1 %}s{% endunless %} · {{ total_dur_label }}{% else %}HD English Lessons{% endif %}</span>
             </div>
             {%- if episodes_raw != blank -%}
               <ol class="ppl-curr-list">
@@ -353,7 +365,9 @@
                   {%- assign ep_dur = cols[1] | default: '' | strip -%}
                   {%- assign ep_acc = cols[2] | default: 'locked' | strip | downcase -%}
                   {%- assign is_free = false -%}
-                  {%- if ep_acc == 'free' or ep_idx == 1 and ep_acc != 'locked' -%}{%- assign is_free = true -%}{%- endif -%}
+                  {%- unless product.tags contains 'paid-from-start' -%}
+                    {%- if ep_acc == 'free' or ep_idx == 1 and ep_acc != 'locked' -%}{%- assign is_free = true -%}{%- endif -%}
+                  {%- endunless -%}
                   {%- assign num_str = ep_idx | prepend: '0' | slice: -2, 2 -%}
                   {%- assign ep_prefix = ep_title | slice: 0, 2 -%}
                   {%- assign ep_display_title = num_str | append: '. ' | append: ep_title -%}
@@ -412,7 +426,7 @@
         </div>
 
         {%- unless customer_has_access -%}
-          <div class="ppl-conv-grid" id="PplCourseConversion">
+          <div class="ppl-conv-grid"{% if product.tags contains 'paid-from-start' %} style="grid-template-columns:1fr"{% endif %} id="PplCourseConversion">
             <div class="ppl-conv-card ppl-conv-card--digital">
               <span class="ppl-conv-badge">DIGITAL ACCESS</span>
               <h3>Video Course Only</h3>
@@ -430,7 +444,8 @@
               <p class="ppl-conv-footnote">Digital courses are non-refundable once purchased.</p>
             </div>
 
-            <div class="ppl-conv-card ppl-conv-card--kit">
+            {%- unless product.tags contains 'paid-from-start' -%}
+<div class="ppl-conv-card ppl-conv-card--kit">
               <span class="ppl-conv-badge ppl-conv-badge--apricot">VIDEO COURSE INCLUDED FREE</span>
               <h3>Complete DIY Kit</h3>
               {%- if matched_kit != blank -%}
@@ -449,10 +464,11 @@
               >Shop DIY Kit →</a>
               <p class="ppl-conv-footnote">Everything arrives ready to start stitching.</p>
             </div>
+{%- endunless -%}
           </div>
         {%- endunless -%}
 
-        {% render 'ppl-pdp-modals', mode: 'course', product: product, has_preview: true %}
+        {% render 'ppl-pdp-modals', mode: 'course', product: product, has_preview: show_preview %}
       </div>
     </section>
 

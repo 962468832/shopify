@@ -520,7 +520,7 @@
                         or the course link in your order email, then sign in with your checkout email — every episode unlocks automatically.
                       </small>
                     </div>
-                    <a class="ppl-course-access__cta" href="{{ ppl_course_target }}">Watch Episode 1 free →</a>
+                    <a class="ppl-course-access__cta" href="{{ ppl_course_target }}">{% if product.tags contains 'paid-from-start' %}View paid lesson{% else %}Watch Episode 1 free{% endif %} →</a>
                   </div>
                 {%- endif -%}
               {%- when 'rating' -%}

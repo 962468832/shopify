@@ -37,7 +37,7 @@
       {%- if collection.description != blank -%}
         {{ collection.description | strip_html | truncate: 220 }}
       {%- elsif is_video_col -%}
-        Already have your own materials? Watch the first lesson free, then unlock lifetime access to step-by-step video classes.
+        Already have your own materials? Look for a free preview or unlock lifetime access to step-by-step video classes.
       {%- else -%}
         {{ section.settings.default_subtitle | default: 'Everything you need to make something special for your pet.' | escape }}
       {%- endif -%}

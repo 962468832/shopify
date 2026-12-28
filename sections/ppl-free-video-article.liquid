@@ -16,7 +16,21 @@
   endif
 -%}
 
-{%- if is_free_video_blog -%}
+{%- capture paid_slug -%}{% render 'ppl-legacy-paid-course', article: article %}{%- endcapture -%}
+{%- if is_free_video_blog and paid_slug != blank -%}
+  {%- assign paid_key = 'full-project-courses/' | append: paid_slug | append: '-crochet-tutorial' -%}
+  {%- assign paid_course = articles[paid_key] -%}
+  <article class="ppl-sec page-width page-width--narrow">
+    <p class="ppl-sec__eyebrow">Paid video course · Beginner</p>
+    <h1 class="ppl-sec__title">{{ article.title | escape }}</h1>
+    <img src="{{ 'ppl-' | append: paid_slug | append: '.webp' | asset_url }}" width="504" height="332"
+      style="max-width:100%;height:auto" alt="{{ article.title | escape }}">
+    <p>{{ paid_course.excerpt | strip_html | escape }}</p>
+    <p>Purchase includes the complete lesson. Already purchased? Sign in with your checkout email.</p>
+    <a class="ppl-btn ppl-btn--primary" href="/products/{{ paid_slug }}-video-tutorial">View paid course →</a>
+    <a class="ppl-btn ppl-btn--secondary" href="/pages/course-{{ paid_slug }}">Open my lesson →</a>
+  </article>
+{%- elsif is_free_video_blog -%}
   {%- liquid
     assign kicker_label = 'Mini Crochet Project · Free'
     assign playlist_title = 'More Free Mini Projects'
@@ -134,11 +148,13 @@
         <aside class="ppl-curriculum-card" aria-label="{{ playlist_title }}">
           <div class="ppl-curriculum-card__head">
             <h3>{{ playlist_title }}</h3>
-            <span>{{ blog.articles_count }} Free Videos</span>
+            <span>Free Videos</span>
           </div>
           <ol class="ppl-curr-list">
             {%- assign pl_idx = 0 -%}
             {%- for sib in blog.articles limit: 30 -%}
+              {%- capture paid_slug -%}{% render 'ppl-legacy-paid-course', article: sib %}{%- endcapture -%}
+              {%- if paid_slug != blank -%}{%- continue -%}{%- endif -%}
               {%- assign pl_idx = pl_idx | plus: 1 -%}
               {%- assign num_str = pl_idx | prepend: '0' | slice: -2, 2 -%}
               {%- assign is_cur = false -%}
