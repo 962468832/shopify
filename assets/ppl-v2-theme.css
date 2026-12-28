@@ -207,6 +207,20 @@ cart-drawer .drawer__inner {
   background: var(--ppl-bg) !important;
   background-color: var(--ppl-bg) !important;
 }
+/* Ensure Cart Drawer, Wishlist Drawer & Video Modal always sit above third-party floating widgets (e.g. Clarity Brand Agent) */
+cart-drawer.drawer,
+cart-drawer.drawer.active {
+  z-index: 2147483600 !important;
+}
+.ppl-wl-overlay {
+  z-index: 2147483598 !important;
+}
+.ppl-wl-drawer {
+  z-index: 2147483599 !important;
+}
+.ppl-video-modal {
+  z-index: 2147483601 !important;
+}
 /* Hero Slideshow pagination dots — visible high-contrast Navy dots */
 .slideshow__controls {
   background: var(--ppl-bg) !important;
