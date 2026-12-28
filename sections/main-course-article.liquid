@@ -274,14 +274,16 @@
                     </div>
                   </a>
                 {%- else -%}
-                  <span class="ppl-curr-ico" aria-hidden="true">▷</span>
-                  <div class="ppl-curr-main">
-                    <span class="ppl-curr-title">{{ ep_display_title | escape }}</span>
-                    <div class="ppl-curr-meta">
-                      {%- if ep_duration != blank -%}<span class="ppl-curr-dur">{{ ep_duration | escape }}</span>{%- endif -%}
-                      <span class="ppl-curr-free">FREE</span>
+                  <button type="button" class="ppl-curr-row-btn" data-ppl-play-preview>
+                    <span class="ppl-curr-ico" aria-hidden="true">▷</span>
+                    <div class="ppl-curr-main">
+                      <span class="ppl-curr-title">{{ ep_display_title | escape }}</span>
+                      <div class="ppl-curr-meta">
+                        {%- if ep_duration != blank -%}<span class="ppl-curr-dur">{{ ep_duration | escape }}</span>{%- endif -%}
+                        <span class="ppl-curr-free">FREE</span>
+                      </div>
                     </div>
-                  </div>
+                  </button>
                 {%- endif -%}
               </li>
             {%- endfor -%}
