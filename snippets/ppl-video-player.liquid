@@ -1,0 +1,43 @@
+{%- comment -%}
+  PetPartyLab v2.1 — Shared Enhanced Video Player (Vimeo SDK + YouTube API)
+  Features: Poster cover before play, -10s / Play-Pause / +10s tactile controls,
+  and localStorage resume-from-last-pause memory.
+  Params:
+    video_url: Vimeo or YouTube URL / embed URL
+    video_key: unique persistence key (e.g. handle + ep1)
+    poster_url: optional cover image URL
+    title: video title for aria-label
+    badge_text: optional pill badge on poster (e.g. 'FREE LESSON 1')
+{%- endcomment -%}
+{%- liquid
+  assign v_url = video_url | default: '' | strip
+  assign v_key = video_key | default: v_url
+  assign v_title = title | default: 'Video Lesson'
+  assign v_poster = poster_url | default: ''
+-%}
+<div class="ppl-player" data-ppl-player data-video-url="{{ v_url | escape }}" data-video-key="{{ v_key | escape }}">
+  <div class="ppl-player__viewport">
+    <div class="ppl-player__stage" data-ppl-stage></div>
+    <div class="ppl-player__poster" data-ppl-poster>
+      {%- if v_poster != blank -%}
+        <img src="{{ v_poster }}" alt="{{ v_title | escape }}" loading="eager">
+      {%- else -%}
+        <div class="ppl-player__poster-fallback"></div>
+      {%- endif -%}
+      <div class="ppl-player__poster-scrim"></div>
+      {%- if badge_text != blank -%}
+        <span class="ppl-player__badge">{{ badge_text | escape }}</span>
+      {%- endif -%}
+      <button type="button" class="ppl-player__play-big" data-ppl-start-play aria-label="Play {{ v_title | escape }}">
+        <span aria-hidden="true">▶</span>
+      </button>
+      <button type="button" class="ppl-player__resume" data-ppl-resume-btn hidden>▶ Resume</button>
+    </div>
+  </div>
+  <div class="ppl-player__controls" role="group" aria-label="Video playback controls">
+    <button type="button" class="ppl-player__ctrl" data-ppl-ctrl="back" aria-label="Rewind 10 seconds">↺ -10s</button>
+    <button type="button" class="ppl-player__ctrl ppl-player__ctrl--primary" data-ppl-ctrl="toggle" aria-pressed="false">▶ Play</button>
+    <button type="button" class="ppl-player__ctrl" data-ppl-ctrl="fwd" aria-label="Forward 10 seconds">+10s ↻</button>
+    <span class="ppl-player__time" data-ppl-time>Ready to play</span>
+  </div>
+</div>

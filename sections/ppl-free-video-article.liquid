@@ -1,0 +1,232 @@
+{%- comment -%}
+  PetPartyLab v2.1 — Free Mini Crochet & Stitch Library Video Article Section (Feishu Sheet 8)
+  Auto-activates on blog handles: free-beginner-course, mini-crochet-projects, stitch-library, stitch-knot-library.
+  Features:
+  - Category kicker + Video Title
+  - 65% / 35% Two-Column Layout: Left = Enhanced YouTube/Vimeo Player (-10s/Play/+10s/resume) | Right = Playlist
+  - Compact "Stuck? We've got you." AI Chat + Email help bar
+  - 3 Modal Trigger Buttons: Materials & Tools + | Size Guide + | Techniques +
+  - Bottom "Ready for your next project?" 4 DIY Kit cards + [ Shop DIY Kits ] & [ Explore Full Courses ]
+{%- endcomment -%}
+{%- liquid
+  assign b_handle = blog.handle | default: '' | downcase
+  assign is_free_video_blog = false
+  if b_handle == 'free-beginner-course' or b_handle == 'mini-crochet-projects' or b_handle == 'stitch-library' or b_handle == 'stitch-knot-library'
+    assign is_free_video_blog = true
+  endif
+-%}
+
+{%- if is_free_video_blog -%}
+  {%- liquid
+    assign kicker_label = 'Mini Crochet Project · Free'
+    assign playlist_title = 'More Free Mini Projects'
+    assign back_tab_url = '/pages/tutorials?tab=mini'
+    if b_handle == 'stitch-library' or b_handle == 'stitch-knot-library'
+      assign kicker_label = 'Stitch & Knot Library · Free'
+      assign playlist_title = 'Stitch & Knot Playlist'
+      assign back_tab_url = '/pages/tutorials?tab=library'
+    endif
+
+    assign video_url = article.metafields.custom.youtube_url.value | default: '' | strip
+    if video_url == blank
+      assign video_url = article.metafields.custom.course_vimeo_ep1.value | default: '' | strip
+    endif
+    if video_url == blank
+      assign video_url = article.metafields.custom.video_url.value | default: '' | strip
+    endif
+    if video_url == blank and article.content contains '<iframe'
+      assign ifr_parts = article.content | split: '<iframe'
+      assign first_ifr = ifr_parts[1] | split: '>' | first
+      if first_ifr contains 'src="'
+        assign video_url = first_ifr | split: 'src="' | last | split: '"' | first
+      elsif first_ifr contains "src='"
+        assign video_url = first_ifr | split: "src='" | last | split: "'" | first
+      endif
+    endif
+    if video_url == blank and article.content contains 'youtu.be/'
+      assign yt_tail = article.content | split: 'youtu.be/' | last | split: '"' | first | split: "'" | first | split: '<' | first | split: ' ' | first | split: '?' | first
+      if yt_tail != blank
+        assign video_url = 'https://youtu.be/' | append: yt_tail
+      endif
+    elsif video_url == blank and article.content contains 'youtube.com/watch?v='
+      assign yt_tail = article.content | split: 'youtube.com/watch?v=' | last | split: '&' | first | split: '"' | first | split: "'" | first | split: '<' | first | split: ' ' | first
+      if yt_tail != blank
+        assign video_url = 'https://www.youtube.com/watch?v=' | append: yt_tail
+      endif
+    endif
+
+    assign poster_img = ''
+    if article.image != blank
+      unless article.image.src contains '1200-628'
+        assign poster_img = article.image | image_url: width: 1200
+      endunless
+    endif
+    if poster_img == blank and video_url contains 'youtube.com/embed/'
+      assign yt_id = video_url | split: 'youtube.com/embed/' | last | split: '?' | first | split: '/' | first
+      if yt_id != blank
+        assign poster_img = 'https://i.ytimg.com/vi/' | append: yt_id | append: '/hqdefault.jpg'
+      endif
+    elsif poster_img == blank and video_url contains 'youtu.be/'
+      assign yt_id = video_url | split: 'youtu.be/' | last | split: '?' | first | split: '/' | first
+      if yt_id != blank
+        assign poster_img = 'https://i.ytimg.com/vi/' | append: yt_id | append: '/hqdefault.jpg'
+      endif
+    elsif poster_img == blank and video_url contains 'watch?v='
+      assign yt_id = video_url | split: 'watch?v=' | last | split: '&' | first
+      if yt_id != blank
+        assign poster_img = 'https://i.ytimg.com/vi/' | append: yt_id | append: '/hqdefault.jpg'
+      endif
+    endif
+    if poster_img == blank
+      assign poster_img = 'petpartylab-blog-cover.jpg' | asset_url
+    endif
+
+    assign plain_text = article.content | strip_html | strip
+  -%}
+
+  <article class="ppl-sec ppl-sec--cream ppl-course-v2 ppl-free-video-page">
+    <div class="page-width">
+      <nav class="ppl-breadcrumb" aria-label="Breadcrumb">
+        <a href="{{ routes.root_url }}">Home</a>
+        <span>/</span>
+        <a href="/pages/tutorials">Tutorials</a>
+        <span>/</span>
+        <a href="{{ back_tab_url }}">{{ blog.title }}</a>
+        <span>/</span>
+        <span aria-current="page">{{ article.title }}</span>
+      </nav>
+
+      <header class="ppl-course-v2__head">
+        <p class="ppl-sec__eyebrow">{{ kicker_label }}</p>
+        <h1 class="ppl-sec__title">{{ article.title | escape }}</h1>
+        <div class="ppl-course-meta-strip">
+          {% render 'ppl-skill-badge', tags: article.tags, style: 'inline', fallback_level: 'beginner' %}
+          {%- assign art_dur = article.metafields.custom.video_duration.value | default: '' | strip -%}
+          {%- if art_dur != blank -%}
+            <span class="ppl-meta-sep" aria-hidden="true">·</span>
+            <span>{{ art_dur | escape }}</span>
+          {%- endif -%}
+          <span class="ppl-meta-sep" aria-hidden="true">·</span>
+          <span>Free Video Lesson</span>
+          <span class="ppl-meta-sep" aria-hidden="true">·</span>
+          <span>English</span>
+        </div>
+      </header>
+
+      <div class="ppl-course-split">
+        <div class="ppl-course-split__player">
+          {%- if video_url != blank -%}
+            {%- assign p_key = 'free_' | append: blog.handle | append: '_' | append: article.handle -%}
+            {% render 'ppl-video-player', video_url: video_url, video_key: p_key, poster_url: poster_img, title: article.title, badge_text: 'FREE TUTORIAL' %}
+          {%- else -%}
+            <div class="ppl-player ppl-player--empty">
+              <div class="ppl-player__viewport">
+                <div class="ppl-player__poster">
+                  <img src="{{ poster_img }}" alt="{{ article.title | escape }}">
+                  <div class="ppl-player__poster-scrim"></div>
+                  <span class="ppl-player__badge">FREE TUTORIAL</span>
+                </div>
+              </div>
+            </div>
+          {%- endif -%}
+        </div>
+
+        <aside class="ppl-curriculum-card" aria-label="{{ playlist_title }}">
+          <div class="ppl-curriculum-card__head">
+            <h3>{{ playlist_title }}</h3>
+            <span>{{ blog.articles_count }} Free Videos</span>
+          </div>
+          <ol class="ppl-curr-list">
+            {%- assign pl_idx = 0 -%}
+            {%- for sib in blog.articles limit: 30 -%}
+              {%- assign pl_idx = pl_idx | plus: 1 -%}
+              {%- assign num_str = pl_idx | prepend: '0' | slice: -2, 2 -%}
+              {%- assign is_cur = false -%}
+              {%- if sib.id == article.id -%}{%- assign is_cur = true -%}{%- endif -%}
+              {%- assign sib_dur = sib.metafields.custom.video_duration.value | default: '' | strip -%}
+              <li class="ppl-curr-item{% if is_cur %} is-active{% endif %}">
+                <a href="{{ sib.url }}" class="ppl-curr-row-link"{% if is_cur %} aria-current="page"{% endif %}>
+                  <span class="ppl-curr-ico" aria-hidden="true">{% if is_cur %}▶{% else %}▷{% endif %}</span>
+                  <div class="ppl-curr-main">
+                    <span class="ppl-curr-title">{{ num_str }}. {{ sib.title | escape }}</span>
+                    <div class="ppl-curr-meta">
+                      {%- if sib_dur != blank -%}<span class="ppl-curr-dur">{{ sib_dur | escape }}</span>{%- endif -%}
+                      {%- if is_cur -%}<span class="ppl-curr-free">NOW PLAYING</span>{%- endif -%}
+                    </div>
+                  </div>
+                </a>
+              </li>
+            {%- endfor -%}
+          </ol>
+        </aside>
+      </div>
+
+      <div class="ppl-stuck-bar">
+        <div class="ppl-stuck-bar__text">
+          <strong>Stuck? We’ve got you.</strong>
+          <span>You can also send us a photo of your work.</span>
+        </div>
+        <div class="ppl-stuck-bar__actions">
+          <button type="button" class="ppl-help-pill ppl-help-pill--primary" data-ppl-ai-chat>💬 Chat with Us</button>
+          <a href="/pages/contact" class="ppl-help-pill">✉ Email Us</a>
+        </div>
+      </div>
+
+      {% render 'ppl-pdp-modals', mode: 'course', article: article, has_preview: false %}
+
+      {%- if plain_text.size > 40 -%}
+        <details class="ppl-pdp-acc" style="margin-top:22px;">
+          <summary>
+            <span>Written Steps &amp; Notes</span>
+            <span class="ppl-pdp-acc__ico" aria-hidden="true">+</span>
+          </summary>
+          <div class="ppl-pdp-acc__body rte ppl-free-notes">
+            {{ article.content | replace: 'themojioo.com', 'petpartylab.com' | replace: 'mojioo.co', 'petpartylab.com' | replace: 'MOJIOO', 'PetPartyLab' | replace: 'Mojioo', 'PetPartyLab' | replace: 'mojioo', 'PetPartyLab' }}
+          </div>
+        </details>
+      {%- endif -%}
+    </div>
+  </article>
+
+  {%- comment %} Bottom Conversion Section: Ready for your next project? {% endcomment -%}
+  {%- assign rec_col = collections['all-kits'] | default: collections['all'] -%}
+  {%- if rec_col != blank and rec_col.products_count > 0 -%}
+    <section class="ppl-sec ppl-sec--denim-soft">
+      <div class="page-width">
+        <div class="ppl-sec__head">
+          <div>
+            <p class="ppl-sec__eyebrow">KEEP MAKING</p>
+            <h2 class="ppl-sec__title">Ready for your next project?</h2>
+            <p class="ppl-sec__sub">Every physical DIY kit arrives with soft yarn, matching tools, and the full step-by-step video course included.</p>
+          </div>
+          <div class="ppl-next-ctas">
+            <a href="/collections/all-kits" class="ppl-btn ppl-btn--primary">Shop DIY Kits</a>
+            <a href="/collections/video-classes" class="ppl-btn ppl-btn--secondary">Explore Full Courses</a>
+          </div>
+        </div>
+        <div class="ppl-grid-4">
+          {%- assign shown = 0 -%}
+          {%- for p in rec_col.products limit: 16 -%}
+            {%- if p.type == 'Video Tutorial' or p.selected_or_first_available_variant.requires_shipping == false -%}
+              {%- continue -%}
+            {%- endif -%}
+            {% render 'ppl-product-card', card_product: p, show_secondary_image: true %}
+            {%- assign shown = shown | plus: 1 -%}
+            {%- if shown >= 4 -%}{%- break -%}{%- endif -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    </section>
+  {%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "PPL Free Video Article",
+  "tag": "section",
+  "settings": [],
+  "presets": [
+    { "name": "PPL Free Video Article" }
+  ]
+}
+{% endschema %}

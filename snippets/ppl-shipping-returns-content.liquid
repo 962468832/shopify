@@ -1,0 +1,63 @@
+{%- comment -%}
+  PetPartyLab v2.1 — Unified Shipping & Returns Content Snippet
+  Single source of truth for PDP Shipping & Returns accordion and Shipping Policy modal
+  (easy to update in one place once Sheet 9 policy copy is finalized).
+  Params:
+    mode: 'accordion' | 'modal'
+{%- endcomment -%}
+{%- if mode == 'modal' -%}
+  <div class="ppl-modal-header">
+    <div class="ppl-modal-ornament"><span></span>★<span></span></div>
+    <h2 class="ppl-modal-title">Shipping &amp; Delivery</h2>
+    <p class="ppl-modal-sub">Clear, tracked delivery for every DIY kit order.</p>
+  </div>
+  <div class="ppl-ship-grid">
+    <div class="ppl-ship-card">
+      <h3>📍 Delivery Region</h3>
+      <p>U.S. shipping only for physical DIY kits. Standalone digital video courses unlock worldwide immediately after checkout.</p>
+    </div>
+    <div class="ppl-ship-card">
+      <h3>📦 Processing Time</h3>
+      <p>Standard orders ship within <strong>3 business days</strong>. Personalized pet name labels are hand-embroidered with care before dispatch.</p>
+    </div>
+    <div class="ppl-ship-card">
+      <h3>🚚 Shipping Rates &amp; Free Threshold</h3>
+      <p><strong>Free standard shipping on orders of $100+</strong> ($7.99 US standard below $100). Free first standard delivery for eligible new subscribers. Expedited shipping available at checkout.</p>
+    </div>
+    <div class="ppl-ship-card">
+      <h3>⏱ Estimated Transit &amp; Duties</h3>
+      <p>Standard U.S. delivery typically arrives in 7–12 business days after dispatch. <strong>Import duties are included</strong> — no surprise delivery fees.</p>
+    </div>
+    <div class="ppl-ship-card ppl-ship-card--full">
+      <h3>🔎 Order Tracking</h3>
+      <p>As soon as your kit ships, we'll email you a tracking link so you can follow your package every step of the way. Need help with an order? <a href="/pages/contact">Contact Us →</a></p>
+    </div>
+  </div>
+  <div class="ppl-modal-foot-links">
+    <a href="/policies/shipping-policy">View Full Shipping Policy →</a>
+    <a href="/policies/refund-policy">View Returns &amp; Refunds →</a>
+  </div>
+{%- else -%}
+  <div class="ppl-acc-policy">
+    <p class="ppl-acc-policy__head">Shipping</p>
+    <ul>
+      <li>U.S. shipping only.</li>
+      <li>Orders ship within 3 business days.</li>
+      <li>Shipping rates calculated at checkout ($7.99 US standard).</li>
+      <li><strong>Free standard shipping on orders of $100+.</strong></li>
+      <li>Free first standard delivery for eligible new subscribers.</li>
+      <li>Expedited shipping available.</li>
+      <li>Import duties included.</li>
+    </ul>
+    <p><a href="/policies/shipping-policy" class="ppl-inline-link">View Shipping &amp; Delivery →</a></p>
+
+    <p class="ppl-acc-policy__head" style="margin-top:14px;">Returns</p>
+    <ul>
+      <li>30-day returns on eligible physical products.</li>
+      <li>Items must be unused and in their original packaging.</li>
+      <li>Customers cover return shipping for change-of-mind returns.</li>
+      <li>Custom-made items are excluded from change-of-mind returns.</li>
+    </ul>
+    <p style="margin-bottom:0;"><a href="/policies/refund-policy" class="ppl-inline-link">View Returns &amp; Refunds →</a></p>
+  </div>
+{%- endif -%}

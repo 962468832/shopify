@@ -1,0 +1,698 @@
+{%- comment -%}
+  PetPartyLab v2.1 — Unified Visual Modals for PDP, Video Course Pages & Free Video Pages
+  Matches Feishu image16 (Product Info), image17 (Skill Level Guide), image18 (Size Guide),
+  image20 (Shipping Policy), image21 (Meet Your Yarn/Cord/Hardware), image24 (Course 3-bar).
+  Params:
+    mode: 'pdp' | 'course' (default: 'pdp')
+    product: optional Product drop
+    article: optional Article drop
+    has_preview: boolean (whether page has #PplFreeLessonPreview to scroll to)
+{%- endcomment -%}
+{%- liquid
+  assign modal_mode = mode | default: 'pdp'
+  assign src_tags = blank
+  assign src_title = ''
+  assign src_img = blank
+  assign src_mat_img = blank
+  assign is_macrame = false
+  assign is_hardware = false
+  assign is_parent_item = false
+  assign is_matching_item = false
+
+  if product != blank
+    assign src_tags = product.tags
+    assign src_title = product.title
+    assign src_img = product.media[1] | default: product.featured_media
+    assign src_mat_img = product.media[2] | default: product.media[1] | default: product.featured_media
+    assign ptype_low = product.type | downcase
+    if ptype_low contains 'tool'
+      assign is_hardware = true
+    elsif ptype_low contains 'parent'
+      assign is_parent_item = true
+    elsif ptype_low contains 'matching'
+      assign is_matching_item = true
+    endif
+  elsif article != blank
+    assign src_tags = article.tags
+    assign src_title = article.title
+    assign src_img = article.image
+    assign src_mat_img = article.image
+  endif
+
+  assign explicit_dots = 0
+  assign legacy_dots = 0
+  for t in src_tags
+    assign tl = t | downcase | strip
+    if tl == 'craft:macrame' or tl == 'cat:leashes-collars' or tl contains 'leash'
+      assign is_macrame = true
+    endif
+    if tl == 'cat:tools' or tl == 'format:tool'
+      assign is_hardware = true
+    endif
+    if tl == 'cat:matching-sets' or tl == 'pet:human-pet'
+      assign is_matching_item = true
+    endif
+    if tl == 'level:intermediate'
+      if explicit_dots < 3
+        assign explicit_dots = 3
+      endif
+    elsif tl == 'level:easy'
+      if explicit_dots < 2
+        assign explicit_dots = 2
+      endif
+    elsif tl == 'level:beginner'
+      if explicit_dots < 1
+        assign explicit_dots = 1
+      endif
+    elsif tl == 'intermediate' or tl == 'advanced'
+      if legacy_dots < 3
+        assign legacy_dots = 3
+      endif
+    elsif tl == 'easy' or tl == 'beginner+'
+      if legacy_dots < 2
+        assign legacy_dots = 2
+      endif
+    elsif tl == 'beginner' or tl == 'beginner-friendly'
+      if legacy_dots < 1
+        assign legacy_dots = 1
+      endif
+    endif
+  endfor
+
+  assign active_dots = explicit_dots
+  if active_dots == 0
+    assign active_dots = legacy_dots
+  endif
+  if active_dots == 0
+    assign active_dots = 1
+  endif
+
+  assign level_name = 'Beginner'
+  if active_dots == 2
+    assign level_name = 'Easy'
+  elsif active_dots == 3
+    assign level_name = 'Intermediate'
+  endif
+
+  assign craft_label = 'Crochet'
+  assign material_heading = 'Meet Your Yarn'
+  assign spec_1_lbl = 'Fiber content'
+  assign spec_1_val = 'Soft pet-friendly acrylic / cotton blend'
+  assign spec_2_lbl = 'Yarn weight'
+  assign spec_2_val = 'Chunky / Worsted (project-matched)'
+  assign spec_3_lbl = 'Hook size'
+  assign spec_3_val = '4.0 mm – 6.0 mm (included)'
+  assign default_time = '4–6 hours'
+
+  if is_macrame
+    assign craft_label = 'Macramé'
+    assign material_heading = 'Meet Your Cord'
+    assign spec_1_lbl = 'Cord material'
+    assign spec_1_val = '100% Core-spun soft cotton cord'
+    assign spec_2_lbl = 'Cord thickness'
+    assign spec_2_val = '4 mm braided macramé cord'
+    assign spec_3_lbl = 'Hardware'
+    assign spec_3_val = 'Heavy-duty swivel metal clasp'
+    assign default_time = '2–4 hours'
+  elsif is_hardware
+    assign craft_label = 'Craft Tool'
+    assign material_heading = 'Meet Your Hardware'
+    assign spec_1_lbl = 'Material'
+    assign spec_1_val = 'Smooth natural bamboo / alloy'
+    assign spec_2_lbl = 'Compatibility'
+    assign spec_2_val = 'All standard yarn & cord weights'
+    assign spec_3_lbl = 'Finish'
+    assign spec_3_val = 'Snag-free polished surface'
+    assign default_time = 'Ready to use'
+  endif
+
+  if product != blank
+    if product.metafields.custom.time_to_make.value != blank
+      assign default_time = product.metafields.custom.time_to_make.value
+    endif
+    if product.metafields.custom.fiber_content.value != blank
+      assign spec_1_val = product.metafields.custom.fiber_content.value
+    endif
+    if product.metafields.custom.yarn_weight.value != blank
+      assign spec_2_val = product.metafields.custom.yarn_weight.value
+    endif
+    if product.metafields.custom.hook_size.value != blank
+      assign spec_3_val = product.metafields.custom.hook_size.value
+    endif
+  endif
+
+  assign default_size_tab = 'pet'
+  if is_parent_item and is_matching_item == false
+    assign default_size_tab = 'you'
+  endif
+-%}
+
+{%- comment %} Trigger Bar {% endcomment -%}
+{%- if modal_mode == 'course' -%}
+  <div class="ppl-course-modals-bar" role="group" aria-label="Course reference guides">
+    <button type="button" class="ppl-modal-trigger" data-ppl-open-modal="materials">Materials &amp; Tools <span>+</span></button>
+    <button type="button" class="ppl-modal-trigger" data-ppl-open-modal="size">Size Guide <span>+</span></button>
+    <button type="button" class="ppl-modal-trigger" data-ppl-open-modal="techniques">Techniques <span>+</span></button>
+  </div>
+{%- else -%}
+  <div class="ppl-pdp-guide-bar" role="group" aria-label="Product reference guides">
+    <button type="button" class="ppl-modal-trigger" data-ppl-open-modal="info">Product Info <span>+</span></button>
+    <button type="button" class="ppl-modal-trigger" data-ppl-open-modal="level">Skill Guide <span>+</span></button>
+    <button type="button" class="ppl-modal-trigger" data-ppl-open-modal="size">Size Guide <span>+</span></button>
+  </div>
+{%- endif -%}
+
+{%- comment %} Hidden Templates for All 6 Modal Views {% endcomment -%}
+<div id="pplModalTemplates" hidden>
+  {%- comment %} 1. PRODUCT INFO (image16) {% endcomment -%}
+  <div data-ppl-tpl="info">
+    <div class="ppl-modal-header">
+      <div class="ppl-modal-ornament"><span></span>★<span></span></div>
+      <h2 class="ppl-modal-title">Product Info</h2>
+      <p class="ppl-modal-sub">Everything you need before you start.</p>
+    </div>
+
+    <h3 class="ppl-modal-sec-title">Project at a Glance</h3>
+    <div class="ppl-glance-grid">
+      <div class="ppl-glance-cell">
+        <span class="ppl-glance-ico" aria-hidden="true">🧶</span>
+        <strong>Craft Type</strong>
+        <span>{{ craft_label }}</span>
+      </div>
+      <div class="ppl-glance-cell">
+        <span class="ppl-glance-ico" aria-hidden="true">✦</span>
+        <strong>Skill Level</strong>
+        <span>{{ level_name }}</span>
+      </div>
+      <div class="ppl-glance-cell">
+        <span class="ppl-glance-ico" aria-hidden="true">⏱</span>
+        <strong>Time to Make</strong>
+        <span>{{ default_time | escape }}</span>
+      </div>
+      <div class="ppl-glance-cell">
+        <span class="ppl-glance-ico" aria-hidden="true">▷</span>
+        <strong>Video Course</strong>
+        <span>Step-by-step</span>
+      </div>
+      <div class="ppl-glance-cell">
+        <span class="ppl-glance-ico" aria-hidden="true">🔓</span>
+        <strong>Access</strong>
+        <span>Long-term</span>
+      </div>
+      <div class="ppl-glance-cell">
+        <span class="ppl-glance-ico" aria-hidden="true">💬</span>
+        <strong>Language</strong>
+        <span>English</span>
+      </div>
+    </div>
+
+    <h3 class="ppl-modal-sec-title">What’s Inside Your Kit</h3>
+    <div class="ppl-info-split">
+      {%- if src_img != blank -%}
+        <div class="ppl-info-split__img">
+          <img src="{{ src_img | image_url: width: 640 }}" alt="{{ src_title | escape }} kit contents" loading="lazy">
+        </div>
+      {%- endif -%}
+      <ul class="ppl-info-check">
+        {%- if is_macrame -%}
+          <li>✓ 4mm core-spun cotton cord in your chosen colors</li>
+          <li>✓ Heavy-duty metal swivel clasp &amp; whipping cord</li>
+          <li>✓ Measuring tape &amp; finishing accessories</li>
+          <li>✓ Full step-by-step English video course</li>
+          <li>✓ Free hand-embroidered pet name label</li>
+        {%- else -%}
+          <li>✓ Yarn in your selected colors (amount varies by size)</li>
+          <li>✓ Ergonomic crochet hook</li>
+          <li>✓ Stitch markers &amp; tapestry needle</li>
+          <li>✓ Measuring tape</li>
+          <li>✓ Full step-by-step English video course</li>
+        {%- endif -%}
+      </ul>
+    </div>
+
+    <h3 class="ppl-modal-sec-title">{{ material_heading }}</h3>
+    <div class="ppl-info-split">
+      {%- if src_mat_img != blank -%}
+        <div class="ppl-info-split__img">
+          <img src="{{ src_mat_img | image_url: width: 640 }}" alt="{{ material_heading }}" loading="lazy">
+        </div>
+      {%- endif -%}
+      <table class="ppl-spec-table">
+        <tbody>
+          <tr><th>{{ spec_1_lbl }}</th><td>{{ spec_1_val | escape }}</td></tr>
+          <tr><th>{{ spec_2_lbl }}</th><td>{{ spec_2_val | escape }}</td></tr>
+          <tr><th>{{ spec_3_lbl }}</th><td>{{ spec_3_val | escape }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ppl-info-bottom">
+      <div>
+        <h3 class="ppl-modal-sec-title">What You’ll Learn</h3>
+        <ul class="ppl-info-bullets">
+          {%- if is_macrame -%}
+            <li>Core macramé braiding &amp; tension control</li>
+            <li>Secure hardware attachment &amp; handle wrapping</li>
+            <li>Clean whipping knot finishing techniques</li>
+          {%- else -%}
+            <li>Basic stitches &amp; clean edge tension</li>
+            <li>Custom shaping &amp; comfortable pet fit</li>
+            <li>Color changes &amp; neat finishing techniques</li>
+          {%- endif -%}
+        </ul>
+        <a href="/pages/tutorials?tab=library" class="ppl-modal-red-link">Explore Stitch &amp; Knot Library →</a>
+      </div>
+      <div>
+        <h3 class="ppl-modal-sec-title">Video Course &amp; Support</h3>
+        <div class="ppl-info-course-box">
+          <span class="ppl-info-course-ico" aria-hidden="true">▶</span>
+          <div>
+            <strong>Full step-by-step video course</strong>
+            <span>Long-term access — learn at your own pace</span>
+          </div>
+        </div>
+        {%- if has_preview -%}
+          <a href="#PplFreeLessonPreview" class="ppl-modal-red-link" data-ppl-jump-preview>Watch Lesson 1 Free →</a>
+        {%- else -%}
+          <a href="/pages/tutorials" class="ppl-modal-red-link">Watch Lesson 1 Free →</a>
+        {%- endif -%}
+      </div>
+    </div>
+    <p class="ppl-modal-footnote">Specifications may vary slightly by design and selected pet size.</p>
+  </div>
+
+  {%- comment %} 2. MATERIALS & TOOLS (Course / Free Video Pages) {% endcomment -%}
+  <div data-ppl-tpl="materials">
+    <div class="ppl-modal-header">
+      <div class="ppl-modal-ornament"><span></span>★<span></span></div>
+      <h2 class="ppl-modal-title">Materials &amp; Tools</h2>
+      <p class="ppl-modal-sub">Gather these supplies before starting your project.</p>
+    </div>
+    <div class="ppl-info-split">
+      {%- if src_img != blank -%}
+        <div class="ppl-info-split__img">
+          <img src="{{ src_img | image_url: width: 640 }}" alt="{{ src_title | escape }}" loading="lazy">
+        </div>
+      {%- endif -%}
+      <ul class="ppl-info-check">
+        {%- if is_macrame -%}
+          <li>✓ 4mm braided cotton macramé cord (exact lengths covered in Lesson 1)</li>
+          <li>✓ Sturdy swivel snap hook / metal clasp &amp; D-ring</li>
+          <li>✓ Sharp scissors &amp; measuring tape</li>
+          <li>✓ Whipping cord &amp; large-eye finishing needle</li>
+        {%- else -%}
+          <li>✓ Recommended yarn in your favorite colors (weight &amp; yardage covered in Lesson 1)</li>
+          <li>✓ Matching crochet hook (typically 4.0mm – 6.0mm)</li>
+          <li>✓ Stitch markers &amp; tapestry needle for weaving ends</li>
+          <li>✓ Scissors &amp; soft measuring tape for pet sizing</li>
+        {%- endif -%}
+      </ul>
+    </div>
+    <h3 class="ppl-modal-sec-title" style="margin-top:20px;">{{ material_heading }}</h3>
+    <table class="ppl-spec-table">
+      <tbody>
+        <tr><th>{{ spec_1_lbl }}</th><td>{{ spec_1_val | escape }}</td></tr>
+        <tr><th>{{ spec_2_lbl }}</th><td>{{ spec_2_val | escape }}</td></tr>
+        <tr><th>{{ spec_3_lbl }}</th><td>{{ spec_3_val | escape }}</td></tr>
+      </tbody>
+    </table>
+    <div class="ppl-modal-cta-bar">
+      <span>Want pre-measured materials delivered?</span>
+      <a href="/collections/all-kits">Shop Matching DIY Kits →</a>
+    </div>
+  </div>
+
+  {%- comment %} 3. SKILL LEVEL GUIDE (image17) {% endcomment -%}
+  <div data-ppl-tpl="level">
+    <div class="ppl-modal-header">
+      <div class="ppl-modal-ornament"><span></span>★ ★ ★<span></span></div>
+      <h2 class="ppl-modal-title">Skill Level Guide</h2>
+      <p class="ppl-modal-sub">Find the right project for your skill level.</p>
+    </div>
+    <div class="ppl-level-cards">
+      <div class="ppl-level-card{% if active_dots == 1 %} is-current{% endif %}">
+        {%- if active_dots == 1 -%}<span class="ppl-level-card__tag">This Project</span>{%- endif -%}
+        <div class="ppl-level-card__art" aria-hidden="true">
+          <svg viewBox="0 0 80 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="38" cy="30" r="20"/><path d="M22 22c10 4 22 4 32 0M20 32c12 4 24 4 36 0M24 42c9 3 19 3 28 0"/><path d="M18 54l48-10"/><path d="M66 44c3-1 4 2 2 4"/></svg>
+        </div>
+        <h3>Level 1 · Beginner</h3>
+        <div class="ppl-dots ppl-dots--lg"><span class="ppl-dot is-filled"></span><span class="ppl-dot"></span><span class="ppl-dot"></span></div>
+        <hr>
+        <ul>
+          <li>No experience needed</li>
+          <li>Basic stitches or knots</li>
+          <li>Simple, relaxing steps</li>
+        </ul>
+      </div>
+
+      <div class="ppl-level-card{% if active_dots == 2 %} is-current{% endif %}">
+        {%- if active_dots == 2 -%}<span class="ppl-level-card__tag">This Project</span>{%- endif -%}
+        <div class="ppl-level-card__art" aria-hidden="true">
+          <svg viewBox="0 0 80 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="20" width="52" height="32" rx="6"/><path d="M22 28h36M22 36h36M22 44h36"/><path d="M20 14l42-4"/></svg>
+        </div>
+        <h3>Level 2 · Easy</h3>
+        <div class="ppl-dots ppl-dots--lg"><span class="ppl-dot is-filled"></span><span class="ppl-dot is-filled"></span><span class="ppl-dot"></span></div>
+        <hr>
+        <ul>
+          <li>Know the basics</li>
+          <li>Simple stitch combinations</li>
+          <li>Basic shaping or color changes</li>
+        </ul>
+      </div>
+
+      <div class="ppl-level-card{% if active_dots == 3 %} is-current{% endif %}">
+        {%- if active_dots == 3 -%}<span class="ppl-level-card__tag">This Project</span>{%- endif -%}
+        <div class="ppl-level-card__art" aria-hidden="true">
+          <svg viewBox="0 0 80 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M28 12h24l14 14-8 8-6-6v26H28V28l-6 6-8-8 14-14z"/><path d="M33 12v6h14v-6"/><path d="M40 28l2 5 5 .5-3.8 3.2 1.2 4.8L40 39l-4.4 2.5 1.2-4.8-3.8-3.2 5-.5z"/></svg>
+        </div>
+        <h3>Level 3 · Intermediate</h3>
+        <div class="ppl-dots ppl-dots--lg"><span class="ppl-dot is-filled"></span><span class="ppl-dot is-filled"></span><span class="ppl-dot is-filled"></span></div>
+        <hr>
+        <ul>
+          <li>Some crafting experience</li>
+          <li>More detailed patterns</li>
+          <li>Multiple techniques &amp; textures</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ppl-modal-cta-bar">
+      <span>New to crafting?</span>
+      <a href="/pages/tutorials?tab=mini">Explore Free Tutorials →</a>
+    </div>
+  </div>
+
+  {%- comment %} 4. SIZE GUIDE WITH LIVE in/cm & lb/kg TOGGLES (image18 + real petpartylab-size-guide.jpg data) {% endcomment -%}
+  <div data-ppl-tpl="size">
+    <div class="ppl-modal-header">
+      <div class="ppl-modal-ornament"><span></span>★<span></span></div>
+      <h2 class="ppl-modal-title">Size Guide</h2>
+    </div>
+
+    <div class="ppl-sg-tabs" role="tablist">
+      <button type="button" class="ppl-sg-tab{% if default_size_tab == 'pet' %} is-active{% endif %}" data-sg-tab="pet">For Your Pet</button>
+      <button type="button" class="ppl-sg-tab{% if default_size_tab == 'you' %} is-active{% endif %}" data-sg-tab="you">For You</button>
+    </div>
+
+    <div class="ppl-sg-bar">
+      <strong data-sg-section-label>{% if default_size_tab == 'you' %}For You{% else %}For Your Pet{% endif %}</strong>
+      <div class="ppl-sg-units">
+        <div class="ppl-unit-toggle" role="group" aria-label="Length unit">
+          <button type="button" class="is-active" data-sg-len="in">in</button>
+          <button type="button" data-sg-len="cm">cm</button>
+        </div>
+        <div class="ppl-unit-toggle" role="group" aria-label="Weight unit">
+          <button type="button" class="is-active" data-sg-wt="lb">lb</button>
+          <button type="button" data-sg-wt="kg">kg</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ppl-sg-panel" data-sg-panel="pet"{% if default_size_tab == 'you' %} hidden{% endif %}>
+      <div class="ppl-sg-layout">
+        <div class="ppl-sg-diagram">
+          <svg viewBox="0 0 260 170" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="How to measure your pet: Neck, Chest, Back length">
+            <path d="M56 54c-4-12 2-26 14-28 10-2 17 5 21 15l12 18c22-4 58-4 82 2 14 3 25-6 36-16 3 7 0 18-8 26-8 8-14 14-14 26l4 48h-12l-6-36c-22 4-50 4-70 0l-6 36H97l-4-42c-8-4-14-10-18-18l-19 2c-8 0-12-6-10-12 2-6 7-8 10-15z" stroke="#152853" stroke-width="2.2" fill="#F2F0ED"/>
+            <circle cx="67" cy="39" r="2.2" fill="#152853"/>
+            <path d="M77 61c8-7 17-10 25-8" stroke="#AA3829" stroke-width="2" stroke-dasharray="4 3"/>
+            <ellipse cx="122" cy="84" rx="10" ry="25" stroke="#AA3829" stroke-width="2" stroke-dasharray="4 3"/>
+            <path d="M98 48h88" stroke="#AA3829" stroke-width="2" stroke-dasharray="5 3"/>
+            <path d="M98 44v8M186 44v8" stroke="#AA3829" stroke-width="2"/>
+            <text x="142" y="38" text-anchor="middle" fill="#152853" font-size="12" font-weight="700" font-family="DM Sans, sans-serif">Back length</text>
+            <text x="58" y="75" text-anchor="end" fill="#152853" font-size="12" font-weight="700" font-family="DM Sans, sans-serif">Neck</text>
+            <text x="122" y="130" text-anchor="middle" fill="#152853" font-size="12" font-weight="700" font-family="DM Sans, sans-serif">Chest</text>
+          </svg>
+          <p class="ppl-sg-red-note"><strong>Kit size is based on your pet’s weight.</strong> Measure for the finished fit.</p>
+        </div>
+        <div class="ppl-sg-table-wrap">
+          <table class="ppl-sg-table">
+            <thead>
+              <tr>
+                <th>Kit size</th>
+                <th>Pet weight</th>
+                <th>Chest</th>
+                <th>Back</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>XS</strong></td>
+                <td data-lb="0–20 lb" data-kg="0–9 kg">0–20 lb</td>
+                <td data-in="11–15 in" data-cm="28–38 cm">11–15 in</td>
+                <td data-in="8–11 in" data-cm="20–28 cm">8–11 in</td>
+              </tr>
+              <tr>
+                <td><strong>S</strong></td>
+                <td data-lb="20–40 lb" data-kg="9–18 kg">20–40 lb</td>
+                <td data-in="15–20 in" data-cm="38–51 cm">15–20 in</td>
+                <td data-in="11–14 in" data-cm="28–36 cm">11–14 in</td>
+              </tr>
+              <tr>
+                <td><strong>M</strong></td>
+                <td data-lb="40–60 lb" data-kg="18–27 kg">40–60 lb</td>
+                <td data-in="20–25 in" data-cm="51–64 cm">20–25 in</td>
+                <td data-in="14–18 in" data-cm="36–46 cm">14–18 in</td>
+              </tr>
+              <tr>
+                <td><strong>L</strong></td>
+                <td data-lb="60–80 lb" data-kg="27–36 kg">60–80 lb</td>
+                <td data-in="25–30 in" data-cm="64–76 cm">25–30 in</td>
+                <td data-in="18–22 in" data-cm="46–56 cm">18–22 in</td>
+              </tr>
+              <tr>
+                <td><strong>XL</strong></td>
+                <td data-lb="80–100 lb" data-kg="36–45 kg">80–100 lb</td>
+                <td data-in="30–34 in" data-cm="76–86 cm">30–34 in</td>
+                <td data-in="22–26 in" data-cm="56–66 cm">22–26 in</td>
+              </tr>
+              <tr>
+                <td><strong>XXL</strong></td>
+                <td data-lb="100–120 lb" data-kg="45–54 kg">100–120 lb</td>
+                <td data-in="34–38 in" data-cm="86–97 cm">34–38 in</td>
+                <td data-in="26–30 in" data-cm="66–76 cm">26–30 in</td>
+              </tr>
+              <tr>
+                <td><strong>Custom</strong></td>
+                <td colspan="3">Need a kit for <span data-lb="120+ lb" data-kg="54+ kg">120+ lb</span>? <a href="/pages/contact" class="ppl-inline-link">Contact us →</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="ppl-sg-panel" data-sg-panel="you"{% if default_size_tab != 'you' %} hidden{% endif %}>
+      <div class="ppl-sg-layout">
+        <div class="ppl-sg-diagram">
+          <svg viewBox="0 0 220 165" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="How to measure adult knitwear: Chest and Length">
+            <path d="M74 24h72l42 42-22 22-18-18v74H72V70L54 88 32 66l42-42z" stroke="#152853" stroke-width="2.2" fill="#F2F0ED"/>
+            <path d="M86 24c8 12 40 12 48 0" stroke="#152853" stroke-width="2"/>
+            <path d="M76 82h68" stroke="#AA3829" stroke-width="2" stroke-dasharray="5 3"/>
+            <text x="110" y="75" text-anchor="middle" fill="#152853" font-size="13" font-weight="700" font-family="DM Sans, sans-serif">Chest</text>
+          </svg>
+          <p class="ppl-sg-red-note">Yarn quantity varies by selected size. Between sizes? Size up for a relaxed fit.</p>
+        </div>
+        <div class="ppl-sg-table-wrap">
+          <table class="ppl-sg-table">
+            <thead>
+              <tr>
+                <th>Size</th>
+                <th>US / EU</th>
+                <th>Weight</th>
+                <th>Chest</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>XS</strong></td>
+                <td>US 0–2 · EU 32–34</td>
+                <td data-lb="90–115 lb" data-kg="41–52 kg">90–115 lb</td>
+                <td data-in="31–33 in" data-cm="79–84 cm">31–33 in</td>
+              </tr>
+              <tr>
+                <td><strong>S</strong></td>
+                <td>US 4–6 · EU 36–38</td>
+                <td data-lb="110–135 lb" data-kg="50–61 kg">110–135 lb</td>
+                <td data-in="33–36 in" data-cm="84–91 cm">33–36 in</td>
+              </tr>
+              <tr>
+                <td><strong>M</strong></td>
+                <td>US 8–10 · EU 40–42</td>
+                <td data-lb="130–155 lb" data-kg="59–70 kg">130–155 lb</td>
+                <td data-in="36–39 in" data-cm="91–99 cm">36–39 in</td>
+              </tr>
+              <tr>
+                <td><strong>L</strong></td>
+                <td>US 12–14 · EU 44–46</td>
+                <td data-lb="150–180 lb" data-kg="68–82 kg">150–180 lb</td>
+                <td data-in="39–42 in" data-cm="99–107 cm">39–42 in</td>
+              </tr>
+              <tr>
+                <td><strong>XL</strong></td>
+                <td>US 16–18 · EU 48–50</td>
+                <td data-lb="175–210 lb" data-kg="79–95 kg">175–210 lb</td>
+                <td data-in="42–46 in" data-cm="107–117 cm">42–46 in</td>
+              </tr>
+              <tr>
+                <td><strong>XXL</strong></td>
+                <td>US 20–22 · EU 52–54</td>
+                <td data-lb="200–240 lb" data-kg="91–109 kg">200–240 lb</td>
+                <td data-in="46–50 in" data-cm="117–127 cm">46–50 in</td>
+              </tr>
+              <tr>
+                <td><strong>Custom</strong></td>
+                <td colspan="3">Need a size for <span data-lb="240+ lb" data-kg="109+ kg">240+ lb</span>? <a href="/pages/contact" class="ppl-inline-link">Contact us →</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {%- comment %} 5. TECHNIQUES (Course & Free Video Pages) {% endcomment -%}
+  <div data-ppl-tpl="techniques">
+    <div class="ppl-modal-header">
+      <div class="ppl-modal-ornament"><span></span>★<span></span></div>
+      <h2 class="ppl-modal-title">Techniques Used</h2>
+      <p class="ppl-modal-sub">Every stitch and knot is demonstrated slowly step by step.</p>
+    </div>
+    <div class="ppl-tech-grid">
+      {%- if is_macrame -%}
+        <div class="ppl-tech-card"><strong>4–12 Strand Braiding</strong><p>Even cord tension for durable, tangle-free dog leashes.</p></div>
+        <div class="ppl-tech-card"><strong>Lark’s Head &amp; Square Knots</strong><p>Securely anchor cords onto metal clasps and decorative patterns.</p></div>
+        <div class="ppl-tech-card"><strong>Whipping Knot Finish</strong><p>Lock leash handles and ends neatly without bulky glue.</p></div>
+      {%- else -%}
+        <div class="ppl-tech-card"><strong>Slip Knot &amp; Foundation Chain</strong><p>Start cleanly with balanced tension from stitch one.</p></div>
+        <div class="ppl-tech-card"><strong>Single &amp; Double Crochet</strong><p>Build soft, stretchy ribbing and cozy sweater fabric.</p></div>
+        <div class="ppl-tech-card"><strong>Shaping &amp; Color Changes</strong><p>Create neat armholes, collars, and clean yarn transitions.</p></div>
+      {%- endif -%}
+    </div>
+    <div class="ppl-modal-cta-bar">
+      <span>Want quick technique refreshers?</span>
+      <a href="/pages/tutorials?tab=library">Open Stitch &amp; Knot Library →</a>
+    </div>
+  </div>
+
+  {%- comment %} 6. SHIPPING POLICY POPUP (image20) {% endcomment -%}
+  <div data-ppl-tpl="shipping">
+    {%- render 'ppl-shipping-returns-content', mode: 'modal' -%}
+  </div>
+</div>
+
+<script>
+  (function () {
+    if (window.__pplModalsBound) return;
+    window.__pplModalsBound = true;
+
+    function ensureOverlay() {
+      var root = document.getElementById('pplModalRoot');
+      if (!root) {
+        root = document.createElement('div');
+        root.id = 'pplModalRoot';
+        root.className = 'ppl-modal-overlay';
+        root.setAttribute('role', 'dialog');
+        root.setAttribute('aria-modal', 'true');
+        root.innerHTML =
+          '<div class="ppl-modal-dialog">' +
+            '<button type="button" class="ppl-modal-close" data-ppl-close-modal aria-label="Close modal">&times;</button>' +
+            '<div class="ppl-modal-body" data-ppl-modal-body></div>' +
+          '</div>';
+        document.body.appendChild(root);
+      }
+      return root;
+    }
+
+    function openPplModal(key) {
+      var tpl = document.querySelector('#pplModalTemplates [data-ppl-tpl="' + key + '"]');
+      if (!tpl) return;
+      var root = ensureOverlay();
+      var body = root.querySelector('[data-ppl-modal-body]');
+      body.innerHTML = tpl.innerHTML;
+      root.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePplModal() {
+      var root = document.getElementById('pplModalRoot');
+      if (!root || !root.classList.contains('is-open')) return;
+      root.classList.remove('is-open');
+      document.body.style.overflow = '';
+    }
+
+    window.openPplModal = openPplModal;
+    window.closePplModal = closePplModal;
+
+    document.addEventListener('click', function (e) {
+      var opener = e.target.closest('[data-ppl-open-modal]');
+      if (opener) {
+        e.preventDefault();
+        openPplModal(opener.getAttribute('data-ppl-open-modal'));
+        return;
+      }
+
+      if (e.target.closest('[data-ppl-close-modal]') || (e.target.id === 'pplModalRoot')) {
+        closePplModal();
+        return;
+      }
+
+      var jump = e.target.closest('[data-ppl-jump-preview]');
+      if (jump) {
+        var target = document.getElementById('PplFreeLessonPreview');
+        if (target) {
+          e.preventDefault();
+          closePplModal();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        return;
+      }
+
+      // Size Guide tab switcher
+      var sgTab = e.target.closest('[data-sg-tab]');
+      if (sgTab) {
+        var dialog = sgTab.closest('.ppl-modal-dialog');
+        if (!dialog) return;
+        var which = sgTab.getAttribute('data-sg-tab');
+        dialog.querySelectorAll('[data-sg-tab]').forEach(function (b) {
+          b.classList.toggle('is-active', b === sgTab);
+        });
+        dialog.querySelectorAll('[data-sg-panel]').forEach(function (p) {
+          p.hidden = p.getAttribute('data-sg-panel') !== which;
+        });
+        var lbl = dialog.querySelector('[data-sg-section-label]');
+        if (lbl) lbl.textContent = which === 'you' ? 'For You' : 'For Your Pet';
+        return;
+      }
+
+      // Length unit toggle (in / cm)
+      var lenBtn = e.target.closest('[data-sg-len]');
+      if (lenBtn) {
+        var d = lenBtn.closest('.ppl-modal-dialog');
+        var unit = lenBtn.getAttribute('data-sg-len');
+        lenBtn.parentElement.querySelectorAll('[data-sg-len]').forEach(function (b) {
+          b.classList.toggle('is-active', b === lenBtn);
+        });
+        d.querySelectorAll('[data-in][data-cm]').forEach(function (el) {
+          el.textContent = el.getAttribute('data-' + unit);
+        });
+        return;
+      }
+
+      // Weight unit toggle (lb / kg)
+      var wtBtn = e.target.closest('[data-sg-wt]');
+      if (wtBtn) {
+        var d2 = wtBtn.closest('.ppl-modal-dialog');
+        var wUnit = wtBtn.getAttribute('data-sg-wt');
+        wtBtn.parentElement.querySelectorAll('[data-sg-wt]').forEach(function (b) {
+          b.classList.toggle('is-active', b === wtBtn);
+        });
+        d2.querySelectorAll('[data-lb][data-kg]').forEach(function (el) {
+          el.textContent = el.getAttribute('data-' + wUnit);
+        });
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closePplModal();
+    });
+  })();
+</script>

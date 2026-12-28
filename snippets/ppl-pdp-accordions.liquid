@@ -1,0 +1,201 @@
+{%- comment -%}
+  PetPartyLab v2.1 — PDP 5 Structured Accordions (Feishu Sheet 6)
+  1. What's in the Kit +
+  2. Video Course & Access +
+  3. What If I Get Stuck? +
+  4. Care Instructions +
+  5. Shipping & Returns + (shared ppl-shipping-returns-content)
+{%- endcomment -%}
+{%- liquid
+  assign is_vo = false
+  if product.type == 'Video Tutorial' or product.selected_or_first_available_variant.requires_shipping == false
+    assign is_vo = true
+  else
+    for t in product.tags
+      assign tl = t | downcase | strip
+      if tl == 'format:video-only' or tl == 'video-tutorial' or tl == 'digital-only'
+        assign is_vo = true
+        break
+      endif
+    endfor
+  endif
+
+  assign is_macrame = false
+  assign is_tool = false
+  assign ptype_low = product.type | downcase
+  if ptype_low contains 'tool'
+    assign is_tool = true
+  endif
+  for t in product.tags
+    assign tl = t | downcase | strip
+    if tl == 'craft:macrame' or tl == 'cat:leashes-collars' or tl contains 'leash'
+      assign is_macrame = true
+    elsif tl == 'cat:tools' or tl == 'format:tool'
+      assign is_tool = true
+    endif
+  endfor
+
+  assign has_preview = false
+  assign course_url = product.metafields.custom.course_url.value | default: '' | strip
+  if course_url != blank and course_url contains '/blogs/'
+    assign tail = course_url | split: '/blogs/' | last | split: '?' | first | split: '#' | first
+    assign parts = tail | split: '/'
+    assign b_handle = parts[0]
+    assign a_handle = parts[1]
+    if b_handle != blank and a_handle != blank and blogs[b_handle] != blank
+      for art in blogs[b_handle].articles
+        if art.handle == a_handle
+          if art.metafields.custom.course_vimeo_ep1.value != blank
+            assign has_preview = true
+          endif
+          break
+        endif
+      endfor
+    endif
+  endif
+
+  if has_preview == false and blogs['full-project-courses'] != blank
+    for art in blogs['full-project-courses'].articles
+      assign art_unlocks = art.metafields.custom.course_unlock_products.value
+      if art_unlocks != blank
+        for up in art_unlocks
+          if up.id == product.id
+            if art.metafields.custom.course_vimeo_ep1.value != blank
+              assign has_preview = true
+            endif
+            break
+          endif
+        endfor
+      endif
+      if has_preview
+        break
+      endif
+    endfor
+  endif
+-%}
+
+{%- if is_vo -%}
+  <div class="ppl-pdp-vo-summary">
+    <p class="ppl-pdp-vo-summary__title">What’s Included in This Video Class</p>
+    <ul>
+      <li>✓ Step-by-step HD English video lessons with slow-paced close-ups</li>
+      <li>✓ Instant unlock after checkout — long-term access with unlimited replays</li>
+      <li>✓ Digital only — no physical materials shipped (use your own stash)</li>
+      <li>✓ 1-on-1 craft support if you ever get stuck</li>
+    </ul>
+    <p class="ppl-pdp-vo-summary__foot">
+      Already purchased? <a href="/pages/my-courses">Go to My Courses →</a>
+    </p>
+  </div>
+{%- else -%}
+  <div class="ppl-pdp-acc-group">
+    <details class="ppl-pdp-acc" open>
+      <summary>
+        <span>What’s in the Kit</span>
+        <span class="ppl-pdp-acc__ico" aria-hidden="true">+</span>
+      </summary>
+      <div class="ppl-pdp-acc__body">
+        {%- if is_tool -%}
+          <ul class="ppl-pdp-acc__list">
+            <li>✓ Carefully selected PetPartyLab craft tool shown in the gallery</li>
+            <li>✓ Smooth, snag-free finish designed for pet yarn &amp; macramé projects</li>
+            <li>✓ Protective reusable packaging</li>
+          </ul>
+        {%- elsif is_macrame -%}
+          <ul class="ppl-pdp-acc__list">
+            <li>✓ 4mm core-spun soft cotton macramé cord in your chosen colors</li>
+            <li>✓ Heavy-duty swivel metal clasp &amp; whipping cord</li>
+            <li>✓ Measuring tape &amp; finishing essentials</li>
+            <li>✓ Free hand-embroidered pet name label</li>
+            <li>✓ Full step-by-step HD English video course (long-term access)</li>
+          </ul>
+          <p class="ppl-pdp-acc__note">Cord length is pre-measured for your selected leash style.</p>
+        {%- else -%}
+          <ul class="ppl-pdp-acc__list">
+            <li>✓ Selected soft yarn in your chosen colors</li>
+            <li>✓ Ergonomic crochet hook matched to the yarn weight</li>
+            <li>✓ Stitch markers, tapestry needle &amp; measuring tape</li>
+            <li>✓ Free hand-embroidered pet name label</li>
+            <li>✓ Full step-by-step HD English video course (long-term access)</li>
+          </ul>
+          <p class="ppl-pdp-acc__note">Yarn quantity varies depending on your selected pet size.</p>
+        {%- endif -%}
+      </div>
+    </details>
+
+    {%- unless is_tool -%}
+      <details class="ppl-pdp-acc">
+        <summary>
+          <span>Video Course &amp; Access</span>
+          <span class="ppl-pdp-acc__ico" aria-hidden="true">+</span>
+        </summary>
+        <div class="ppl-pdp-acc__body">
+          <p class="ppl-pdp-acc__lead"><strong>Learn at your own pace.</strong></p>
+          <ul class="ppl-pdp-acc__list">
+            <li>✓ Step-by-step HD English video tutorials</li>
+            <li>✓ Unlocked automatically in your account after checkout</li>
+            <li>✓ Long-term access with unlimited replays — pause and rewind anytime</li>
+            <li>✓ Clear close-up angles designed for complete beginners</li>
+          </ul>
+          {%- if has_preview -%}
+            <p style="margin:12px 0 0;">
+              <a href="#PplFreeLessonPreview" class="ppl-pdp-preview-cta" data-ppl-jump-preview>▷ Watch the First Lesson Free</a>
+            </p>
+          {%- endif -%}
+        </div>
+      </details>
+    {%- endunless -%}
+
+    <details class="ppl-pdp-acc">
+      <summary>
+        <span>What If I Get Stuck?</span>
+        <span class="ppl-pdp-acc__ico" aria-hidden="true">+</span>
+      </summary>
+      <div class="ppl-pdp-acc__body">
+        <p class="ppl-pdp-acc__lead"><strong>We’re here to help. ♡</strong></p>
+        <p>Replay any step as many times as you like, or send us a quick message (photos of your stitches are always welcome!). Our craft team responds within 24 hours to help you get right back on track.</p>
+        <div class="ppl-pdp-acc__actions">
+          <button type="button" class="ppl-help-pill" data-ppl-ai-chat>💬 Chat with Us</button>
+          <a href="/pages/contact" class="ppl-inline-link">Contact Us →</a>
+        </div>
+      </div>
+    </details>
+
+    <details class="ppl-pdp-acc">
+      <summary>
+        <span>Care Instructions</span>
+        <span class="ppl-pdp-acc__ico" aria-hidden="true">+</span>
+      </summary>
+      <div class="ppl-pdp-acc__body">
+        <div class="ppl-care-grid">
+          <div class="ppl-care-box">
+            <h4>FOR WOOL YARN</h4>
+            <ul>
+              <li>Hand wash cold or gentle delicate cycle</li>
+              <li>Reshape and lay flat to dry</li>
+              <li>Do not bleach, iron, or dry clean</li>
+            </ul>
+          </div>
+          <div class="ppl-care-box">
+            <h4>FOR COTTON YARN (LEASHES)</h4>
+            <ul>
+              <li>Gentle cold or warm hand wash with mild soap</li>
+              <li>Air dry flat away from direct heat</li>
+              <li>Wipe metal clasp dry after wet walks</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="ppl-pdp-acc">
+      <summary>
+        <span>Shipping &amp; Returns</span>
+        <span class="ppl-pdp-acc__ico" aria-hidden="true">+</span>
+      </summary>
+      <div class="ppl-pdp-acc__body">
+        {% render 'ppl-shipping-returns-content', mode: 'accordion' %}
+      </div>
+    </details>
+  </div>
+{%- endif -%}

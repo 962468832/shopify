@@ -42,7 +42,7 @@
                           aria-current="page"
                         {% endif %}
                       >
-                        {{ childlink.title | escape }}
+                        {{ childlink.title | escape | replace: 'Free', '<span class="ppl-nav-free">Free</span>' | replace: 'FREE', '<span class="ppl-nav-free">FREE</span>' }}
                       </a>
                     {%- else -%}
                       <details id="Details-HeaderSubMenu-{{ link.handle }}-{{ childlink.handle }}">
@@ -67,7 +67,7 @@
                                   aria-current="page"
                                 {% endif %}
                               >
-                                {{ grandchildlink.title | escape }}
+                                {{ grandchildlink.title | escape | replace: 'Free', '<span class="ppl-nav-free">Free</span>' | replace: 'FREE', '<span class="ppl-nav-free">FREE</span>' }}
                               </a>
                             </li>
                           {%- endfor -%}

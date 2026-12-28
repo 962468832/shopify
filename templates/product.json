@@ -23,23 +23,17 @@
         "caption": {
           "type": "custom_liquid",
           "settings": {
-            "custom_liquid": "{%- assign is_vo = false -%}{%- if product.type == 'Video Tutorial' or product.selected_or_first_available_variant.requires_shipping == false -%}{%- assign is_vo = true -%}{%- else -%}{%- for t in product.tags -%}{%- assign tl = t | downcase | strip -%}{%- if tl == 'format:video-only' or tl == 'video-tutorial' or tl == 'digital-only' -%}{%- assign is_vo = true -%}{%- break -%}{%- endif -%}{%- endfor -%}{%- endif -%}{%- if is_vo -%}<style>.product__accordion{display:none!important;}</style>{%- endif -%}<div style=\"display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px;\">{% if is_vo %}<span class=\"ppl-badge-pill ppl-badge-pill--video\">▶ FIRST LESSON FREE</span>{% endif %}{% render 'ppl-skill-badge', tags: product.tags, style: 'badge', fallback_level: 'beginner' %}{% if is_vo %}<span class=\"ppl-badge-pill\" style=\"background:#F3D9B9;color:#152853;border-color:#B8C3CF;\">▷ Video Course Only · Digital</span>{% elsif product.type == 'Tools' %}<span class=\"ppl-badge-pill\" style=\"background:#D6E2ED;color:#152853;border-color:#B8C3CF;\">✓ Craft Tool &amp; Accessory</span>{% else %}<span class=\"ppl-badge-pill\" style=\"background:#D6E2ED;color:#152853;border-color:#B8C3CF;\">✓ DIY Kit + Video Course</span>{% endif %}</div>{% render 'ppl-tag-pills', tags: product.tags %}<hr style=\"border: none; border-top: 1px solid #B8C3CF; margin: 10px 0;\">"
-          }
-        },
-        "tabs": {
-          "type": "custom_liquid",
-          "settings": {
-            "custom_liquid": "{%- assign is_vo = false -%}{%- if product.type == 'Video Tutorial' or product.selected_or_first_available_variant.requires_shipping == false -%}{%- assign is_vo = true -%}{%- endif -%}{%- unless is_vo -%}<style>\n  .mj-nav-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border-bottom:1px solid #B8C3CF;margin-bottom:22px;}\n  .mj-nav-wrap::-webkit-scrollbar{display:none;}\n  .mj-nav-inner{display:flex;justify-content:flex-start;align-items:center;gap:20px;width:100%;min-width:280px;padding-bottom:10px;}\n  .mj-nav-inner button{background:none;border:none;cursor:pointer;color:#152853;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;border-bottom:2px solid #152853;padding:0 0 4px 0;font-family:inherit;white-space:nowrap;}\n  .mj-nav-inner button:hover{color:#AA3829;border-bottom-color:#AA3829;}\n  @media screen and (max-width:450px){.mj-nav-inner button{font-size:10px;}.mj-nav-inner{gap:12px;}}\n  .mj-full-overlay{position:fixed !important;top:0;left:0;width:100vw;height:100vh;background:rgba(21,40,83,0.65);z-index:9999999;display:none;align-items:center;justify-content:center;backdrop-filter:blur(3px);}\n  .mj-full-modal{background:#F2F0ED;width:95%;max-width:900px;max-height:95vh;padding:56px 36px;position:relative;overflow-y:auto;border-radius:16px;box-shadow:0 30px 60px rgba(21,40,83,0.35);}\n  .mj-full-close{position:absolute;top:18px;right:22px;background:none;border:none;cursor:pointer;font-size:13px;font-weight:700;color:#152853;}\n  .mj-full-body img{width:100%;height:auto;display:block;margin:20px 0;border-radius:10px;}\n  .mj-full-body h2{text-align:center;color:#AA3829;font-family:'Lora',Georgia,serif;margin-bottom:24px;}\n</style><div class=\"mj-nav-wrap\">\n  <div class=\"mj-nav-inner\">\n    <button type=\"button\" onclick=\"openMjModal('info')\">PRODUCT INFO</button>\n    <button type=\"button\" onclick=\"openMjModal('level')\">LEVEL GUIDE</button>\n    <button type=\"button\" onclick=\"openMjModal('size')\">SIZE GUIDE</button>\n  </div>\n</div><div id=\"mjDataStore\" style=\"display:none;\">\n  <div id=\"mj-c-info\"><h2>PRODUCT INFO</h2><div style=\"line-height:1.65;color:#152853;\"><p><strong>{{ product.title | escape }}</strong> by PetPartyLab — designed for dog &amp; cat parents who want soft, custom-fit handmade pieces and joyful DIY crafting.</p><p>Physical DIY kits include selected yarn or cord matched to your chosen colors &amp; size, essential tools, and long-term access to step-by-step HD English video tutorials with 1-on-1 support within 24 hours. Standalone video courses unlock digitally immediately after checkout with no shipping required.</p><p><a href=\"/collections/all-kits\" style=\"color:#152853;\">Explore all DIY Kits</a> · <a href=\"/pages/whats-in-the-kit\" style=\"color:#152853;\">What's in the Kit</a> · <a href=\"/pages/size-guide\" style=\"color:#152853;\">Size Guide</a> · <a href=\"/pages/yarn-care-guide\" style=\"color:#152853;\">Yarn Care Guide</a></p></div></div>\n  <div id=\"mj-c-level\"><img src=\"{{ 'petpartylab-level-guide.jpg' | asset_url }}\" alt=\"PETPARTYLAB LEVEL GUIDE\" style=\"width:100%;max-width:800px;height:auto;\"></div>\n  <div id=\"mj-c-size\"><img src=\"{{ 'petpartylab-size-guide.jpg' | asset_url }}\" alt=\"PetPartyLab Dog Sweater Size Guide by Weight, Chest, and Back Length\" width=\"715\" height=\"1200\" loading=\"lazy\" style=\"width:100%;max-width:900px;height:auto;\"></div>\n</div><script>\n  function initMjModal(){if(!document.getElementById('mjOverlayRoot')){var o=document.createElement('div');o.id='mjOverlayRoot';o.className='mj-full-overlay';o.innerHTML='<div class=\"mj-full-modal\"><button class=\"mj-full-close\" onclick=\"closeMjModal()\">CLOSE X<\\/button><div id=\"mjModalBody\" class=\"mj-full-body\"><\\/div><\\/div>';o.onclick=function(e){if(e.target===o)closeMjModal();};document.body.appendChild(o);}}\n  function openMjModal(t){initMjModal();document.getElementById('mjModalBody').innerHTML=document.getElementById('mj-c-'+t).innerHTML;document.getElementById('mjOverlayRoot').style.display='flex';document.body.style.overflow='hidden';}\n  function closeMjModal(){var r=document.getElementById('mjOverlayRoot');if(r)r.style.display='none';document.body.style.overflow='';}\n  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMjModal();});\n  document.addEventListener('DOMContentLoaded',initMjModal);\n  document.addEventListener('shopify:section:load',initMjModal);\n</script>{%- endunless -%}"
+            "custom_liquid": "{% render 'ppl-pdp-header', product: product %}"
           }
         },
         "description": {
           "type": "description",
           "settings": {}
         },
-        "links": {
+        "preview_link": {
           "type": "custom_liquid",
           "settings": {
-            "custom_liquid": "{% if product.type == \"Video Tutorial\" %}<a href=\"/collections/all-kits\" style=\"font-size: 16px; font-weight: 700; color: #AA3829;\">Get the full kit with yarn, tools &amp; tutorial →</a><p><a href=\"/pages/tutorials\" style=\"color:#152853;\"><strong>Watch Step-By-Step Video Tutorials</strong></a></p><hr style=\"border: none; border-top: 1px solid #B8C3CF; margin: 10px 0;\">{% endif %}"
+            "custom_liquid": "{% render 'ppl-pdp-preview-link', product: product %}"
           }
         },
         "variant_picker": {
@@ -60,68 +54,26 @@
         "tax": {
           "type": "custom_liquid",
           "settings": {
-            "custom_liquid": "{%- assign is_vo = false -%}{%- if product.type == 'Video Tutorial' or product.selected_or_first_available_variant.requires_shipping == false -%}{%- assign is_vo = true -%}{%- endif -%}{%- if is_vo -%}<div class=\"product__tax caption rte\">Digital video course — instant unlock after checkout. No shipping required.</div>{%- else -%}<div class=\"product__tax caption rte\"><a href=\"/policies/shipping-policy\">Shipping</a> calculated at checkout.</div>{%- endif -%}"
+            "custom_liquid": "{% render 'ppl-pdp-after-cta', part: 'pre_cta', product: product %}"
           }
         },
         "buy_buttons": {
           "type": "buy_buttons",
           "settings": {
-            "show_dynamic_checkout": false,
+            "show_dynamic_checkout": true,
             "show_gift_card_recipient": false
           }
         },
         "trust": {
           "type": "custom_liquid",
           "settings": {
-            "custom_liquid": "{%- assign is_vo = false -%}{%- if product.type == 'Video Tutorial' or product.selected_or_first_available_variant.requires_shipping == false -%}{%- assign is_vo = true -%}{%- endif -%}{%- if is_vo -%}<ul class=\"icon-with-text icon-with-text--horizontal list-unstyled\" style=\"border:none;color:#152853;\"><li class=\"icon-with-text__item\"><span class=\"h4 inline-richtext\" style=\"font-size:13px;color:#152853;\">🔒 100% Secure Payments</span></li><li class=\"icon-with-text__item\"><span class=\"h4 inline-richtext\" style=\"font-size:13px;color:#152853;\">⚡ Instant Digital Unlock</span></li><li class=\"icon-with-text__item\"><span class=\"h4 inline-richtext\" style=\"font-size:13px;color:#152853;\">▶ Long-Term Video Access</span></li></ul>{%- else -%}<ul class=\"icon-with-text icon-with-text--horizontal list-unstyled\" style=\"border:none;color:#152853;\"><li class=\"icon-with-text__item\"><span class=\"h4 inline-richtext\" style=\"font-size:13px;color:#152853;\">🔒 100% Secure Payments</span></li><li class=\"icon-with-text__item\"><span class=\"h4 inline-richtext\" style=\"font-size:13px;color:#152853;\">🚚 Free Shipping Over $100</span></li><li class=\"icon-with-text__item\"><span class=\"h4 inline-richtext\" style=\"font-size:13px;color:#152853;\">↩️ 30-Day Returns</span></li></ul>{%- endif -%}"
+            "custom_liquid": "{% render 'ppl-pdp-after-cta', part: 'post_cta', product: product %}"
           }
         },
-        "bullets": {
+        "accordions": {
           "type": "custom_liquid",
           "settings": {
-            "custom_liquid": "{%- assign is_vo = false -%}{%- if product.type == 'Video Tutorial' or product.selected_or_first_available_variant.requires_shipping == false -%}{%- assign is_vo = true -%}{%- endif -%}{%- if is_vo -%}<div style=\"margin-top:16px;padding:16px 18px;border-radius:12px;background:#D6E2ED;border:1px solid #B8C3CF;color:#152853;\"><p style=\"margin:0 0 8px;font-weight:700;color:#AA3829;\">What's Included in This Video Class</p><p style=\"margin:4px 0;font-size:14px;\">✓ Step-by-step HD English video lessons</p><p style=\"margin:4px 0;font-size:14px;\">✓ Instant unlock after checkout — long-term video access</p><p style=\"margin:4px 0;font-size:14px;\">✓ Digital only — no physical materials shipped</p><p style=\"margin:4px 0;font-size:14px;\">💬 1-on-1 Craft Support Within 24 Hours</p><p style=\"margin:8px 0 0;font-size:13px;\">Already purchased? <a href=\"/pages/my-courses\" style=\"color:#152853;font-weight:600;text-decoration:underline;\">Go to My Courses →</a></p></div>{%- else -%}<div style=\"margin-top:16px; border-top:1px solid #B8C3CF; padding-top:16px;\">\n  <p style=\"font-size:15px; color:#152853; margin:6px 0;\">✓ Custom-fit for all pet body types</p>\n  <p style=\"font-size:15px; color:#152853; margin:6px 0;\">▶ Step-by-step HD Video Tutorials &amp; Long-term Access</p>\n  <p style=\"font-size:15px; color:#152853; margin:6px 0;\">🧶 Selected Premium Yarn &amp; Craft Materials</p>\n  <p style=\"font-size:15px; color:#152853; margin:6px 0;\">🐾 Free Hand-Embroidered Pet Name Label</p>\n  <p style=\"font-size:15px; color:#152853; margin:6px 0;\">💬 1-on-1 Craft Support Within 24 Hours</p>\n</div>{%- endif -%}"
-          }
-        },
-        "collapsible-row-0": {
-          "type": "collapsible_tab",
-          "settings": {
-            "heading": "What's in the Kit",
-            "icon": "check_mark",
-            "content": "<p><strong>Access: </strong>Full HD video tutorial, unlocked to your account right after purchase — <strong>long-term access with unlimited replays; pause and resume anytime.</strong><br><strong>Exclusive Service: </strong>Dedicated 1-on-1 support, fast response within 24 hours.<br><strong>Tutorial Language: </strong>English<br><strong>Materials: </strong>Selected yarn or macrame cord in your chosen colors plus project tools listed in the description.</p>",
-            "page": ""
-          }
-        },
-        "collapsible-row-1": {
-          "type": "collapsible_tab",
-          "settings": {
-            "heading": "Why Pet Lovers Make It",
-            "icon": "check_mark",
-            "content": "<p>You’re more than just a pet — you’re family. Stitch by stitch, these handmade pieces are crafted with love alongside you, creating memories you both wear every day.</p>",
-            "page": ""
-          }
-        },
-        "collapsible-row-2": {
-          "type": "collapsible_tab",
-          "settings": {
-            "heading": "Care & Maintenance",
-            "icon": "check_mark",
-            "content": "<p><strong>FOR WOOL YARN:</strong><br>Wash cold gentle · Dry flat · Do not bleach, iron, or dry clean.</p><p><strong>FOR COTTON YARN &amp; MACRAME CORD:</strong><br>Gentle cold/warm wash · Air dry flat · Do not bleach.</p>",
-            "page": ""
-          }
-        },
-        "collapsible-row-3": {
-          "type": "collapsible_tab",
-          "settings": {
-            "heading": "Shipping & Returns",
-            "icon": "check_mark",
-            "content": "<p><strong>Shipping:</strong> Free standard shipping on orders over $100 ($7.99 US standard). Orders without personalized items ship in 3 working days.</p><p><strong>Returns:</strong> 30-day returns on unused physical kits in original packaging. Digital video tutorials unlock immediately upon purchase and are final sale.</p>",
-            "page": ""
-          }
-        },
-        "hub_links": {
-          "type": "custom_liquid",
-          "settings": {
-            "custom_liquid": "<div style=\"margin-top:16px;padding:12px 14px;border:1px solid #B8C3CF;border-radius:10px;background:#D6E2ED;font-size:13px;line-height:1.7;color:#152853;\"><strong>Helpful Craft Guides:</strong> <a href=\"/collections/all-kits\" style=\"color:#152853;\">All DIY Kits</a> · <a href=\"/pages/beginner-projects\" style=\"color:#152853;\">Beginner Projects</a> · <a href=\"/pages/size-guide\" style=\"color:#152853;\">Size Guide</a> · <a href=\"/pages/yarn-care-guide\" style=\"color:#152853;\">Yarn Care</a> · <a href=\"/pages/tutorials\" style=\"color:#152853;\">Tutorials</a> · <a href=\"/pages/faq\" style=\"color:#152853;\">FAQ</a></div>"
+            "custom_liquid": "{% render 'ppl-pdp-accordions', product: product %}"
           }
         },
         "share": {
@@ -135,21 +87,15 @@
         "title",
         "rating",
         "caption",
-        "tabs",
         "description",
-        "links",
+        "preview_link",
         "variant_picker",
         "quantity_selector",
         "price",
         "tax",
         "buy_buttons",
         "trust",
-        "bullets",
-        "collapsible-row-0",
-        "collapsible-row-1",
-        "collapsible-row-2",
-        "collapsible-row-3",
-        "hub_links",
+        "accordions",
         "share"
       ],
       "settings": {
@@ -171,7 +117,7 @@
     "video_course_details": {
       "type": "ppl-video-course-pdp",
       "settings": {
-        "only_on_video_products": true
+        "only_on_video_products": false
       }
     },
     "related-products": {

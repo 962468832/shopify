@@ -1,0 +1,368 @@
+/* ==========================================================================
+   PetPartyLab v2.1 — Enhanced Course & Free Tutorial Video Player
+   Supports Vimeo Player SDK & YouTube IFrame API with:
+   - Poster cover image before play (fast load, crisp mobile 100% width)
+   - Dedicated tactile controls: -10s rewind, Play/Pause, +10s forward
+   - localStorage resume-from-last-pause memory per video
+   - AI Chat launcher helper (Microsoft Clarity Brand Agent + Contact fallback)
+   ========================================================================== */
+(function () {
+  var vimeoPromise = null;
+  var ytPromise = null;
+
+  function loadVimeoSDK() {
+    if (window.Vimeo && window.Vimeo.Player) return Promise.resolve(window.Vimeo.Player);
+    if (!vimeoPromise) {
+      vimeoPromise = new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = 'https://player.vimeo.com/api/player.js';
+        s.async = true;
+        s.onload = function () { resolve(window.Vimeo && window.Vimeo.Player); };
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+    return vimeoPromise;
+  }
+
+  function loadYouTubeAPI() {
+    if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+    if (!ytPromise) {
+      ytPromise = new Promise(function (resolve) {
+        var prev = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = function () {
+          if (typeof prev === 'function') prev();
+          resolve(window.YT);
+        };
+        var s = document.createElement('script');
+        s.src = 'https://www.youtube.com/iframe_api';
+        s.async = true;
+        document.head.appendChild(s);
+      });
+    }
+    return ytPromise;
+  }
+
+  function fmtTime(sec) {
+    sec = Math.max(0, Math.floor(Number(sec) || 0));
+    var h = Math.floor(sec / 3600);
+    var m = Math.floor((sec % 3600) / 60);
+    var s = sec % 60;
+    var mm = (h > 0 && m < 10 ? '0' : '') + m;
+    var ss = (s < 10 ? '0' : '') + s;
+    return h > 0 ? h + ':' + mm + ':' + ss : mm + ':' + ss;
+  }
+
+  function storageKey(id) {
+    return 'ppl_vid_pos_' + String(id || 'default').replace(/[^a-zA-Z0-9_-]/g, '_');
+  }
+
+  function getSavedTime(id) {
+    try {
+      var v = parseFloat(window.localStorage.getItem(storageKey(id)) || '0');
+      return isFinite(v) && v > 3 ? v : 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function saveTime(id, sec, dur) {
+    try {
+      if (dur && sec > dur - 5) {
+        window.localStorage.removeItem(storageKey(id));
+      } else if (sec > 3) {
+        window.localStorage.setItem(storageKey(id), String(Math.floor(sec)));
+      }
+    } catch (e) {}
+  }
+
+  function parseVideo(url) {
+    url = String(url || '').trim();
+    if (!url) return null;
+    var yt = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+    if (yt) return { provider: 'youtube', id: yt[1], embed: 'https://www.youtube.com/embed/' + yt[1] + '?enablejsapi=1&rel=0&playsinline=1&autoplay=1' };
+    var pvm = url.match(/player\.vimeo\.com\/video\/(\d+)/);
+    if (pvm) {
+      var hm = url.match(/[?&]h=([a-zA-Z0-9]+)/);
+      var h = hm ? hm[1] : '';
+      return { provider: 'vimeo', id: pvm[1], hash: h, embed: 'https://player.vimeo.com/video/' + pvm[1] + (h ? '?h=' + h + '&' : '?') + 'autoplay=1&badge=0&autopause=0&title=0&byline=0&portrait=0' };
+    }
+    var vm = url.match(/vimeo\.com\/(\d+)(?:\/([a-zA-Z0-9]+))?/);
+    if (vm) {
+      var h2 = vm[2] || '';
+      return { provider: 'vimeo', id: vm[1], hash: h2, embed: 'https://player.vimeo.com/video/' + vm[1] + (h2 ? '?h=' + h2 + '&' : '?') + 'autoplay=1&badge=0&autopause=0&title=0&byline=0&portrait=0' };
+    }
+    if (/^\d+$/.test(url)) {
+      return { provider: 'vimeo', id: url, hash: '', embed: 'https://player.vimeo.com/video/' + url + '?autoplay=1&badge=0&autopause=0&title=0&byline=0&portrait=0' };
+    }
+    return null;
+  }
+
+  function initPlayer(root) {
+    if (!root || root.dataset.pplPlayerInit === '1') return;
+    root.dataset.pplPlayerInit = '1';
+
+    var stage = root.querySelector('[data-ppl-stage]');
+    var poster = root.querySelector('[data-ppl-poster]');
+    var playTrigger = root.querySelector('[data-ppl-start-play]');
+    var resumeBanner = root.querySelector('[data-ppl-resume-btn]');
+    var btnBack = root.querySelector('[data-ppl-ctrl="back"]');
+    var btnToggle = root.querySelector('[data-ppl-ctrl="toggle"]');
+    var btnFwd = root.querySelector('[data-ppl-ctrl="fwd"]');
+    var timeEl = root.querySelector('[data-ppl-time]');
+
+    var activeUrl = root.getAttribute('data-video-url') || '';
+    var activeKey = root.getAttribute('data-video-key') || activeUrl;
+    var activeProvider = null;
+    var vimeoPlayer = null;
+    var ytPlayer = null;
+    var ytInterval = null;
+    var isPlaying = false;
+    var duration = 0;
+
+    function updateResumeUI() {
+      var saved = getSavedTime(activeKey);
+      if (resumeBanner) {
+        if (saved > 3) {
+          resumeBanner.textContent = '▶ Resume from ' + fmtTime(saved);
+          resumeBanner.hidden = false;
+        } else {
+          resumeBanner.hidden = true;
+        }
+      }
+      if (timeEl && !vimeoPlayer && !ytPlayer) {
+        timeEl.textContent = saved > 3 ? 'Paused at ' + fmtTime(saved) : 'Ready to play';
+      }
+    }
+
+    function updateToggleBtn() {
+      if (btnToggle) {
+        btnToggle.textContent = isPlaying ? '⏸ Pause' : '▶ Play';
+        btnToggle.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
+      }
+    }
+
+    function destroyActive() {
+      if (ytInterval) { clearInterval(ytInterval); ytInterval = null; }
+      if (vimeoPlayer && typeof vimeoPlayer.destroy === 'function') {
+        try { vimeoPlayer.destroy(); } catch (e) {}
+      }
+      if (ytPlayer && typeof ytPlayer.destroy === 'function') {
+        try { ytPlayer.destroy(); } catch (e) {}
+      }
+      vimeoPlayer = null;
+      ytPlayer = null;
+      activeProvider = null;
+      isPlaying = false;
+      duration = 0;
+      updateToggleBtn();
+    }
+
+    function mountVideo(startAtSec) {
+      var parsed = parseVideo(activeUrl);
+      if (!parsed || !stage) return;
+      destroyActive();
+      if (poster) poster.hidden = true;
+      if (resumeBanner) resumeBanner.hidden = true;
+
+      var targetStart = typeof startAtSec === 'number' ? startAtSec : 0;
+
+      if (parsed.provider === 'vimeo') {
+        activeProvider = 'vimeo';
+        stage.innerHTML =
+          '<iframe src="' + parsed.embed + '" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media" allowfullscreen></iframe>';
+        var iframe = stage.querySelector('iframe');
+        // Auto-detect portrait ratio with unlisted hash preserved
+        var oembedUrl = 'https://vimeo.com/' + parsed.id + (parsed.hash ? '/' + parsed.hash : '');
+        fetch('https://vimeo.com/api/oembed.json?url=' + encodeURIComponent(oembedUrl))
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (!d || !d.width || !d.height) return;
+            var portrait = Number(d.height) > Number(d.width);
+            root.classList.toggle('is-portrait', portrait);
+          })
+          .catch(function () {});
+
+        loadVimeoSDK().then(function (VimeoPlayer) {
+          if (!VimeoPlayer || !iframe) return;
+          vimeoPlayer = new VimeoPlayer(iframe);
+          vimeoPlayer.getDuration().then(function (d) { duration = d || 0; }).catch(function () {});
+          if (targetStart > 3) {
+            vimeoPlayer.setCurrentTime(targetStart).catch(function () {});
+          }
+          vimeoPlayer.on('play', function () { isPlaying = true; updateToggleBtn(); });
+          vimeoPlayer.on('pause', function (ev) {
+            isPlaying = false;
+            updateToggleBtn();
+            if (ev && typeof ev.seconds === 'number') saveTime(activeKey, ev.seconds, ev.duration || duration);
+          });
+          var lastSaved = 0;
+          vimeoPlayer.on('timeupdate', function (ev) {
+            if (!ev) return;
+            duration = ev.duration || duration;
+            if (timeEl) timeEl.textContent = fmtTime(ev.seconds) + (duration ? ' / ' + fmtTime(duration) : '');
+            if (Math.abs(ev.seconds - lastSaved) >= 3) {
+              lastSaved = ev.seconds;
+              saveTime(activeKey, ev.seconds, duration);
+            }
+          });
+          vimeoPlayer.on('ended', function () {
+            isPlaying = false;
+            updateToggleBtn();
+            try { window.localStorage.removeItem(storageKey(activeKey)); } catch (e) {}
+          });
+        }).catch(function () {});
+      } else if (parsed.provider === 'youtube') {
+        activeProvider = 'youtube';
+        var slotId = 'pplYtSlot_' + Math.random().toString(36).slice(2, 9);
+        stage.innerHTML = '<div id="' + slotId + '"></div>';
+        loadYouTubeAPI().then(function (YT) {
+          if (!YT || !YT.Player) return;
+          ytPlayer = new YT.Player(slotId, {
+            videoId: parsed.id,
+            playerVars: { autoplay: 1, rel: 0, playsinline: 1, start: Math.floor(targetStart) },
+            events: {
+              onReady: function (ev) {
+                duration = ev.target.getDuration() || 0;
+                if (targetStart > 3) ev.target.seekTo(targetStart, true);
+              },
+              onStateChange: function (ev) {
+                isPlaying = ev.data === YT.PlayerState.PLAYING;
+                updateToggleBtn();
+                if (ev.data === YT.PlayerState.PAUSED) {
+                  saveTime(activeKey, ytPlayer.getCurrentTime(), ytPlayer.getDuration());
+                } else if (ev.data === YT.PlayerState.ENDED) {
+                  try { window.localStorage.removeItem(storageKey(activeKey)); } catch (e) {}
+                }
+              }
+            }
+          });
+          ytInterval = setInterval(function () {
+            if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+            var cur = ytPlayer.getCurrentTime() || 0;
+            var dur = ytPlayer.getDuration() || duration;
+            duration = dur;
+            if (timeEl && dur) timeEl.textContent = fmtTime(cur) + ' / ' + fmtTime(dur);
+            if (isPlaying) saveTime(activeKey, cur, dur);
+          }, 2000);
+        });
+      }
+    }
+
+    function seekDelta(delta) {
+      if (activeProvider === 'vimeo' && vimeoPlayer) {
+        vimeoPlayer.getCurrentTime().then(function (cur) {
+          var next = Math.max(0, Math.min(duration || cur + 600, cur + delta));
+          vimeoPlayer.setCurrentTime(next).catch(function () {});
+        });
+      } else if (activeProvider === 'youtube' && ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
+        var cur = ytPlayer.getCurrentTime() || 0;
+        var next = Math.max(0, Math.min(duration || cur + 600, cur + delta));
+        ytPlayer.seekTo(next, true);
+      } else {
+        var saved = getSavedTime(activeKey);
+        mountVideo(Math.max(0, saved + delta));
+      }
+    }
+
+    function togglePlay() {
+      if (activeProvider === 'vimeo' && vimeoPlayer) {
+        if (isPlaying) vimeoPlayer.pause();
+        else vimeoPlayer.play();
+      } else if (activeProvider === 'youtube' && ytPlayer) {
+        if (isPlaying) ytPlayer.pauseVideo();
+        else ytPlayer.playVideo();
+      } else {
+        mountVideo(getSavedTime(activeKey));
+      }
+    }
+
+    if (playTrigger) {
+      playTrigger.addEventListener('click', function () {
+        mountVideo(getSavedTime(activeKey));
+      });
+    }
+    if (resumeBanner) {
+      resumeBanner.addEventListener('click', function () {
+        mountVideo(getSavedTime(activeKey));
+      });
+    }
+    if (btnBack) btnBack.addEventListener('click', function () { seekDelta(-10); });
+    if (btnToggle) btnToggle.addEventListener('click', togglePlay);
+    if (btnFwd) btnFwd.addEventListener('click', function () { seekDelta(10); });
+
+    // Public switchVideo method (used by right-hand playlist/curriculum!)
+    root.pplSwitchVideo = function (url, key, coverUrl, autoplay) {
+      if (!url) return;
+      activeUrl = url;
+      activeKey = key || url;
+      root.setAttribute('data-video-url', activeUrl);
+      root.setAttribute('data-video-key', activeKey);
+      if (autoplay) {
+        mountVideo(getSavedTime(activeKey));
+      } else {
+        destroyActive();
+        if (stage) stage.innerHTML = '';
+        if (poster) {
+          var img = poster.querySelector('img');
+          if (img && coverUrl) img.src = coverUrl;
+          poster.hidden = false;
+        }
+        updateResumeUI();
+      }
+    };
+
+    updateResumeUI();
+  }
+
+  function initAll() {
+    document.querySelectorAll('[data-ppl-player]').forEach(initPlayer);
+  }
+
+  // Open AI Chat (Microsoft Clarity Brand Agent) with Contact fallback
+  window.PPLOpenAIChat = function () {
+    // 1. Try common Clarity Brand Agent launchers (light DOM & shadow roots)
+    var candidates = [
+      '#clarity-brand-agent-button',
+      '[id*="brand-agent"] button',
+      '[class*="brand-agent"] button',
+      'button[aria-label*="Explore" i]',
+      'button[aria-label*="Chat" i]',
+      'button[aria-label*="Assistant" i]'
+    ];
+    for (var i = 0; i < candidates.length; i++) {
+      var el = document.querySelector(candidates[i]);
+      if (el && el.offsetParent !== null) {
+        el.click();
+        return true;
+      }
+    }
+    // 2. Scan custom elements with open shadow roots (Clarity Brand Agent often mounts inside a shadow host)
+    var all = document.querySelectorAll('body > div, body > [id*="clarity"], body > [class*="clarity"]');
+    for (var j = 0; j < all.length; j++) {
+      var host = all[j];
+      if (host.shadowRoot) {
+        var btn = host.shadowRoot.querySelector('button, [role="button"]');
+        if (btn) {
+          btn.click();
+          return true;
+        }
+      }
+    }
+    // 3. Fallback to Contact page
+    window.location.href = '/pages/contact';
+    return false;
+  };
+
+  document.addEventListener('click', function (e) {
+    var chatBtn = e.target.closest('[data-ppl-ai-chat]');
+    if (chatBtn) {
+      e.preventDefault();
+      window.PPLOpenAIChat();
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', initAll);
+  document.addEventListener('shopify:section:load', initAll);
+  window.PPLCoursePlayerInit = initAll;
+})();

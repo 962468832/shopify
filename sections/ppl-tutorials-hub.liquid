@@ -262,7 +262,6 @@
             <a
               class="ppl-tut-card__media"
               href="{{ art.url }}"
-              {% if yt_url != blank %}data-ppl-yt-play="{{ yt_url | escape }}"{% endif %}
             >
               {%- if art.image -%}
                 <img src="{{ art.image | image_url: width: 720 }}" alt="{{ art.title | escape }}" loading="lazy">
@@ -286,7 +285,6 @@
               <a
                 class="ppl-tut-card__cta"
                 href="{{ art.url }}"
-                {% if yt_url != blank %}data-ppl-yt-play="{{ yt_url | escape }}"{% endif %}
               >Watch Tutorial →</a>
             </div>
           </article>
@@ -318,7 +316,6 @@
             <a
               class="ppl-tut-card__media"
               href="{{ art.url }}"
-              {% if yt_url != blank %}data-ppl-yt-play="{{ yt_url | escape }}"{% endif %}
             >
               {%- if art.image -%}
                 <img src="{{ art.image | image_url: width: 720 }}" alt="{{ art.title | escape }}" loading="lazy">
@@ -342,7 +339,6 @@
               <a
                 class="ppl-tut-card__cta"
                 href="{{ art.url }}"
-                {% if yt_url != blank %}data-ppl-yt-play="{{ yt_url | escape }}"{% endif %}
               >Watch Technique →</a>
             </div>
           </article>

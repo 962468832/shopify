@@ -1,0 +1,125 @@
+{%- comment -%}
+  PetPartyLab v2.1 — PDP Header Badges, Guide Triggers & Pet-Voice Hook
+  Implements Feishu Sheet 6 (产品详细页面):
+  - Skill level badge (●○○ Beginner level) + format pill + tag pills
+  - Visual modal triggers: Product Info + | Skill Guide + | Size Guide +
+  - Pet-voice hook quote above product description
+{%- endcomment -%}
+{%- liquid
+  assign is_vo = false
+  if product.type == 'Video Tutorial' or product.selected_or_first_available_variant.requires_shipping == false
+    assign is_vo = true
+  else
+    for t in product.tags
+      assign tl = t | downcase | strip
+      if tl == 'format:video-only' or tl == 'video-tutorial' or tl == 'digital-only'
+        assign is_vo = true
+        break
+      endif
+    endfor
+  endif
+
+  assign is_tool = false
+  assign ptype_low = product.type | downcase
+  if ptype_low contains 'tool'
+    assign is_tool = true
+  endif
+
+  assign is_macrame = false
+  assign is_scarf = false
+  assign is_matching = false
+  for t in product.tags
+    assign tl = t | downcase | strip
+    if tl == 'craft:macrame' or tl == 'cat:leashes-collars' or tl contains 'leash'
+      assign is_macrame = true
+    elsif tl == 'cat:scarves-bandanas' or tl == 'cat:hats-accessories'
+      assign is_scarf = true
+    elsif tl == 'cat:matching-sets' or tl == 'pet:human-pet'
+      assign is_matching = true
+    elsif tl == 'cat:tools' or tl == 'format:tool'
+      assign is_tool = true
+    endif
+  endfor
+
+  assign has_preview = false
+  assign course_url = product.metafields.custom.course_url.value | default: '' | strip
+  if course_url != blank and course_url contains '/blogs/'
+    assign tail = course_url | split: '/blogs/' | last | split: '?' | first | split: '#' | first
+    assign parts = tail | split: '/'
+    assign b_handle = parts[0]
+    assign a_handle = parts[1]
+    if b_handle != blank and a_handle != blank and blogs[b_handle] != blank
+      for art in blogs[b_handle].articles
+        if art.handle == a_handle
+          if art.metafields.custom.course_vimeo_ep1.value != blank
+            assign has_preview = true
+          endif
+          break
+        endif
+      endfor
+    endif
+  endif
+
+  if has_preview == false and blogs['full-project-courses'] != blank
+    for art in blogs['full-project-courses'].articles
+      assign art_unlocks = art.metafields.custom.course_unlock_products.value
+      if art_unlocks != blank
+        for up in art_unlocks
+          if up.id == product.id
+            if art.metafields.custom.course_vimeo_ep1.value != blank
+              assign has_preview = true
+            endif
+            break
+          endif
+        endfor
+      endif
+      if has_preview
+        break
+      endif
+    endfor
+  endif
+
+  assign pet_quote = product.metafields.custom.pet_quote.value | default: '' | strip
+  if pet_quote == blank
+    if is_tool
+      assign pet_quote = 'Smooth, thoughtfully chosen tools for every cozy stitch.'
+    elsif is_macrame
+      assign pet_quote = '“Ready for our walk? Look what you made me!”'
+    elsif is_matching
+      assign pet_quote = '“Matching outfits? Count me in!”'
+    elsif is_scarf
+      assign pet_quote = '“Handmade just for me? I’m never taking this off!”'
+    else
+      assign pet_quote = '“Wait… you made this for me?!”'
+    endif
+  endif
+-%}
+
+{%- if is_vo -%}
+  <style>.product__accordion{display:none!important;}</style>
+{%- endif -%}
+
+<div class="ppl-pdp-badges">
+  {%- if is_vo -%}
+    <span class="ppl-badge-pill ppl-badge-pill--video">▶ FIRST LESSON FREE</span>
+  {%- endif -%}
+  {% render 'ppl-skill-badge', tags: product.tags, style: 'badge', fallback_level: 'beginner' %}
+  {%- if is_vo -%}
+    <span class="ppl-badge-pill ppl-badge-pill--apricot">▷ Video Course Only · Digital</span>
+  {%- elsif is_tool -%}
+    <span class="ppl-badge-pill ppl-badge-pill--denim">✓ Craft Tool &amp; Accessory</span>
+  {%- else -%}
+    <span class="ppl-badge-pill ppl-badge-pill--denim">✓ DIY Kit + Video Course</span>
+  {%- endif -%}
+</div>
+
+{% render 'ppl-tag-pills', tags: product.tags %}
+
+{%- unless is_vo -%}
+  {% render 'ppl-pdp-modals', mode: 'pdp', product: product, has_preview: has_preview %}
+  <p class="ppl-pdp-quote">{{ pet_quote | escape }}</p>
+{%- else -%}
+  <div class="ppl-pdp-vo-jump">
+    <a href="#PplVideoCourseSection" class="ppl-pdp-preview-cta">▷ Watch Lesson 1 Free &amp; View Full Curriculum ↓</a>
+  </div>
+{%- endunless -%}

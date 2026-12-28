@@ -1,5 +1,14 @@
 {{ 'section-blog-post.css' | asset_url | stylesheet_tag }}
 
+{%- liquid
+  assign ppl_bh = blog.handle | default: '' | downcase
+  assign ppl_skip_main_article = false
+  if ppl_bh == 'free-beginner-course' or ppl_bh == 'mini-crochet-projects' or ppl_bh == 'stitch-library' or ppl_bh == 'stitch-knot-library'
+    assign ppl_skip_main_article = true
+  endif
+-%}
+
+{%- unless ppl_skip_main_article -%}
 <article class="article-template">
   {%- for block in section.blocks -%}
     {%- case block.type -%}
@@ -298,6 +307,7 @@
     </div>
   {%- endif -%}
 </article>
+{%- endunless -%}
 
 <script type="application/ld+json">
   {{ article | structured_data }}
