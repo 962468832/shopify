@@ -3023,3 +3023,359 @@ cart-drawer.drawer.active {
 .ppl-free-notes iframe {
   display: none;
 }
+
+
+/* ==========================================================================
+   PetPartyLab v2.2 — Editorial 3-Slide Hero Carousel
+   ========================================================================== */
+.ppl-hero {
+  position: relative;
+  background: var(--ppl-bg);
+  overflow: hidden;
+  --ppl-hero-duration: 6000ms;
+}
+.ppl-hero__viewport {
+  position: relative;
+  width: 100%;
+  min-height: 580px;
+  height: clamp(560px, 44vw, 680px);
+}
+.ppl-hero__slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.75s;
+  z-index: 1;
+}
+.ppl-hero__slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 2;
+}
+.ppl-hero__media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--ppl-bg);
+}
+.ppl-hero__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1.045);
+  transition: transform 6.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.ppl-hero__slide.is-active .ppl-hero__media img {
+  transform: scale(1);
+}
+.ppl-hero__media-placeholder {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(120deg, var(--ppl-bg) 0%, var(--ppl-denim-soft) 100%);
+}
+/* Editorial warm-cream gradient fade so typography floats seamlessly over left negative space */
+.ppl-hero__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(242, 240, 237, 0.96) 0%,
+    rgba(242, 240, 237, 0.90) 34%,
+    rgba(242, 240, 237, 0.56) 50%,
+    rgba(242, 240, 237, 0.08) 66%,
+    rgba(242, 240, 237, 0) 78%
+  );
+  pointer-events: none;
+}
+.ppl-hero__content-wrap {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding-bottom: 44px;
+}
+.ppl-hero__content-wrap .page-width {
+  width: 100%;
+}
+.ppl-hero__copy {
+  max-width: 52rem;
+  transform: translateY(14px);
+  opacity: 0;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.12s, opacity 0.65s ease 0.12s;
+}
+.ppl-hero__slide.is-active .ppl-hero__copy {
+  transform: translateY(0);
+  opacity: 1;
+}
+.ppl-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 16px;
+  padding: 5px 14px;
+  border-radius: var(--ppl-radius-pill);
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(184, 195, 207, 0.85);
+  font-family: var(--ppl-font-sans);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ppl-navy);
+}
+.ppl-hero__eyebrow span {
+  color: var(--ppl-red);
+}
+.ppl-hero__title {
+  margin: 0;
+  font-family: var(--ppl-font-serif);
+  font-size: clamp(3.6rem, 4.4vw, 5.4rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: var(--ppl-navy);
+}
+.ppl-hero__title-accent {
+  display: block;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--ppl-red);
+  margin-top: 4px;
+}
+.ppl-hero__sub {
+  margin: 18px 0 0;
+  max-width: 44ch;
+  font-family: var(--ppl-font-sans);
+  font-size: 1.65rem;
+  line-height: 1.58;
+  color: var(--ppl-navy);
+  opacity: 0.88;
+}
+.ppl-hero__pills {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--ppl-navy);
+}
+.ppl-hero__pills li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ppl-hero__pills span {
+  color: var(--ppl-red);
+}
+.ppl-hero__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+  margin-top: 28px;
+}
+.ppl-hero__btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 28px;
+  border-radius: var(--ppl-radius-pill);
+  background: var(--ppl-red);
+  color: var(--ppl-white);
+  font-family: var(--ppl-font-sans);
+  font-size: 1.52rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  box-shadow: 0 10px 24px rgba(170, 56, 41, 0.28);
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ppl-hero__btn-primary:hover {
+  background: var(--ppl-navy);
+  color: var(--ppl-white);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(21, 40, 83, 0.26);
+}
+.ppl-hero__arrow {
+  transition: transform 0.2s ease;
+}
+.ppl-hero__btn-primary:hover .ppl-hero__arrow {
+  transform: translateX(4px);
+}
+.ppl-hero__btn-secondary {
+  font-family: var(--ppl-font-sans);
+  font-size: 1.48rem;
+  font-weight: 700;
+  color: var(--ppl-navy);
+  text-decoration: none;
+  border-bottom: 1.5px solid rgba(21, 40, 83, 0.42);
+  padding-bottom: 3px;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+.ppl-hero__btn-secondary:hover {
+  color: var(--ppl-red);
+  border-bottom-color: var(--ppl-red);
+}
+
+/* Floating Boutique Glass Controls */
+.ppl-hero__controls-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  z-index: 5;
+  pointer-events: none;
+}
+.ppl-hero__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border-radius: var(--ppl-radius-pill);
+  background: rgba(242, 240, 237, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(184, 195, 207, 0.9);
+  box-shadow: 0 8px 22px rgba(21, 40, 83, 0.12);
+  pointer-events: auto;
+}
+.ppl-hero__nav-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(21, 40, 83, 0.2);
+  background: var(--ppl-white);
+  color: var(--ppl-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+.ppl-hero__nav-btn:hover {
+  background: var(--ppl-navy);
+  border-color: var(--ppl-navy);
+  color: var(--ppl-white);
+}
+.ppl-hero__dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 4px;
+}
+.ppl-hero__dot {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(21, 40, 83, 0.24);
+  overflow: hidden;
+  cursor: pointer;
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+}
+.ppl-hero__dot.is-active {
+  width: 34px;
+  background: rgba(21, 40, 83, 0.18);
+}
+.ppl-hero__dot-fill {
+  position: absolute;
+  inset: 0;
+  width: 0;
+  background: var(--ppl-red);
+  border-radius: 999px;
+}
+.ppl-hero__dot.is-active .ppl-hero__dot-fill {
+  animation: pplHeroProgress var(--ppl-hero-duration) linear forwards;
+}
+.ppl-hero.is-paused .ppl-hero__dot.is-active .ppl-hero__dot-fill {
+  animation-play-state: paused;
+}
+@keyframes pplHeroProgress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+.ppl-hero__counter {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--ppl-navy);
+  font-variant-numeric: tabular-nums;
+  padding: 0 4px 0 2px;
+  letter-spacing: 0.04em;
+}
+
+/* Mobile Editorial Stack: Clean 4:3 Photo Top + Warm Cream Panel Bottom (Zero Face Overlap!) */
+@media screen and (max-width: 849px) {
+  .ppl-hero__viewport {
+    min-height: 0;
+    height: auto;
+  }
+  .ppl-hero__slide {
+    position: relative;
+    display: none;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .ppl-hero__slide.is-active {
+    display: block;
+    animation: pplHeroFadeIn 0.45s ease;
+  }
+  @keyframes pplHeroFadeIn {
+    from { opacity: 0.25; }
+    to { opacity: 1; }
+  }
+  .ppl-hero__media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    height: auto;
+  }
+  .ppl-hero__media img {
+    transform: none !important;
+  }
+  .ppl-hero__scrim {
+    background: linear-gradient(180deg, rgba(242, 240, 237, 0) 68%, rgba(242, 240, 237, 0.96) 100%);
+  }
+  .ppl-hero__content-wrap {
+    height: auto;
+    padding: 18px 0 64px;
+    background: var(--ppl-bg);
+  }
+  .ppl-hero__copy {
+    transform: none;
+    opacity: 1;
+    max-width: 100%;
+  }
+  .ppl-hero__eyebrow {
+    margin-bottom: 12px;
+    font-size: 1.05rem;
+  }
+  .ppl-hero__title {
+    font-size: 3.1rem;
+  }
+  .ppl-hero__sub {
+    font-size: 1.48rem;
+    margin-top: 12px;
+  }
+  .ppl-hero__actions {
+    margin-top: 20px;
+    gap: 12px 18px;
+  }
+  .ppl-hero__btn-primary {
+    padding: 12px 22px;
+    font-size: 1.45rem;
+  }
+  .ppl-hero__controls-wrap {
+    bottom: 16px;
+  }
+}

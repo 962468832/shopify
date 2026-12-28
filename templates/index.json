@@ -10,60 +10,55 @@
 {
   "sections": {
     "slideshow": {
-      "type": "slideshow",
+      "type": "ppl-hero-carousel",
       "blocks": {
         "slide_all": {
           "type": "slide",
           "settings": {
             "image": "shopify://shop_images/petpartylab-hero-cozy-home.jpg",
-            "image_overlay_opacity": 0,
-            "heading": "Made by you, loved by them.",
-            "heading_size": "h1",
-            "subheading": "DIY kits and step-by-step video classes for pet lovers.",
+            "fallback_asset": "",
+            "image_alt": "Pet parent and dog wearing matching handmade crochet outfits in a sunlit home",
+            "focal_point": "right center",
+            "eyebrow": "DIY PET CRAFT KITS & VIDEO CLASSES",
+            "heading": "Made by you,",
+            "heading_accent": "loved by them.",
+            "subheading": "DIY kits and step-by-step video classes for pet lovers — crafted for complete beginners and seasoned makers alike.",
             "button_label": "Shop All Kits",
             "link": "/collections/all-kits",
-            "button_style_secondary": false,
-            "show_text_box": true,
-            "box_align": "middle-left",
-            "text_alignment": "left",
-            "text_alignment_mobile": "left",
-            "color_scheme": "scheme-white-semi-transparent"
+            "secondary_label": "▷ Watch Free Tutorials",
+            "secondary_link": "/pages/tutorials"
           }
         },
         "slide_leash": {
           "type": "slide",
           "settings": {
-            "image": "shopify://shop_images/nb3-home-rhythm-02.jpg",
-            "image_overlay_opacity": 0,
-            "heading": "Made by you, loved by them.",
-            "heading_size": "h1",
-            "subheading": "DIY macrame dog leash & collar kits — pick your colors, braid at your own pace.",
+            "fallback_asset": "ppl-hero-leash.jpg",
+            "image_alt": "Happy dog wearing a handcrafted colorful braided cotton macrame dog leash and collar",
+            "focal_point": "right center",
+            "eyebrow": "HANDCRAFTED MACRAMÉ LEASH KITS",
+            "heading": "Braid their walk,",
+            "heading_accent": "knot by knot.",
+            "subheading": "Soft core-spun cotton macramé leash & collar kits in your favorite colors — sturdy, cozy, and doable in an afternoon.",
             "button_label": "Shop Leashes & Collars",
             "link": "/collections/leashes-collars",
-            "button_style_secondary": false,
-            "show_text_box": true,
-            "box_align": "middle-left",
-            "text_alignment": "left",
-            "text_alignment_mobile": "left",
-            "color_scheme": "scheme-white-semi-transparent"
+            "secondary_label": "▷ Browse by Skill Level",
+            "secondary_link": "/pages/beginner-projects"
           }
         },
         "slide_sweater": {
           "type": "slide",
           "settings": {
-            "image": "shopify://shop_images/nb3-home-hulu-01.jpg",
-            "image_overlay_opacity": 0,
-            "heading": "Made by you, loved by them.",
-            "heading_size": "h1",
-            "subheading": "Cozy holiday & everyday crochet pet sweater kits with step-by-step video lessons.",
-            "button_label": "Shop Sweater Kits",
-            "link": "/collections/sweaters-vests",
-            "button_style_secondary": false,
-            "show_text_box": true,
-            "box_align": "middle-left",
-            "text_alignment": "left",
-            "text_alignment_mobile": "left",
-            "color_scheme": "scheme-white-semi-transparent"
+            "fallback_asset": "ppl-hero-christmas-sweater.jpg",
+            "image_alt": "Dog wearing the Evergreen Christmas Tree hand-crocheted wool dog sweater kit",
+            "focal_point": "right center",
+            "eyebrow": "HOLIDAY BESTSELLER · EVERGREEN KIT",
+            "heading": "Stitch a cozy",
+            "heading_accent": "holiday classic.",
+            "subheading": "The Evergreen Christmas Tree dog sweater kit — cloud-soft yarn, matching hook, and slow-paced HD video lessons included.",
+            "button_label": "Shop Evergreen Sweater Kit",
+            "link": "/products/evergreen-christmas-dog-sweater-kit",
+            "secondary_label": "▷ All Sweater Kits",
+            "secondary_link": "/collections/sweaters-vests"
           }
         }
       },
@@ -72,23 +67,11 @@
         "slide_leash",
         "slide_sweater"
       ],
-      "custom_css": [
-        ".slideshow__text.banner__box {max-width: 54rem; background: rgba(242, 240, 237, 0.92); border-radius: 16px; padding: 3rem 3.4rem; border: 1px solid #b8c3cf;}",
-        ".banner__heading {font-family: 'Lora', Georgia, serif; font-weight: 600; line-height: 1.15; color: #aa3829;}",
-        ".banner__text {color: #152853; margin-top: 1rem;}",
-        ".banner__buttons {margin-top: 1.8rem;}",
-        ".banner__buttons .button {background: #152853; color: #ffffff; border-radius: 999px; font-weight: 600;}",
-        ".banner__buttons .button:hover {background: #aa3829; color: #ffffff;}"
-      ],
       "settings": {
-        "layout": "full_bleed",
-        "slide_height": "adapt_image",
-        "slider_visual": "dots",
         "auto_rotate": true,
-        "change_slides_speed": 5,
-        "image_behavior": "none",
-        "show_text_below": true,
-        "accessibility_info": "PetPartyLab DIY Kits Hero Slideshow"
+        "change_slides_speed": 6,
+        "show_trust_pills": false,
+        "accessibility_info": "PetPartyLab DIY Kits Hero Showcase"
       }
     },
     "trust_bar": {

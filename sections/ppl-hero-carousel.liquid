@@ -1,0 +1,387 @@
+{%- comment -%}
+  PetPartyLab v2.2 — Editorial 3-Slide Hero Carousel
+  Vintage American Craft V1.0 aesthetic:
+  - Soft warm-cream editorial scrim (no clunky boxy card)
+  - Lora serif headline with brick-red italic accent + eyebrow + subtitle
+  - Inline 3-feature trust strip (Materials included · Step-by-step videos · Long-term access)
+  - Primary pill CTA + Secondary ghost CTA
+  - Smooth crossfade + subtle zoom + animated progress pill controls + touch swipe
+  - Mobile-first clean stacked layout (4:3 photo on top, editorial panel below — never covers pet faces!)
+{%- endcomment -%}
+{%- liquid
+  assign total_slides = section.blocks.size
+-%}
+
+{%- if total_slides > 0 -%}
+<section
+  class="ppl-hero"
+  id="PplHero-{{ section.id }}"
+  aria-roledescription="carousel"
+  aria-label="{{ section.settings.accessibility_info | default: 'PetPartyLab DIY Kits' | escape }}"
+  data-ppl-hero
+  data-autoplay="{{ section.settings.auto_rotate }}"
+  data-speed="{{ section.settings.change_slides_speed | default: 6 | times: 1000 }}"
+>
+  <div class="ppl-hero__viewport">
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign is_first = forloop.first
+        assign slide_img_url = ''
+        if block.settings.image != blank
+          assign slide_img_url = block.settings.image | image_url: width: 2000
+        elsif block.settings.fallback_asset != blank
+          assign slide_img_url = block.settings.fallback_asset | asset_url
+        endif
+        assign img_pos = block.settings.focal_point | default: 'center center'
+      -%}
+      <div
+        class="ppl-hero__slide{% if is_first %} is-active{% endif %}"
+        role="group"
+        aria-roledescription="slide"
+        aria-label="Slide {{ forloop.index }} of {{ total_slides }}"
+        aria-hidden="{% if is_first %}false{% else %}true{% endif %}"
+        data-hero-slide="{{ forloop.index0 }}"
+        {{ block.shopify_attributes }}
+      >
+        <div class="ppl-hero__media">
+          {%- if slide_img_url != blank -%}
+            <img
+              src="{{ slide_img_url }}"
+              alt="{{ block.settings.image_alt | default: block.settings.heading | escape }}"
+              style="object-position: {{ img_pos }};"
+              {% if is_first %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
+            >
+          {%- else -%}
+            <div class="ppl-hero__media-placeholder"></div>
+          {%- endif -%}
+          <div class="ppl-hero__scrim" aria-hidden="true"></div>
+        </div>
+
+        <div class="ppl-hero__content-wrap">
+          <div class="page-width">
+            <div class="ppl-hero__copy">
+              {%- if block.settings.eyebrow != blank -%}
+                <p class="ppl-hero__eyebrow">
+                  <span aria-hidden="true">★</span> {{ block.settings.eyebrow | escape }}
+                </p>
+              {%- endif -%}
+
+              {%- if is_first -%}
+                <h1 class="ppl-hero__title">
+                  {{- block.settings.heading | escape -}}
+                  {%- if block.settings.heading_accent != blank -%}
+                    <span class="ppl-hero__title-accent">{{ block.settings.heading_accent | escape }}</span>
+                  {%- endif -%}
+                </h1>
+              {%- else -%}
+                <h2 class="ppl-hero__title">
+                  {{- block.settings.heading | escape -}}
+                  {%- if block.settings.heading_accent != blank -%}
+                    <span class="ppl-hero__title-accent">{{ block.settings.heading_accent | escape }}</span>
+                  {%- endif -%}
+                </h2>
+              {%- endif -%}
+
+              {%- if block.settings.subheading != blank -%}
+                <p class="ppl-hero__sub">{{ block.settings.subheading | escape }}</p>
+              {%- endif -%}
+
+              {%- if section.settings.show_trust_pills -%}
+                <ul class="ppl-hero__pills" role="list">
+                  <li><span aria-hidden="true">✓</span> Materials included</li>
+                  <li><span aria-hidden="true">▶</span> Step-by-step videos</li>
+                  <li><span aria-hidden="true">∞</span> Long-term access</li>
+                </ul>
+              {%- endif -%}
+
+              <div class="ppl-hero__actions">
+                {%- if block.settings.button_label != blank -%}
+                  <a
+                    href="{{ block.settings.link | default: '/collections/all-kits' }}"
+                    class="ppl-hero__btn-primary"
+                  >
+                    <span>{{ block.settings.button_label | escape }}</span>
+                    <span class="ppl-hero__arrow" aria-hidden="true">→</span>
+                  </a>
+                {%- endif -%}
+                {%- if block.settings.secondary_label != blank -%}
+                  <a
+                    href="{{ block.settings.secondary_link | default: '/pages/tutorials' }}"
+                    class="ppl-hero__btn-secondary"
+                  >
+                    {{- block.settings.secondary_label | escape -}}
+                  </a>
+                {%- endif -%}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    {%- endfor -%}
+
+    {%- if total_slides > 1 -%}
+      <div class="ppl-hero__controls-wrap">
+        <div class="page-width">
+          <div class="ppl-hero__controls" role="group" aria-label="Slide controls">
+            <button type="button" class="ppl-hero__nav-btn" data-hero-prev aria-label="Previous slide">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg>
+            </button>
+            <div class="ppl-hero__dots" role="tablist" aria-label="Choose a slide">
+              {%- for block in section.blocks -%}
+                <button
+                  type="button"
+                  class="ppl-hero__dot{% if forloop.first %} is-active{% endif %}"
+                  role="tab"
+                  aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+                  aria-label="Go to slide {{ forloop.index }}"
+                  data-hero-dot="{{ forloop.index0 }}"
+                >
+                  <span class="ppl-hero__dot-fill"></span>
+                </button>
+              {%- endfor -%}
+            </div>
+            <span class="ppl-hero__counter" data-hero-counter>01 / 0{{ total_slides }}</span>
+            <button type="button" class="ppl-hero__nav-btn" data-hero-next aria-label="Next slide">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+<script>
+  (function () {
+    function initHero(root) {
+      if (!root || root.dataset.pplHeroInit === '1') return;
+      root.dataset.pplHeroInit = '1';
+
+      var slides = Array.prototype.slice.call(root.querySelectorAll('[data-hero-slide]'));
+      var dots = Array.prototype.slice.call(root.querySelectorAll('[data-hero-dot]'));
+      var prevBtn = root.querySelector('[data-hero-prev]');
+      var nextBtn = root.querySelector('[data-hero-next]');
+      var counter = root.querySelector('[data-hero-counter]');
+      var total = slides.length;
+      if (total <= 1) return;
+
+      var autoplay = root.getAttribute('data-autoplay') === 'true';
+      var speed = Math.max(3500, parseInt(root.getAttribute('data-speed') || '6000', 10));
+      root.style.setProperty('--ppl-hero-duration', speed + 'ms');
+
+      var current = 0;
+      var timer = null;
+      var paused = false;
+
+      function goTo(index) {
+        current = (index + total) % total;
+        slides.forEach(function (s, i) {
+          var active = i === current;
+          s.classList.toggle('is-active', active);
+          s.setAttribute('aria-hidden', active ? 'false' : 'true');
+        });
+        dots.forEach(function (d, i) {
+          var active = i === current;
+          d.classList.toggle('is-active', active);
+          d.setAttribute('aria-selected', active ? 'true' : 'false');
+          // Restart CSS progress animation cleanly
+          var fill = d.querySelector('.ppl-hero__dot-fill');
+          if (fill) {
+            fill.style.animation = 'none';
+            void fill.offsetWidth;
+            fill.style.animation = '';
+          }
+        });
+        if (counter) {
+          var curStr = (current + 1 < 10 ? '0' : '') + (current + 1);
+          var totStr = (total < 10 ? '0' : '') + total;
+          counter.textContent = curStr + ' / ' + totStr;
+        }
+      }
+
+      function stopTimer() {
+        if (timer) { clearInterval(timer); timer = null; }
+      }
+
+      function startTimer() {
+        stopTimer();
+        if (!autoplay || paused) return;
+        timer = setInterval(function () { goTo(current + 1); }, speed);
+      }
+
+      if (prevBtn) {
+        prevBtn.addEventListener('click', function () {
+          goTo(current - 1);
+          startTimer();
+        });
+      }
+      if (nextBtn) {
+        nextBtn.addEventListener('click', function () {
+          goTo(current + 1);
+          startTimer();
+        });
+      }
+      dots.forEach(function (d, idx) {
+        d.addEventListener('click', function () {
+          goTo(idx);
+          startTimer();
+        });
+      });
+
+      root.addEventListener('mouseenter', function () { paused = true; stopTimer(); root.classList.add('is-paused'); });
+      root.addEventListener('mouseleave', function () { paused = false; root.classList.remove('is-paused'); startTimer(); });
+
+      // Touch swipe support for mobile
+      var startX = 0;
+      var startY = 0;
+      root.addEventListener('touchstart', function (e) {
+        if (!e.touches || !e.touches[0]) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+      root.addEventListener('touchend', function (e) {
+        if (!e.changedTouches || !e.changedTouches[0]) return;
+        var dx = e.changedTouches[0].clientX - startX;
+        var dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+          goTo(dx < 0 ? current + 1 : current - 1);
+          startTimer();
+        }
+      }, { passive: true });
+
+      startTimer();
+    }
+
+    function boot() {
+      document.querySelectorAll('[data-ppl-hero]').forEach(initHero);
+    }
+    document.addEventListener('DOMContentLoaded', boot);
+    document.addEventListener('shopify:section:load', boot);
+    if (document.readyState !== 'loading') boot();
+  })();
+</script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "PPL Editorial Hero",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "auto_rotate",
+      "label": "Auto-rotate slides",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "change_slides_speed",
+      "min": 4,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "label": "Change slides every",
+      "default": 6
+    },
+    {
+      "type": "checkbox",
+      "id": "show_trust_pills",
+      "label": "Show 3 trust highlights inside hero",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "accessibility_info",
+      "label": "Accessibility label",
+      "default": "PetPartyLab DIY Kits Showcase"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Hero Slide",
+      "limit": 5,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Slide photo (recommended 16:9 landscape)"
+        },
+        {
+          "type": "text",
+          "id": "fallback_asset",
+          "label": "Theme asset fallback filename (e.g. ppl-hero-leash.jpg)"
+        },
+        {
+          "type": "text",
+          "id": "image_alt",
+          "label": "Image alt text"
+        },
+        {
+          "type": "select",
+          "id": "focal_point",
+          "label": "Photo focal point",
+          "default": "right center",
+          "options": [
+            { "value": "center center", "label": "Center" },
+            { "value": "right center", "label": "Right Center" },
+            { "value": "center top", "label": "Top Center" },
+            { "value": "right top", "label": "Right Top" }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Eyebrow tag",
+          "default": "DIY PET CRAFT KITS"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Main heading (first line)",
+          "default": "Made by you,"
+        },
+        {
+          "type": "text",
+          "id": "heading_accent",
+          "label": "Italic brick-red accent phrase",
+          "default": "loved by them."
+        },
+        {
+          "type": "textarea",
+          "id": "subheading",
+          "label": "Subheading",
+          "default": "DIY kits and step-by-step video classes for pet lovers."
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Primary button label",
+          "default": "Shop All Kits"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Primary button link"
+        },
+        {
+          "type": "text",
+          "id": "secondary_label",
+          "label": "Secondary link label"
+        },
+        {
+          "type": "url",
+          "id": "secondary_link",
+          "label": "Secondary link URL"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "PPL Editorial Hero"
+    }
+  ]
+}
+{% endschema %}
