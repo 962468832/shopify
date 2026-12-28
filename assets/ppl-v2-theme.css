@@ -2656,6 +2656,7 @@ cart-drawer.drawer.active {
   background: linear-gradient(135deg, #152853, #2B457A);
 }
 .ppl-player__poster-scrim {
+  display: block !important;
   position: absolute;
   inset: 0;
   background: linear-gradient(180deg, rgba(21, 40, 83, 0.18), rgba(21, 40, 83, 0.56));
@@ -3073,21 +3074,23 @@ cart-drawer.drawer.active {
   transform: scale(1);
 }
 .ppl-hero__media-placeholder {
+  display: block !important;
   width: 100%;
   height: 100%;
   background: linear-gradient(120deg, var(--ppl-bg) 0%, var(--ppl-denim-soft) 100%);
 }
 /* Editorial warm-cream gradient fade so typography floats seamlessly over left negative space */
 .ppl-hero__scrim {
+  display: block !important;
   position: absolute;
   inset: 0;
   background: linear-gradient(
     90deg,
-    rgba(242, 240, 237, 0.96) 0%,
-    rgba(242, 240, 237, 0.90) 34%,
-    rgba(242, 240, 237, 0.56) 50%,
-    rgba(242, 240, 237, 0.08) 66%,
-    rgba(242, 240, 237, 0) 78%
+    rgba(242, 240, 237, 0.94) 0%,
+    rgba(242, 240, 237, 0.86) 35%,
+    rgba(242, 240, 237, 0.48) 50%,
+    rgba(242, 240, 237, 0.06) 64%,
+    rgba(242, 240, 237, 0) 76%
   );
   pointer-events: none;
 }
@@ -3289,6 +3292,7 @@ cart-drawer.drawer.active {
   background: rgba(21, 40, 83, 0.18);
 }
 .ppl-hero__dot-fill {
+  display: block !important;
   position: absolute;
   inset: 0;
   width: 0;
