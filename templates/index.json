@@ -22,7 +22,7 @@
             "eyebrow": "DIY PET CRAFT KITS & VIDEO CLASSES",
             "heading": "Made by you,",
             "heading_accent": "loved by them.",
-            "subheading": "DIY kits and step-by-step video classes for pet lovers — crafted for complete beginners and seasoned makers alike.",
+            "subheading": "Handmade crochet & macramé kits with step-by-step videos.",
             "button_label": "Shop All Kits",
             "link": "/collections/all-kits",
             "secondary_label": "▷ Watch Free Tutorials",
@@ -38,7 +38,7 @@
             "eyebrow": "HANDCRAFTED MACRAMÉ LEASH KITS",
             "heading": "Braid their walk,",
             "heading_accent": "knot by knot.",
-            "subheading": "Soft core-spun cotton macramé leash & collar kits in your favorite colors — sturdy, cozy, and doable in an afternoon.",
+            "subheading": "Soft cotton macramé leash kits — doable in an afternoon.",
             "button_label": "Shop Leashes & Collars",
             "link": "/collections/leashes-collars",
             "secondary_label": "▷ Shop Flower Walk Leash",
@@ -54,7 +54,7 @@
             "eyebrow": "HOLIDAY BESTSELLER · EVERGREEN KIT",
             "heading": "Stitch a cozy",
             "heading_accent": "holiday classic.",
-            "subheading": "The Evergreen Christmas Tree dog sweater kit — cloud-soft yarn, matching hook, and slow-paced HD video lessons included.",
+            "subheading": "Cloud-soft yarn, hook & HD video lessons — all in one box.",
             "button_label": "Shop Evergreen Sweater Kit",
             "link": "/products/evergreen-christmas-dog-sweater-kit",
             "secondary_label": "▷ All Sweater Kits",
@@ -112,9 +112,10 @@
         "kit_leash": {
           "type": "kit_card",
           "settings": {
-            "title": "Leash & Collar Kit",
-            "price_text": "From $19.99",
-            "link": "/collections/leashes-collars",
+            "product": "retro-twist-dog-leash-macrame-kit",
+            "title": "",
+            "price_text": "",
+            "link": "/products/retro-twist-dog-leash-macrame-kit",
             "image": "shopify://shop_images/retro-twist-dog-leash-macrame-kit-lifestyle.jpg",
             "hover_image": "shopify://shop_images/xhs_08_clean.jpg",
             "swatch_1": "#6F8FAF",
@@ -221,7 +222,7 @@
         "step_3"
       ],
       "settings": {
-        "eyebrow": "HOW IT WORKS",
+        "eyebrow": "",
         "heading": "How It Works",
         "subheading": "Everything you need to make something handmade for your pet, step by step."
       }
