@@ -22,8 +22,21 @@
   if product != blank
     assign src_tags = product.tags
     assign src_title = product.title
-    assign src_img = product.media[1] | default: product.featured_media
-    assign src_mat_img = product.media[2] | default: product.media[1] | default: product.featured_media
+    assign real_img_1 = blank
+    assign real_img_2 = blank
+    for m in product.media offset: 1
+      assign m_url = m | image_url: width: 100 | downcase
+      unless m_url contains 'ppl-pdp-info'
+        if real_img_1 == blank
+          assign real_img_1 = m
+        elsif real_img_2 == blank
+          assign real_img_2 = m
+          break
+        endif
+      endunless
+    endfor
+    assign src_img = real_img_1 | default: product.featured_media
+    assign src_mat_img = real_img_2 | default: real_img_1 | default: product.featured_media
     assign ptype_low = product.type | downcase
     if ptype_low contains 'tool'
       assign is_hardware = true
