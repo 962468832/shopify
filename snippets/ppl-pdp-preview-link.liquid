@@ -29,6 +29,7 @@
   endfor
 
   assign has_preview = false
+  assign is_clip_preview = false
   assign course_url = product.metafields.custom.course_url.value | default: '' | strip
   if course_url != blank and course_url contains '/blogs/'
     assign tail = course_url | split: '/blogs/' | last | split: '?' | first | split: '#' | first
@@ -40,6 +41,9 @@
         if art.handle == a_handle
           if art.metafields.custom.course_vimeo_ep1.value != blank
             assign has_preview = true
+          elsif art.metafields.custom.course_preview_video.value != blank
+            assign has_preview = true
+            assign is_clip_preview = true
           endif
           break
         endif
@@ -55,6 +59,9 @@
           if up.id == product.id
             if art.metafields.custom.course_vimeo_ep1.value != blank
               assign has_preview = true
+            elsif art.metafields.custom.course_preview_video.value != blank
+              assign has_preview = true
+              assign is_clip_preview = true
             endif
             break
           endif
@@ -70,7 +77,7 @@
 {%- if is_vo == false and is_tool == false -%}
   <div class="ppl-pdp-preview-row">
     {%- if has_preview -%}
-      <a href="#PplFreeLessonPreview" class="ppl-pdp-preview-cta" data-ppl-jump-preview>▷ Watch the First Lesson Free</a>
+      <a href="#PplFreeLessonPreview" class="ppl-pdp-preview-cta" data-ppl-jump-preview>{% if is_clip_preview %}▷ Watch 30s Course Preview{% else %}▷ Watch the First Lesson Free{% endif %}</a>
     {%- else -%}
       <a href="/pages/tutorials" class="ppl-pdp-preview-cta">▷ Watch Free Video Tutorials</a>
     {%- endif -%}

@@ -51,7 +51,7 @@
     if b_handle != blank and a_handle != blank and blogs[b_handle] != blank
       for art in blogs[b_handle].articles
         if art.handle == a_handle
-          if art.metafields.custom.course_vimeo_ep1.value != blank
+          if art.metafields.custom.course_vimeo_ep1.value != blank or art.metafields.custom.course_preview_video.value != blank
             assign has_preview = true
           endif
           break

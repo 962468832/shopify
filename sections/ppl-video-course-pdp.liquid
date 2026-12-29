@@ -78,12 +78,18 @@
 
   assign ep1_embed = ''
   assign preview_video_url = ''
-  if product.tags contains 'paid-from-start'
+  assign is_paid_from_start = false
+  if product.tags contains 'paid-from-start' or course_article.tags contains 'paid-from-start'
+    assign is_paid_from_start = true
+  endif
+  if is_paid_from_start
     assign ep1_raw = ''
     capture preview_video_url
       render 'ppl-paid-course-preview-url', article: course_article, product: product
     endcapture
     assign preview_video_url = preview_video_url | strip
+  elsif ep1_raw == blank and course_article != blank and course_article.metafields.custom.course_preview_video.value != blank
+    assign preview_video_url = course_article.metafields.custom.course_preview_video.value | strip
   endif
   if ep1_raw != blank
     if ep1_raw contains 'player.vimeo.com/video/'
@@ -117,7 +123,7 @@
   assign customer_has_access = false
   if customer and unlock_products != blank
     for order in customer.orders
-      if product.tags contains 'paid-from-start' and order.financial_status != 'paid'
+      if is_paid_from_start and order.financial_status != 'paid'
         continue
       endif
       unless order.cancelled
@@ -228,9 +234,13 @@
     {%- comment %} MODE A: Physical DIY Kit Free Episode 1 Preview Section {% endcomment -%}
     <section class="ppl-sec ppl-sec--cream ppl-course-v2" id="PplFreeLessonPreview">
       <div class="page-width">
+        {%- assign kit_uses_clip = false -%}
+        {%- if ep1_embed == blank and preview_video_url != blank -%}
+          {%- assign kit_uses_clip = true -%}
+        {%- endif -%}
         <div class="ppl-course-v2__head">
-          <p class="ppl-sec__eyebrow">FREE LESSON 1 PREVIEW · INCLUDED WITH THIS KIT</p>
-          <h2 class="ppl-sec__title">Watch the First Lesson Free</h2>
+          <p class="ppl-sec__eyebrow">{% if kit_uses_clip %}FREE 30s VIDEO PREVIEW · INCLUDED WITH THIS KIT{% else %}FREE LESSON 1 PREVIEW · INCLUDED WITH THIS KIT{% endif %}</p>
+          <h2 class="ppl-sec__title">{% if kit_uses_clip %}Watch a 30s Course Preview{% else %}Watch the First Lesson Free{% endif %}</h2>
           {%- if course_subtitle != blank -%}
             <p class="ppl-sec__sub">{{ course_subtitle | escape }}</p>
           {%- else -%}
@@ -240,8 +250,23 @@
 
         <div class="ppl-course-split">
           <div class="ppl-course-split__player">
-            {%- assign p_key = 'kit_' | append: product.handle | append: '_ep1' -%}
-            {% render 'ppl-video-player', video_url: ep1_embed, video_key: p_key, poster_url: poster_img, title: course_heading, badge_text: 'FREE LESSON 1' %}
+            {%- if kit_uses_clip -%}
+              {%- assign p_key = 'kit_' | append: product.handle | append: '_preview30' -%}
+              {%- assign kit_unlocked_url = '' -%}
+              {%- if customer_has_access and locked_url != blank -%}{%- assign kit_unlocked_url = locked_url -%}{%- endif -%}
+              {% render 'ppl-video-player',
+                video_url: preview_video_url,
+                video_key: p_key,
+                poster_url: poster_img,
+                title: course_heading,
+                badge_text: '▶ 30s FREE PREVIEW',
+                preview_mode: true,
+                unlocked_url: kit_unlocked_url
+              %}
+            {%- else -%}
+              {%- assign p_key = 'kit_' | append: product.handle | append: '_ep1' -%}
+              {% render 'ppl-video-player', video_url: ep1_embed, video_key: p_key, poster_url: poster_img, title: course_heading, badge_text: 'FREE LESSON 1' %}
+            {%- endif -%}
           </div>
           <aside class="ppl-curriculum-card" aria-label="Course curriculum">
             <div class="ppl-curriculum-card__head">
@@ -250,6 +275,20 @@
             </div>
             {%- if episodes_raw != blank -%}
               <ol class="ppl-curr-list">
+                {%- if kit_uses_clip -%}
+                  <li class="ppl-curr-item is-active">
+                    <button type="button" class="ppl-curr-row-btn" data-ppl-play-preview>
+                      <span class="ppl-curr-ico" aria-hidden="true">▷</span>
+                      <div class="ppl-curr-main">
+                        <span class="ppl-curr-title">Course Preview (Finished Piece + Close-Up Demo)</span>
+                        <div class="ppl-curr-meta">
+                          <span class="ppl-curr-dur">0:30</span>
+                          <span class="ppl-curr-free">FREE PREVIEW</span>
+                        </div>
+                      </div>
+                    </button>
+                  </li>
+                {%- endif -%}
                 {%- assign ep_idx = 0 -%}
                 {%- for raw_line in ep_lines -%}
                   {%- assign clean = raw_line | strip -%}
@@ -260,7 +299,7 @@
                   {%- assign ep_dur = cols[1] | default: '' | strip -%}
                   {%- assign ep_acc = cols[2] | default: 'locked' | strip | downcase -%}
                   {%- assign is_free = false -%}
-                  {%- unless product.tags contains 'paid-from-start' -%}
+                  {%- unless is_paid_from_start or kit_uses_clip -%}
                     {%- if ep_acc == 'free' or ep_idx == 1 and ep_acc != 'locked' -%}{%- assign is_free = true -%}{%- endif -%}
                   {%- endunless -%}
                   {%- assign num_str = ep_idx | prepend: '0' | slice: -2, 2 -%}
