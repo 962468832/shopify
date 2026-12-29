@@ -3460,8 +3460,8 @@ cart-drawer.drawer.active {
 /* Mobile Full-Bleed Editorial Overlay: Concise typography nested cleanly inside the lower photo scrim */
 @media screen and (max-width: 849px) {
   .ppl-hero__viewport {
-    min-height: 460px;
-    height: clamp(460px, 122vw, 550px);
+    min-height: 420px;
+    height: clamp(420px, 110vw, 490px);
   }
   .ppl-hero__slide {
     position: absolute;
@@ -3473,7 +3473,7 @@ cart-drawer.drawer.active {
     height: 100%;
   }
   .ppl-hero__media img {
-    object-position: 64% 22% !important;
+    object-position: 84% 22% !important;
   }
   .ppl-hero__scrim {
     background: linear-gradient(
