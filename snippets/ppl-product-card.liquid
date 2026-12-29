@@ -59,6 +59,17 @@
     if show_hover == nil
       assign show_hover = true
     endif
+
+    assign hover_media = nil
+    if show_hover
+      for m in card_product.media offset: 1
+        assign m_url = m | image_url: width: 100 | downcase
+        unless m_url contains 'ppl-pdp-info'
+          assign hover_media = m
+          break
+        endunless
+      endfor
+    endif
   -%}
   <article class="ppl-card" data-product-handle="{{ card_product.handle }}">
     <div class="ppl-card__media">
@@ -78,14 +89,14 @@
             width="{{ card_product.featured_media.width }}"
             height="{{ card_product.featured_media.height }}"
           >
-          {%- if show_hover and card_product.media[1] != null -%}
+          {%- if hover_media != null -%}
             <img
               class="ppl-card__img-secondary"
-              src="{{ card_product.media[1] | image_url: width: 640 }}"
-              alt="{{ card_product.media[1].alt | default: card_product.title | escape }} — kit materials"
+              src="{{ hover_media | image_url: width: 640 }}"
+              alt="{{ hover_media.alt | default: card_product.title | escape }} — kit materials"
               loading="lazy"
-              width="{{ card_product.media[1].width }}"
-              height="{{ card_product.media[1].height }}"
+              width="{{ hover_media.width }}"
+              height="{{ hover_media.height }}"
             >
           {%- endif -%}
         {%- else -%}

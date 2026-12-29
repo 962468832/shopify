@@ -52,8 +52,14 @@
           endif
 
           assign secondary_img = block.settings.hover_image
-          if secondary_img == blank and prod != blank and prod.media[1]
-            assign secondary_img = prod.media[1]
+          if secondary_img == blank and prod != blank
+            for m in prod.media offset: 1
+              assign m_url = m | image_url: width: 100 | downcase
+              unless m_url contains 'ppl-pdp-info'
+                assign secondary_img = m
+                break
+              endunless
+            endfor
           endif
 
           assign wl_handle = block.settings.title | handleize
