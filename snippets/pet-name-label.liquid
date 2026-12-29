@@ -4,9 +4,9 @@
   - Saves to Shopify Cart Attributes: attributes["Pet Name"] (visible under Additional details in Admin Orders).
   - Non-blocking, optional, max 24 characters, one free label per order.
 {%- endcomment -%}
+{%- assign ppl_pn_val = cart.attributes['Pet Name'] | default: '' -%}
 {%- if cart != empty and cart.requires_shipping -%}
   {%- assign ppl_pn_id = 'PplPetName-' | append: id_suffix | default: 'drawer' -%}
-  {%- assign ppl_pn_val = cart.attributes['Pet Name'] | default: '' -%}
   <div class="ppl-pn-card" data-ppl-pet-name-card="true">
     <div class="ppl-pn-thumb-wrap">
       <img
@@ -29,7 +29,7 @@
           id="{{ ppl_pn_id }}"
           class="ppl-pn-input"
           name="attributes[Pet Name]"
-          value="{{ ppl_pn_val | escape }}"
+          value="{{ ppl_pn_val | escape_once }}"
           placeholder="e.g. Bella"
           maxlength="24"
           autocomplete="off"
@@ -45,6 +45,8 @@
       </div>
     </div>
   </div>
+{%- elsif cart == empty and ppl_pn_val != blank -%}
+  <span data-ppl-pet-name-clear="true" hidden></span>
 {%- endif -%}
 <script>
     (function () {
@@ -52,6 +54,11 @@
       window.__pplPetNameBound = true;
       var saveTimer = null;
       var lastSaved = null;
+      var clearing = false;
+
+      function cartUpdateUrl() {
+        return (window.routes && window.routes.cart_update_url ? window.routes.cart_update_url : '/cart/update') + '.js';
+      }
 
       function updateUI(val, statusText, isSaving) {
         var inputs = document.querySelectorAll('[data-ppl-pet-name-input="true"]');
@@ -71,11 +78,40 @@
         }
       }
 
+      function syncFromDOM() {
+        var clearMarkers = document.querySelectorAll('[data-ppl-pet-name-clear="true"]');
+        if (clearMarkers.length && !clearing) {
+          clearing = true;
+          for (var m = 0; m < clearMarkers.length; m++) clearMarkers[m].removeAttribute('data-ppl-pet-name-clear');
+          fetch(cartUpdateUrl(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ attributes: { 'Pet Name': '' } })
+          })
+            .then(function (r) {
+              if (r.ok) lastSaved = '';
+            })
+            .catch(function () {})
+            .finally(function () {
+              clearing = false;
+            });
+        }
+
+        var cards = document.querySelectorAll('[data-ppl-pet-name-card="true"]');
+        for (var c = 0; c < cards.length; c++) {
+          var inp = cards[c].querySelector('[data-ppl-pet-name-input="true"]');
+          var cnt = cards[c].querySelector('[data-ppl-pet-name-count="true"]');
+          if (!inp) continue;
+          if (cnt) cnt.textContent = inp.value.length + '/24';
+          if (lastSaved === null) lastSaved = inp.value.slice(0, 24).trim();
+        }
+      }
+
       function savePetName(rawVal) {
         var val = String(rawVal || '').slice(0, 24).trim();
         if (val === lastSaved) return Promise.resolve();
         updateUI(val, 'Saving…', true);
-        return fetch((window.routes && window.routes.cart_update_url ? window.routes.cart_update_url : '/cart/update') + '.js', {
+        return fetch(cartUpdateUrl(), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
           body: JSON.stringify({ attributes: { 'Pet Name': val } })
@@ -117,5 +153,29 @@
           savePetName(val);
         }
       }, true);
+
+      syncFromDOM();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', syncFromDOM, { once: true });
+      }
+      if (window.MutationObserver && document.body) {
+        var obs = new MutationObserver(function (mutations) {
+          for (var i = 0; i < mutations.length; i++) {
+            var added = mutations[i].addedNodes;
+            for (var j = 0; j < added.length; j++) {
+              var n = added[j];
+              if (n.nodeType !== 1) continue;
+              if (
+                (n.matches && (n.matches('[data-ppl-pet-name-card="true"]') || n.matches('[data-ppl-pet-name-clear="true"]'))) ||
+                (n.querySelector && n.querySelector('[data-ppl-pet-name-card="true"], [data-ppl-pet-name-clear="true"]'))
+              ) {
+                syncFromDOM();
+                return;
+              }
+            }
+          }
+        });
+        obs.observe(document.body, { childList: true, subtree: true });
+      }
     })();
   </script>
