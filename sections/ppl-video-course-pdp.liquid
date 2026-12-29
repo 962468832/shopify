@@ -534,6 +534,7 @@
               btn.textContent = orig;
               var drawer = document.querySelector('cart-drawer');
               if (drawer && typeof drawer.renderContents === 'function' && data && data.sections) {
+                drawer.classList.remove('is-empty');
                 drawer.renderContents(data);
               } else {
                 window.location.href = '/cart';
