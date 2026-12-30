@@ -1,7 +1,7 @@
 {%- comment -%}
   PetPartyLab v2.1 — PDP Header Badges, Guide Triggers & Pet-Voice Hook
   Implements Feishu Sheet 6 (产品详细页面):
-  - Skill level badge (●○○ Beginner level) + format pill + tag pills
+  - Skill level badge (●○○ Beginner level) + format pill
   - Visual modal triggers: Product Info + | Skill Guide + | Size Guide +
   - Pet-voice hook quote above product description
 {%- endcomment -%}
@@ -112,8 +112,6 @@
     <span class="ppl-badge-pill ppl-badge-pill--denim">✓ DIY Kit + Video Course</span>
   {%- endif -%}
 </div>
-
-{% render 'ppl-tag-pills', tags: product.tags %}
 
 {%- unless is_vo -%}
   {% render 'ppl-pdp-modals', mode: 'pdp', product: product, has_preview: has_preview %}
