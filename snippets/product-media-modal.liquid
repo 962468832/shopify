@@ -52,6 +52,51 @@
           endunless
         -%}
       {%- endfor -%}
+
+      {%- liquid
+        assign show_dog_measure_card = false
+        if product != blank
+          assign ptype_down = product.type | downcase | strip
+          assign has_parent_only_tag = false
+          assign has_pet_apparel_tag = false
+          for t in product.tags
+            assign tl = t | downcase | strip
+            if tl == 'parent vest' or tl == 'parent-only'
+              assign has_parent_only_tag = true
+            endif
+            if tl == 'cat:sweaters-vests' or tl == 'cat:matching-sets' or tl == 'dog sweater' or tl == 'crochet sweater' or tl == 'pet vest'
+              assign has_pet_apparel_tag = true
+            endif
+          endfor
+          if ptype_down contains 'crochet pet outfits' or ptype_down contains 'crochet matching sets'
+            assign show_dog_measure_card = true
+          elsif has_pet_apparel_tag and has_parent_only_tag == false
+            unless ptype_down contains 'parent'
+              assign show_dog_measure_card = true
+            endunless
+          endif
+          if show_dog_measure_card and product.media.size > 0
+            for m in product.media
+              assign m_url_check = m | image_url: width: 100 | downcase
+              if m_url_check contains 'how-to-measure'
+                assign show_dog_measure_card = false
+                break
+              endif
+            endfor
+          endif
+        endif
+      -%}
+      {%- if show_dog_measure_card -%}
+        <img
+          class="global-media-settings global-media-settings--no-shadow"
+          src="{{ 'ppl-pdp-info-how-to-measure-dog.jpg' | asset_url }}"
+          alt="How to Measure Your Dog: Back Length, Neck, Chest, and Waist"
+          loading="lazy"
+          width="819"
+          height="1024"
+          data-media-id="ppl-measure-dog"
+        >
+      {%- endif -%}
     </div>
   </div>
 </product-modal>

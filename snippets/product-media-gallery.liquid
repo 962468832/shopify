@@ -20,9 +20,48 @@
     assign single_media_visible = true
   endif
 
+  assign show_dog_measure_card = false
+  if product != blank
+    assign ptype_down = product.type | downcase | strip
+    assign has_parent_only_tag = false
+    assign has_pet_apparel_tag = false
+    for t in product.tags
+      assign tl = t | downcase | strip
+      if tl == 'parent vest' or tl == 'parent-only'
+        assign has_parent_only_tag = true
+      endif
+      if tl == 'cat:sweaters-vests' or tl == 'cat:matching-sets' or tl == 'dog sweater' or tl == 'crochet sweater' or tl == 'pet vest'
+        assign has_pet_apparel_tag = true
+      endif
+    endfor
+    if ptype_down contains 'crochet pet outfits' or ptype_down contains 'crochet matching sets'
+      assign show_dog_measure_card = true
+    elsif has_pet_apparel_tag and has_parent_only_tag == false
+      unless ptype_down contains 'parent'
+        assign show_dog_measure_card = true
+      endunless
+    endif
+    if show_dog_measure_card and product.media.size > 0
+      for m in product.media
+        assign m_url_check = m | image_url: width: 100 | downcase
+        if m_url_check contains 'how-to-measure'
+          assign show_dog_measure_card = false
+          break
+        endif
+      endfor
+    endif
+  endif
+
   assign media_count = product.media.size
   if section.settings.hide_variants and media_count > 1 and variant_images.size > 0
     assign media_count = media_count | minus: variant_images.size | plus: 1
+  endif
+  if show_dog_measure_card
+    if limit == null or media_count < limit
+      assign media_count = media_count | plus: 1
+    else
+      assign show_dog_measure_card = false
+    endif
   endif
 
   if media_count == 1 or single_media_visible
@@ -124,6 +163,54 @@
           </li>
         {%- endunless -%}
       {%- endfor -%}
+      {%- if show_dog_measure_card -%}
+        {%- assign media_position = media_position | default: 0 | plus: 1 -%}
+        <li
+          id="Slide-{{ section.id }}-ppl-measure-dog"
+          class="product__media-item grid__item slider__slide{% if single_media_visible %} product__media-item--single{% endif %}{% if product.media.size == 0 %} is-active{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
+          data-media-id="{{ section.id }}-ppl-measure-dog"
+        >
+          <div
+            class="product-media-container media-type-image media-fit-{{ section.settings.media_fit }} global-media-settings gradient{% if section.settings.constrain_to_viewport %} constrain-height{% endif %}"
+            style="--ratio: 0.8; --preview-ratio: 0.8;"
+          >
+            <modal-opener
+              class="product__modal-opener product__modal-opener--image"
+              data-modal="#ProductModal-{{ section.id }}"
+            >
+              <span
+                class="product__media-icon motion-reduce quick-add-hidden product__media-icon--{{ section.settings.image_zoom }}"
+                aria-hidden="true"
+              >
+                <span class="svg-wrapper">
+                  {{- 'icon-zoom.svg' | inline_asset_content -}}
+                </span>
+              </span>
+              {%- render 'loading-spinner' -%}
+              <div class="product__media media media--transparent">
+                <img
+                  src="{{ 'ppl-pdp-info-how-to-measure-dog.jpg' | asset_url }}"
+                  alt="How to Measure Your Dog: Back Length, Neck, Chest, and Waist"
+                  class="image-magnify-{{ section.settings.image_zoom }}"
+                  loading="lazy"
+                  width="819"
+                  height="1024"
+                >
+              </div>
+              <button
+                class="product__media-toggle quick-add-hidden product__media-zoom-{{ section.settings.image_zoom }}"
+                type="button"
+                aria-haspopup="dialog"
+                data-media-id="ppl-measure-dog"
+              >
+                <span class="visually-hidden">
+                  {{ 'products.product.media.open_media' | t: index: media_position }}
+                </span>
+              </button>
+            </modal-opener>
+          </div>
+        </li>
+      {%- endif -%}
     </ul>
     <div class="slider-buttons quick-add-hidden{% if hide_mobile_slider %} small-hide{% endif %}">
       <button
@@ -314,6 +401,36 @@
             </li>
           {%- endunless -%}
         {%- endfor -%}
+        {%- if show_dog_measure_card -%}
+          {%- liquid
+            capture measure_media_index
+              increment image_index
+            endcapture
+            assign measure_media_index = measure_media_index | plus: 1
+          -%}
+          <li
+            id="Slide-Thumbnails-{{ section.id }}-ppl-measure-dog"
+            class="thumbnail-list__item slider__slide"
+            data-target="{{ section.id }}-ppl-measure-dog"
+            data-media-position="{{ measure_media_index }}"
+          >
+            <button
+              class="thumbnail global-media-settings global-media-settings--no-shadow"
+              aria-label="{{ 'products.product.media.load_image' | t: index: measure_media_index }}"
+              aria-controls="GalleryViewer-{{ section.id }}"
+              aria-describedby="Thumbnail-{{ section.id }}-ppl-measure-dog"
+            >
+              <img
+                id="Thumbnail-{{ section.id }}-ppl-measure-dog"
+                src="{{ 'ppl-pdp-info-how-to-measure-dog.jpg' | asset_url }}"
+                alt="How to Measure Your Dog: Back Length, Neck, Chest, and Waist"
+                loading="lazy"
+                width="819"
+                height="1024"
+              >
+            </button>
+          </li>
+        {%- endif -%}
       </ul>
       <button
         type="button"
