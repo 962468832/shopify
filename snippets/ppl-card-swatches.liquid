@@ -1,0 +1,153 @@
+{% comment %}
+  PetPartyLab Storefront v2 — Unified Card Swatches (Single Source of Truth)
+  Automatically calculates accurate color dots + "+N" count to match PDP palettes:
+  - Macramé 4mm cord (palette-macrame4mm): 43 colors -> 4 signature dots + "+39"
+  - Puffy Icelandic yarn (candy-life / palette-puffy): 24 colors -> 4 signature dots + "+20"
+  - CloudLoft yarn (hand-in-hand / rhythm / clash-glow / hulu-blessings / palette-cloudloft): 22 colors -> 4 signature dots + "+18"
+  - Native Shopify Color/Colour option (>= 2 values): up to 4 mapped dots + "+N" when > 4
+  - Video-only, tools, and fixed-colorway kits (e.g. Evergreen, Camo Stroll): hidden
+
+  Parameters:
+  - card_product: {Object} optional Shopify product object
+  - palette_override: {String} optional ('macrame4mm' | 'puffy' | 'cloudloft')
+{% endcomment %}
+{%- liquid
+  assign resolved_palette = palette_override | default: '' | downcase | strip
+  assign show_native = false
+  assign color_values = ''
+
+  if resolved_palette == '' and card_product and card_product != empty
+    assign is_video_only = false
+    assign is_tool = false
+    assign has_no_swatch = false
+    assign has_macrame_tag = false
+    assign has_puffy_tag = false
+    assign has_cloudloft_tag = false
+    assign has_custom_slots = false
+    assign prod_h = card_product.handle | downcase
+
+    if card_product.type == 'Video Tutorial' or prod_h contains 'video-tutorial'
+      assign is_video_only = true
+    elsif card_product.type == 'Tools'
+      assign is_tool = true
+    endif
+
+    for t in card_product.tags
+      assign tl = t | downcase | strip
+      if tl == 'format:video-only' or tl == 'video-tutorial' or tl == 'digital-only'
+        assign is_video_only = true
+      elsif tl == 'format:tool' or tl == 'cat:tools'
+        assign is_tool = true
+      elsif tl == 'no-yarn-swatch'
+        assign has_no_swatch = true
+      elsif tl == 'palette-macrame4mm'
+        assign has_macrame_tag = true
+      elsif tl == 'palette-puffy'
+        assign has_puffy_tag = true
+      elsif tl == 'palette-cloudloft'
+        assign has_cloudloft_tag = true
+      elsif tl contains 'color-slots-'
+        assign has_custom_slots = true
+      endif
+    endfor
+
+    if card_product.selected_or_first_available_variant.requires_shipping == false
+      assign is_video_only = true
+    endif
+
+    if is_video_only == false and is_tool == false
+      if has_no_swatch == false
+        if has_macrame_tag
+          assign resolved_palette = 'macrame4mm'
+        elsif has_puffy_tag or prod_h contains 'candy-life'
+          assign resolved_palette = 'puffy'
+        elsif has_cloudloft_tag or has_custom_slots or prod_h contains 'hand-in-hand' or prod_h contains 'rhythm' or prod_h contains 'clash-glow' or prod_h contains 'hulu-blessings'
+          assign resolved_palette = 'cloudloft'
+        endif
+      endif
+
+      if resolved_palette == ''
+        for opt in card_product.options_with_values
+          assign opt_name = opt.name | downcase
+          if opt_name contains 'color' or opt_name contains 'colour'
+            assign color_values = opt.values
+            break
+          endif
+        endfor
+        if color_values != blank and color_values.size > 1
+          assign show_native = true
+        endif
+      endif
+    endif
+  endif
+-%}
+
+{%- if resolved_palette == 'macrame4mm' -%}
+  <div class="ppl-card__swatches" aria-label="43 cotton cord colors available">
+    <span class="ppl-swatch-dot" style="background:#AA3829;" title="Crimson Red"></span>
+    <span class="ppl-swatch-dot" style="background:#6F8FAF;" title="Dusty Blue"></span>
+    <span class="ppl-swatch-dot" style="background:#E8D28B;" title="Butter Yellow"></span>
+    <span class="ppl-swatch-dot" style="background:#152853;" title="Navy Blue"></span>
+    <span class="ppl-swatch-more">+39</span>
+  </div>
+{%- elsif resolved_palette == 'puffy' -%}
+  <div class="ppl-card__swatches" aria-label="24 yarn colors available">
+    <span class="ppl-swatch-dot" style="background:#D97E8A;" title="Rose Pink"></span>
+    <span class="ppl-swatch-dot" style="background:#E8BE4A;" title="Golden Yellow"></span>
+    <span class="ppl-swatch-dot" style="background:#69B3B2;" title="Tiffany Blue"></span>
+    <span class="ppl-swatch-dot" style="background:#3B7A57;" title="Emerald Green"></span>
+    <span class="ppl-swatch-more">+20</span>
+  </div>
+{%- elsif resolved_palette == 'cloudloft' -%}
+  <div class="ppl-card__swatches" aria-label="22 yarn colors available">
+    <span class="ppl-swatch-dot" style="background:#7B8E64;" title="Olive Green"></span>
+    <span class="ppl-swatch-dot" style="background:#D8C5A5;" title="Sand Beige"></span>
+    <span class="ppl-swatch-dot" style="background:#D97246;" title="Amber Orange"></span>
+    <span class="ppl-swatch-dot" style="background:#263B6A;" title="Midnight Blue"></span>
+    <span class="ppl-swatch-more">+18</span>
+  </div>
+{%- elsif show_native -%}
+  <div class="ppl-card__swatches" aria-label="{{ color_values.size }} color options">
+    {%- for val in color_values limit: 4 -%}
+      {%- liquid
+        assign vn = val | downcase
+        assign hex = '#C9B99B'
+        if vn contains 'ivory' or vn contains 'white' or vn contains 'cream'
+          assign hex = '#F4F1E8'
+        elsif vn contains 'sand' or vn contains 'beige' or vn contains 'jute' or vn contains 'oat' or vn contains 'khaki' or vn contains 'tan' or vn contains 'apricot'
+          assign hex = '#D8C5A5'
+        elsif vn contains 'olive' or vn contains 'sage' or vn contains 'avocado' or vn contains 'mint'
+          assign hex = '#7B8E64'
+        elsif vn contains 'forest' or vn contains 'emerald' or vn contains 'green'
+          assign hex = '#2E593F'
+        elsif vn contains 'yellow' or vn contains 'lemon' or vn contains 'gold' or vn contains 'butter' or vn contains 'mustard' or vn contains 'ochre'
+          assign hex = '#E8BE4A'
+        elsif vn contains 'orange' or vn contains 'amber' or vn contains 'coral' or vn contains 'terracotta' or vn contains 'rust'
+          assign hex = '#D97246'
+        elsif vn contains 'red' or vn contains 'crimson' or vn contains 'burgundy' or vn contains 'watermelon' or vn contains 'maroon' or vn contains 'wine'
+          assign hex = '#B53838'
+        elsif vn contains 'pink' or vn contains 'blush' or vn contains 'rose' or vn contains 'peach' or vn contains 'magenta'
+          assign hex = '#E49DA3'
+        elsif vn contains 'navy' or vn contains 'midnight' or vn contains 'royal'
+          assign hex = '#263B6A'
+        elsif vn contains 'teal' or vn contains 'turquoise' or vn contains 'tiffany' or vn contains 'peacock' or vn contains 'cyan'
+          assign hex = '#5A9CA0'
+        elsif vn contains 'blue' or vn contains 'denim' or vn contains 'glacier' or vn contains 'aqua' or vn contains 'sky' or vn contains 'ice' or vn contains 'lake'
+          assign hex = '#6B96B8'
+        elsif vn contains 'purple' or vn contains 'violet' or vn contains 'berry' or vn contains 'lavender' or vn contains 'lilac' or vn contains 'mauve'
+          assign hex = '#886796'
+        elsif vn contains 'brown' or vn contains 'caramel' or vn contains 'coffee' or vn contains 'camel' or vn contains 'chocolate'
+          assign hex = '#8B5A3C'
+        elsif vn contains 'black' or vn contains 'charcoal'
+          assign hex = '#2B2927'
+        elsif vn contains 'grey' or vn contains 'gray' or vn contains 'slate' or vn contains 'silver'
+          assign hex = '#8F9194'
+        endif
+      -%}
+      <span class="ppl-swatch-dot" style="background: {{ hex }};" title="{{ val | escape }}"></span>
+    {%- endfor -%}
+    {%- if color_values.size > 4 -%}
+      <span class="ppl-swatch-more">+{{ color_values.size | minus: 4 }}</span>
+    {%- endif -%}
+  </div>
+{%- endif -%}

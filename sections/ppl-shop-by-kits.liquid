@@ -71,7 +71,19 @@
             assign wl_img = primary_img | image_url: width: 540
           endif
 
-          assign extra_count = block.settings.more_colors_count | default: 6
+          assign swatch_mode = block.settings.swatch_mode | default: 'auto'
+          assign auto_palette = ''
+          if swatch_mode == 'auto' and prod == blank
+            assign url_lc = card_url | downcase
+            if url_lc contains 'leashes-collars' or url_lc contains 'leash'
+              assign auto_palette = 'macrame4mm'
+            elsif url_lc contains 'candy-life'
+              assign auto_palette = 'puffy'
+            elsif url_lc contains 'sweaters-vests' or url_lc contains 'matching-sets' or url_lc contains 'scarves-bandanas' or url_lc contains 'all-kits'
+              assign auto_palette = 'cloudloft'
+            endif
+          endif
+          assign extra_count = block.settings.more_colors_count | plus: 0
         -%}
         {%- capture resolved_card_url -%}{%- render 'ppl-resolve-url', url: card_url -%}{%- endcapture -%}
         {%- assign card_url = resolved_card_url | strip -%}
@@ -97,6 +109,16 @@
                 {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
               {%- endif -%}
             </a>
+            <div class="ppl-card__top-left">
+              {%- if prod != blank -%}
+                {%- render 'ppl-format-badge', card_product: prod -%}
+              {%- else -%}
+                {%- render 'ppl-format-badge', force_format: 'kit' -%}
+              {%- endif -%}
+            </div>
+            {%- if prod != blank -%}
+              {%- render 'ppl-format-badge', card_product: prod, part: 'play_overlay' -%}
+            {%- endif -%}
             {%- if prod != blank -%}
               <button
                 type="button"
@@ -119,18 +141,31 @@
             <h3 class="ppl-card__title">
               <a href="{{ card_url }}">{{ card_title | escape }}</a>
             </h3>
+            <div class="ppl-card__format">
+              <span>Materials + video tutorial</span>
+            </div>
             {%- if card_price != blank -%}
               <div class="ppl-card__price">{{ card_price | escape }}</div>
             {%- endif -%}
-            <div class="ppl-card__swatches" aria-label="Multiple color options">
-              <span class="ppl-swatch-dot" style="background:{{ block.settings.swatch_1 | default: '#7B8E64' }};"></span>
-              <span class="ppl-swatch-dot" style="background:{{ block.settings.swatch_2 | default: '#D8C5A5' }};"></span>
-              <span class="ppl-swatch-dot" style="background:{{ block.settings.swatch_3 | default: '#D97246' }};"></span>
-              <span class="ppl-swatch-dot" style="background:{{ block.settings.swatch_4 | default: '#263B6A' }};"></span>
-              {%- if extra_count > 0 -%}
-                <span class="ppl-swatch-more">+{{ extra_count }}</span>
+            {%- if swatch_mode == 'auto' -%}
+              {%- if prod != blank -%}
+                {%- render 'ppl-card-swatches', card_product: prod -%}
+              {%- elsif auto_palette != '' -%}
+                {%- render 'ppl-card-swatches', palette_override: auto_palette -%}
               {%- endif -%}
-            </div>
+            {%- elsif swatch_mode == 'macrame4mm' or swatch_mode == 'puffy' or swatch_mode == 'cloudloft' -%}
+              {%- render 'ppl-card-swatches', palette_override: swatch_mode -%}
+            {%- elsif swatch_mode == 'custom' -%}
+              <div class="ppl-card__swatches" aria-label="Multiple color options">
+                <span class="ppl-swatch-dot" style="background:{{ block.settings.swatch_1 | default: '#7B8E64' }};"></span>
+                <span class="ppl-swatch-dot" style="background:{{ block.settings.swatch_2 | default: '#D8C5A5' }};"></span>
+                <span class="ppl-swatch-dot" style="background:{{ block.settings.swatch_3 | default: '#D97246' }};"></span>
+                <span class="ppl-swatch-dot" style="background:{{ block.settings.swatch_4 | default: '#263B6A' }};"></span>
+                {%- if extra_count > 0 -%}
+                  <span class="ppl-swatch-more">+{{ extra_count }}</span>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
           </div>
         </article>
       {%- endfor -%}
@@ -174,11 +209,25 @@
         { "type": "url", "id": "link", "label": "Custom link (overrides collection)" },
         { "type": "image_picker", "id": "image", "label": "Primary image (finished item on pet)" },
         { "type": "image_picker", "id": "hover_image", "label": "Hover image (materials flat-lay)" },
-        { "type": "color", "id": "swatch_1", "label": "Color dot 1", "default": "#7B8E64" },
-        { "type": "color", "id": "swatch_2", "label": "Color dot 2", "default": "#D8C5A5" },
-        { "type": "color", "id": "swatch_3", "label": "Color dot 3", "default": "#D97246" },
-        { "type": "color", "id": "swatch_4", "label": "Color dot 4", "default": "#263B6A" },
-        { "type": "number", "id": "more_colors_count", "label": "Additional colors count (+N)", "default": 6 }
+        {
+          "type": "select",
+          "id": "swatch_mode",
+          "label": "Color swatches mode",
+          "default": "auto",
+          "options": [
+            { "value": "auto", "label": "Auto from product / collection (Recommended)" },
+            { "value": "macrame4mm", "label": "Macramé 4mm (43 colors, +39)" },
+            { "value": "cloudloft", "label": "CloudLoft Yarn (22 colors, +18)" },
+            { "value": "puffy", "label": "Puffy Icelandic Yarn (24 colors, +20)" },
+            { "value": "custom", "label": "Custom manual dots" },
+            { "value": "none", "label": "Hide color dots" }
+          ]
+        },
+        { "type": "color", "id": "swatch_1", "label": "Custom dot 1", "default": "#7B8E64" },
+        { "type": "color", "id": "swatch_2", "label": "Custom dot 2", "default": "#D8C5A5" },
+        { "type": "color", "id": "swatch_3", "label": "Custom dot 3", "default": "#D97246" },
+        { "type": "color", "id": "swatch_4", "label": "Custom dot 4", "default": "#263B6A" },
+        { "type": "number", "id": "more_colors_count", "label": "Custom additional colors (+N)", "default": 0 }
       ]
     }
   ],

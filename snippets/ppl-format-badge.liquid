@@ -1,0 +1,91 @@
+{% comment %}
+  PetPartyLab Storefront v2 — Product Format Corner Badge & Play Overlay
+  Clearly distinguishes physical DIY Kit + Video Course vs Digital Video Only vs Craft Tool:
+  - Kit + Video: Navy (#152853) rounded badge with 3D box icon + "Kit + Video"
+  - Video Only:  Vintage Red (#AA3829) rounded badge with play triangle icon + "Video Only"
+  - Craft Tool:  Soft Denim (#D6E2ED) rounded badge with "Craft Tool"
+
+  Accepts:
+  - card_product: {Object} Shopify Product object (optional if force_format is provided)
+  - force_format: {String} Optional override: 'kit' | 'video' | 'tool'
+  - part: {String} Optional: 'badge' (default) | 'play_overlay'
+  - size: {String} Optional: 'sm' for compact inline contexts (e.g. predictive search)
+{% endcomment %}
+{%- liquid
+  assign fmt = force_format | default: '' | downcase | strip
+
+  if fmt == '' and card_product and card_product != empty
+    assign is_video_only = false
+    assign is_tool = false
+    assign prod_type_lc = card_product.type | default: '' | downcase | strip
+    assign prod_handle_lc = card_product.handle | default: '' | downcase | strip
+    assign prod_tpl_lc = card_product.template_suffix | default: '' | downcase | strip
+
+    if prod_type_lc == 'video tutorial' or prod_type_lc contains 'video' or prod_tpl_lc == 'video-course' or prod_handle_lc contains 'video-tutorial'
+      assign is_video_only = true
+    endif
+
+    if prod_type_lc contains 'tool'
+      assign is_tool = true
+    endif
+
+    for t in card_product.tags
+      assign tl = t | downcase | strip
+      if tl == 'format:video-only' or tl == 'video-tutorial' or tl == 'digital-only'
+        assign is_video_only = true
+      elsif tl == 'format:tool' or tl == 'cat:tools'
+        assign is_tool = true
+      endif
+    endfor
+
+    if is_tool == false and card_product.selected_or_first_available_variant and card_product.selected_or_first_available_variant.requires_shipping == false
+      assign is_video_only = true
+    endif
+
+    if is_tool
+      assign fmt = 'tool'
+    elsif is_video_only
+      assign fmt = 'video'
+    else
+      assign fmt = 'kit'
+    endif
+  endif
+
+  assign render_part = part | default: 'badge'
+  assign size_cls = ''
+  if size == 'sm'
+    assign size_cls = ' ppl-format-badge--sm'
+  endif
+-%}
+{%- if render_part == 'play_overlay' -%}
+  {%- if fmt == 'video' -%}
+    <span class="ppl-card__play-overlay" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M8.5 6.2a1 1 0 0 1 1.5-.86l9.2 5.8a1 1 0 0 1 0 1.72l-9.2 5.8A1 1 0 0 1 8.5 17.8V6.2z"/>
+      </svg>
+    </span>
+  {%- endif -%}
+{%- else -%}
+  {%- if fmt == 'video' -%}
+    <span class="ppl-format-badge ppl-format-badge--video{{ size_cls }}">
+      <svg class="ppl-format-badge__icon ppl-format-badge__icon--play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M7.5 5.25a1 1 0 0 1 1.52-.85l10.2 6.75a1 1 0 0 1 0 1.7l-10.2 6.75A1 1 0 0 1 7.5 18.75V5.25z"/>
+      </svg>
+      <span>Video Only</span>
+    </span>
+  {%- elsif fmt == 'tool' -%}
+    <span class="ppl-format-badge ppl-format-badge--tool{{ size_cls }}">
+      <span>Craft Tool</span>
+    </span>
+  {%- elsif fmt == 'kit' -%}
+    <span class="ppl-format-badge ppl-format-badge--kit{{ size_cls }}">
+      <svg class="ppl-format-badge__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2.5L20.5 7.25v9.5L12 21.5l-8.5-4.75v-9.5L12 2.5z"/>
+        <path d="M12 12l8.5-4.75"/>
+        <path d="M12 12v9.5"/>
+        <path d="M12 12L3.5 7.25"/>
+      </svg>
+      <span>Kit + Video</span>
+    </span>
+  {%- endif -%}
+{%- endif -%}

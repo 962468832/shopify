@@ -118,6 +118,16 @@
             </div>
           </div>
         {%- endif -%}
+        <div class="ppl-card__top-left">
+          {%- if horizontal_class -%}
+            {%- render 'ppl-format-badge', card_product: card_product, size: 'sm' -%}
+          {%- else -%}
+            {%- render 'ppl-format-badge', card_product: card_product -%}
+          {%- endif -%}
+        </div>
+        {%- unless horizontal_class -%}
+          {%- render 'ppl-format-badge', card_product: card_product, part: 'play_overlay' -%}
+        {%- endunless -%}
         <div class="card__content">
           <div class="card__information">
             <h3

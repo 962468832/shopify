@@ -12,12 +12,14 @@
   {%- liquid
     assign is_video_only = false
     assign is_tool = false
-    assign has_no_swatch = false
-    assign has_custom_slots = false
+    assign prod_type_lc = card_product.type | default: '' | downcase | strip
+    assign prod_handle_lc = card_product.handle | default: '' | downcase | strip
+    assign prod_tpl_lc = card_product.template_suffix | default: '' | downcase | strip
 
-    if card_product.type == 'Video Tutorial'
+    if prod_type_lc == 'video tutorial' or prod_type_lc contains 'video' or prod_tpl_lc == 'video-course' or prod_handle_lc contains 'video-tutorial'
       assign is_video_only = true
-    elsif card_product.type == 'Tools'
+    endif
+    if prod_type_lc contains 'tool'
       assign is_tool = true
     endif
     for t in card_product.tags
@@ -26,24 +28,14 @@
         assign is_video_only = true
       elsif tl == 'format:tool' or tl == 'cat:tools'
         assign is_tool = true
-      elsif tl == 'no-yarn-swatch'
-        assign has_no_swatch = true
-      elsif tl contains 'color-slots-' or tl contains 'palette-'
-        assign has_custom_slots = true
       endif
     endfor
-    if card_product.selected_or_first_available_variant.requires_shipping == false
+    if is_tool == false and card_product.selected_or_first_available_variant and card_product.selected_or_first_available_variant.requires_shipping == false
       assign is_video_only = true
     endif
-
-    assign color_values = ''
-    for opt in card_product.options_with_values
-      assign opt_name = opt.name | downcase
-      if opt_name contains 'color' or opt_name contains 'colour'
-        assign color_values = opt.values
-        break
-      endif
-    endfor
+    if is_tool
+      assign is_video_only = false
+    endif
 
     assign price_label = card_product.price | money
     if card_product.price_varies
@@ -105,12 +97,11 @@
       </a>
 
       <div class="ppl-card__top-left">
-        {%- if is_video_only -%}
-          <span class="ppl-badge-pill ppl-badge-pill--video">{% if card_product.tags contains 'paid-from-start' %}▶ 30s PREVIEW{% else %}▶ FIRST LESSON FREE{% endif %}</span>
-        {%- else -%}
-          {%- render 'ppl-skill-badge', tags: card_product.tags, style: 'badge' -%}
-        {%- endif -%}
+        {%- render 'ppl-format-badge', card_product: card_product -%}
       </div>
+      {%- if is_video_only -%}
+        {%- render 'ppl-format-badge', force_format: 'video', part: 'play_overlay' -%}
+      {%- endif -%}
 
       <button
         type="button"
@@ -134,71 +125,23 @@
         <a href="{{ card_product.url }}">{{ card_product.title | escape }}</a>
       </h3>
 
-      <div class="ppl-card__price">{{ price_label }}</div>
-
       <div class="ppl-card__format">
         {%- if is_video_only -%}
-          <span>▷ Video Course Only</span>
-          <span>✓ Long-term Access</span>
+          <span>Digital only · No materials</span>
         {%- elsif is_tool -%}
-          <span>✓ Craft Tool &amp; Accessory</span>
+          <span>Craft tool &amp; accessory</span>
         {%- else -%}
-          <span>✓ DIY Kit + Video Course</span>
+          <span>Materials + video tutorial</span>
         {%- endif -%}
       </div>
 
-      {%- if is_video_only == false and is_tool == false and color_values != blank and color_values.size > 0 -%}
-        <div class="ppl-card__swatches" aria-label="{{ color_values.size }} color options">
-          {%- for val in color_values limit: 4 -%}
-            {%- liquid
-              assign vn = val | downcase
-              assign hex = '#C9B99B'
-              if vn contains 'ivory' or vn contains 'white' or vn contains 'cream'
-                assign hex = '#F4F1E8'
-              elsif vn contains 'sand' or vn contains 'beige' or vn contains 'jute' or vn contains 'oat'
-                assign hex = '#D8C5A5'
-              elsif vn contains 'olive' or vn contains 'sage' or vn contains 'avocado'
-                assign hex = '#7B8E64'
-              elsif vn contains 'forest' or vn contains 'emerald' or vn contains 'green'
-                assign hex = '#2E593F'
-              elsif vn contains 'yellow' or vn contains 'lemon' or vn contains 'gold' or vn contains 'butter' or vn contains 'mustard'
-                assign hex = '#E8BE4A'
-              elsif vn contains 'orange' or vn contains 'amber' or vn contains 'coral' or vn contains 'terracotta'
-                assign hex = '#D97246'
-              elsif vn contains 'red' or vn contains 'crimson' or vn contains 'burgundy' or vn contains 'watermelon'
-                assign hex = '#B53838'
-              elsif vn contains 'pink' or vn contains 'blush' or vn contains 'rose' or vn contains 'peach'
-                assign hex = '#E49DA3'
-              elsif vn contains 'navy' or vn contains 'midnight' or vn contains 'royal'
-                assign hex = '#263B6A'
-              elsif vn contains 'blue' or vn contains 'denim' or vn contains 'glacier' or vn contains 'aqua' or vn contains 'sky'
-                assign hex = '#6B96B8'
-              elsif vn contains 'purple' or vn contains 'violet' or vn contains 'berry' or vn contains 'lavender'
-                assign hex = '#886796'
-              elsif vn contains 'brown' or vn contains 'caramel' or vn contains 'coffee'
-                assign hex = '#8B5A3C'
-              elsif vn contains 'black' or vn contains 'charcoal'
-                assign hex = '#2B2927'
-              elsif vn contains 'grey' or vn contains 'gray' or vn contains 'slate'
-                assign hex = '#8F9194'
-              endif
-            -%}
-            <span class="ppl-swatch-dot" style="background: {{ hex }};" title="{{ val | escape }}"></span>
-          {%- endfor -%}
-          {%- if color_values.size > 4 -%}
-            <span class="ppl-swatch-more">+{{ color_values.size | minus: 4 }}</span>
-          {%- endif -%}
-        </div>
-      {%- elsif is_video_only == false and is_tool == false and has_no_swatch == false and has_custom_slots -%}
-        {%- comment %} Custom-color Yarn/Macrame Kits use the 22/43-color palette on PDP {% endcomment -%}
-        <div class="ppl-card__swatches" aria-label="Custom yarn colors available">
-          <span class="ppl-swatch-dot" style="background:#7B8E64;" title="Olive Green"></span>
-          <span class="ppl-swatch-dot" style="background:#D8C5A5;" title="Sand Beige"></span>
-          <span class="ppl-swatch-dot" style="background:#D97246;" title="Amber Orange"></span>
-          <span class="ppl-swatch-dot" style="background:#263B6A;" title="Midnight Blue"></span>
-          <span class="ppl-swatch-more">+18</span>
-        </div>
-      {%- endif -%}
+      <div class="ppl-card__price">{{ price_label }}</div>
+
+      {%- unless is_tool -%}
+        {%- render 'ppl-skill-badge', tags: card_product.tags, style: 'inline' -%}
+      {%- endunless -%}
+
+      {%- render 'ppl-card-swatches', card_product: card_product -%}
     </div>
   </article>
 {%- endif -%}
