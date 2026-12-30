@@ -423,16 +423,28 @@
     <div class="ppl-sg-panel" data-sg-panel="pet"{% if default_size_tab == 'you' %} hidden{% endif %}>
       <div class="ppl-sg-layout">
         <div class="ppl-sg-diagram">
-          <svg viewBox="0 0 260 170" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="How to measure your pet: Neck, Chest, Back length">
-            <path d="M56 54c-4-12 2-26 14-28 10-2 17 5 21 15l12 18c22-4 58-4 82 2 14 3 25-6 36-16 3 7 0 18-8 26-8 8-14 14-14 26l4 48h-12l-6-36c-22 4-50 4-70 0l-6 36H97l-4-42c-8-4-14-10-18-18l-19 2c-8 0-12-6-10-12 2-6 7-8 10-15z" stroke="#152853" stroke-width="2.2" fill="#F2F0ED"/>
-            <circle cx="67" cy="39" r="2.2" fill="#152853"/>
-            <path d="M77 61c8-7 17-10 25-8" stroke="#AA3829" stroke-width="2" stroke-dasharray="4 3"/>
-            <ellipse cx="122" cy="84" rx="10" ry="25" stroke="#AA3829" stroke-width="2" stroke-dasharray="4 3"/>
-            <path d="M98 48h88" stroke="#AA3829" stroke-width="2" stroke-dasharray="5 3"/>
-            <path d="M98 44v8M186 44v8" stroke="#AA3829" stroke-width="2"/>
-            <text x="142" y="38" text-anchor="middle" fill="#152853" font-size="12" font-weight="700" font-family="DM Sans, sans-serif">Back length</text>
-            <text x="58" y="75" text-anchor="end" fill="#152853" font-size="12" font-weight="700" font-family="DM Sans, sans-serif">Neck</text>
-            <text x="122" y="130" text-anchor="middle" fill="#152853" font-size="12" font-weight="700" font-family="DM Sans, sans-serif">Chest</text>
+          <svg viewBox="0 0 260 168" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="How to measure your pet: Neck, Chest, Back length">
+            <!-- Far legs -->
+            <path d="M105 111 L107 138 C101 139 101 144 106 144 L115 144 C117 144 118 143 118 140 L117 112 Z" fill="#E6E2DC" stroke="#152853" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M167 109 L168 138 C162 139 162 144 167 144 L176 144 C178 144 179 143 179 140 L180 109 Z" fill="#E6E2DC" stroke="#152853" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Main standing puppy silhouette -->
+            <path d="M93 69 C119 70 161 69 188 67 C202 64 212 53 217 42 C219 38 225 40 223 46 C218 60 209 71 198 75 C206 82 209 92 206 103 C204 111 199 117 200 126 L202 143 C202 146.5 200 148 196 148 L188 148 C183 148 182.5 142.5 188 141.5 L188 122 C188 116 185 111 182 109 C166 109 148 116 128 115.5 C116 115 107 113.5 100 111.5 L97 143 C96.8 146.5 95 148 91 148 L82.5 148 C77.5 148 77.5 142.5 83.5 141.5 L84.5 114 C84.7 108 81.5 103 77 96 C72.5 89 70 84 67 80 C63 75.5 59 74 54 74 C46 74 39 73 36 68 C33.5 64 34.5 59 39.5 57.5 C43.5 56.5 48 55.5 51 53.5 C53 42.5 60.5 33.5 71.5 33.5 C82.5 33.5 89.5 40.5 90.5 51.5 C91.5 58 92 64 93 69 Z" fill="#F2F0ED" stroke="#152853" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Nose, smile, eye & floppy ear -->
+            <path d="M35 59.8 C35 57.5 37.3 56.5 39.7 57 C41.1 57.3 41.6 58.7 40.8 60 C40 61.3 38.1 62.1 36.5 61.7 C35.4 61.4 35 60.7 35 59.8 Z" fill="#152853"/>
+            <path d="M39.5 68.5 C43 69.8 47 69.4 49.5 67.6" stroke="#152853" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="57.5" cy="49.5" r="2.7" fill="#152853"/>
+            <circle cx="56.6" cy="48.6" r="0.85" fill="#FFFFFF"/>
+            <path d="M70 42.5 C76.5 40.5 84 44.5 85 53.5 C86 61.5 82.5 69.5 76.5 69.5 C71.5 69.5 67.5 64 67.5 56.5 C67.5 50.5 68.5 45.5 70 42.5 Z" fill="#E6E2DC" stroke="#152853" stroke-width="2.1" stroke-linejoin="round"/>
+            <!-- Measurement guides -->
+            <path d="M96 50 H188" stroke="#AA3829" stroke-width="2" stroke-dasharray="5 3" stroke-linecap="round"/>
+            <path d="M96 45.5 V54.5 M188 45.5 V54.5" stroke="#AA3829" stroke-width="2" stroke-linecap="round"/>
+            <path d="M69 83 Q82 78.5 93 69.5" stroke="#AA3829" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>
+            <path d="M140 69 A9 23.1 0 0 1 140 115.2" stroke="#AA3829" stroke-width="1.8" stroke-dasharray="4 3" opacity="0.38"/>
+            <path d="M140 69 A9 23.1 0 0 0 140 115.2" stroke="#AA3829" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>
+            <!-- Labels -->
+            <text x="142" y="36" text-anchor="middle" fill="#152853" font-size="12" font-weight="700" font-family="DM Sans, sans-serif">Back length</text>
+            <text x="60" y="95" text-anchor="end" fill="#152853" font-size="12" font-weight="700" font-family="DM Sans, sans-serif">Neck</text>
+            <text x="140" y="139" text-anchor="middle" fill="#152853" font-size="12" font-weight="700" font-family="DM Sans, sans-serif">Chest</text>
           </svg>
           <p class="ppl-sg-red-note"><strong>Kit size is based on your pet’s weight.</strong> Measure for the finished fit.</p>
         </div>
