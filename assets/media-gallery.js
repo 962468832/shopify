@@ -204,6 +204,11 @@ if (!customElements.get('media-gallery')) {
           element.classList.remove('is-active');
         });
         activeMedia.classList.add('is-active');
+        activeMedia.classList.remove('scroll-trigger--offscreen');
+        const activeImg = activeMedia.querySelector('img');
+        if (activeImg && activeImg.loading === 'lazy') {
+          activeImg.loading = 'eager';
+        }
 
         if (prepend) {
           if (activeMedia.parentElement.firstElementChild !== activeMedia) {

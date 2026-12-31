@@ -63,6 +63,11 @@
   min-width: 0;
 }
 
+.ppl-gallery .product__media-item.is-active {
+  opacity: 1 !important;
+  animation: none !important;
+}
+
 .ppl-gallery-nav {
   position: absolute;
   top: 50%;
