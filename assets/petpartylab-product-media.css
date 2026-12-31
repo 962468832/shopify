@@ -261,6 +261,7 @@
     inset: 0;
     display: flex;
     flex-direction: column;
+    overscroll-behavior: contain;
   }
 
   .ppl-gallery[data-desktop-layout*='thumbnail'] .ppl-gallery__thumbs .thumbnail-list {
@@ -274,7 +275,8 @@
     min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
-    scroll-behavior: smooth;
+    overscroll-behavior: contain;
+    overscroll-behavior-y: contain;
     scrollbar-width: none;
     -ms-overflow-style: none;
   }

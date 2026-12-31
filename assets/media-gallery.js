@@ -9,6 +9,7 @@ if (!customElements.get('media-gallery')) {
           viewer: this.querySelector('[id^="GalleryViewer"]'),
           viewerList: this.querySelector('[id^="Slider-Gallery"]'),
           thumbnails: this.querySelector('[id^="GalleryThumbnails"]'),
+          thumbRail: this.querySelector('.ppl-thumbs-rail'),
           thumbList: this.querySelector('[id^="Slider-Thumbnails"]'),
           prevBtn: this.querySelector('[data-gallery-nav="prev"]'),
           nextBtn: this.querySelector('[data-gallery-nav="next"]'),
@@ -71,6 +72,12 @@ if (!customElements.get('media-gallery')) {
         if (this.elements.thumbList) {
           this.elements.thumbList.addEventListener('scroll', this.updateThumbScrollState.bind(this), {
             passive: true,
+          });
+        }
+
+        if (this.elements.thumbRail) {
+          this.elements.thumbRail.addEventListener('wheel', this.onThumbRailWheel.bind(this), {
+            passive: false,
           });
         }
 
@@ -300,6 +307,28 @@ if (!customElements.get('media-gallery')) {
           top: direction * step,
           behavior: 'smooth',
         });
+      }
+
+      onThumbRailWheel(event) {
+        if (!this.mql.matches) return;
+        const list = this.elements.thumbList;
+        if (!list) return;
+        const maxScroll = list.scrollHeight - list.clientHeight;
+        if (maxScroll <= 2) return;
+
+        let deltaY = event.deltaY;
+        if (event.deltaMode === 1) {
+          deltaY *= 28;
+        } else if (event.deltaMode === 2) {
+          deltaY *= list.clientHeight;
+        }
+        if (deltaY === 0) return;
+
+        // Keep wheel scrolling strictly inside the thumbnail rail so the page doesn't move.
+        event.preventDefault();
+        event.stopPropagation();
+        list.scrollTop = Math.max(0, Math.min(maxScroll, list.scrollTop + deltaY));
+        this.updateThumbScrollState();
       }
 
       updateThumbScrollState() {
