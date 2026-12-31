@@ -114,6 +114,10 @@
         "padding_bottom": 20
       }
     },
+    "whats_in_kit": {
+      "type": "ppl-whats-in-kit",
+      "settings": {}
+    },
     "video_course_details": {
       "type": "ppl-video-course-pdp",
       "settings": {
@@ -161,6 +165,7 @@
   },
   "order": [
     "main",
+    "whats_in_kit",
     "video_course_details",
     "related-products",
     "179800816252bcd202"

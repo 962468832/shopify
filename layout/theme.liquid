@@ -445,6 +445,17 @@
     {%- if settings.cart_type == 'drawer' -%}
       <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>
     {%- endif -%}
+    {%- unless customer and customer.orders_count > 0 -%}
+      <script>
+        (function () {
+          try {
+            if (sessionStorage.getItem('ppl_first_order_freeship_applied')) return;
+            sessionStorage.setItem('ppl_first_order_freeship_applied', '1');
+            fetch('/discount/FREESHIP', { credentials: 'same-origin', keepalive: true }).catch(function () {});
+          } catch (e) {}
+        })();
+      </script>
+    {%- endunless -%}
     {% render 'petpartylab-spin-wheel' %}
   </body>
 </html>

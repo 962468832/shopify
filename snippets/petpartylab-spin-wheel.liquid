@@ -1,7 +1,7 @@
 {%- comment -%}
-  PetPartyLab · Spin-the-Wheel Welcome Popup (Guaranteed 10% OFF -> WELCOME10)
-  - Captures real Shopify newsletter customer (tags: newsletter,spin-wheel-10).
-  - Always spins smoothly and lands on a "10% off" slice.
+  PetPartyLab · Spin-the-Wheel Welcome Popup (Guaranteed FREE SHIPPING -> FREESHIP)
+  - Captures real Shopify newsletter customer (tags: newsletter,spin-wheel-freeship).
+  - Always spins smoothly and lands on a "FREE SHIP" slice.
   - Skips account, cart, checkout, and course player pages.
   - Trigger via ?wheel=1 for instant preview/testing.
 {%- endcomment -%}
@@ -19,9 +19,9 @@
 {%- unless ppl_w_skip -%}
   {{ 'petpartylab-spin-wheel.css' | asset_url | stylesheet_tag }}
 
-  <button type="button" class="ppl-wheel-tab" id="PplWheelTab" aria-label="Open 10% off spin wheel">
-    <span aria-hidden="true">&#127873;</span>
-    <span>10% OFF</span>
+  <button type="button" class="ppl-wheel-tab" id="PplWheelTab" aria-label="Open free shipping spin wheel">
+    <span aria-hidden="true">&#128666;</span>
+    <span>FREE SHIPPING</span>
   </button>
 
   <div class="ppl-wheel-backdrop" id="PplWheelBackdrop" role="dialog" aria-modal="true" aria-labelledby="PplWheelTitle" aria-hidden="true">
@@ -32,14 +32,14 @@
       <div class="ppl-wheel-stage">
         <div class="ppl-wheel-pointer" aria-hidden="true"></div>
         <div class="ppl-wheel-rotor" id="PplWheelRotor">
-          <svg viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Discount spin wheel">
+          <svg viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Free shipping spin wheel">
             <defs>
               <clipPath id="pplWheelClip">
                 <circle cx="180" cy="180" r="176"/>
               </clipPath>
             </defs>
             <g clip-path="url(#pplWheelClip)">
-              <!-- 8 equal 45° slices, centered at -22.5..22.5 (top slice index 0 = 10% off) -->
+              <!-- 8 equal 45° slices, centered at -22.5..22.5 (top slice index 0 & bottom index 4 = FREE SHIP) -->
               <path d="M180,180 L112.6,17.4 A176,176 0 0,1 247.4,17.4 Z" fill="#ffd6dc"/>
               <path d="M180,180 L247.4,17.4 A176,176 0 0,1 342.6,112.6 Z" fill="#ec5f99"/>
               <path d="M180,180 L342.6,112.6 A176,176 0 0,1 342.6,247.4 Z" fill="#ffd6dc"/>
@@ -50,14 +50,14 @@
               <path d="M180,180 L17.4,112.6 A176,176 0 0,1 112.6,17.4 Z" fill="#ec5f99"/>
 
               <!-- Slice labels -->
-              <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif" font-size="22" font-weight="700" text-anchor="middle" dominant-baseline="middle">
-                <text x="180" y="72" fill="#1f1f1f" transform="rotate(-90 180 72)">10% off</text>
+              <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif" font-size="19.5" font-weight="800" text-anchor="middle" dominant-baseline="middle">
+                <text x="180" y="72" fill="#152853" transform="rotate(-90 180 72)">FREE SHIP</text>
                 <text x="180" y="72" fill="#ffffff" transform="rotate(45 180 180) rotate(-90 180 72)">Try again!</text>
                 <text x="180" y="72" fill="#1f1f1f" transform="rotate(90 180 180) rotate(-90 180 72)">5% off</text>
                 <text x="180" y="72" fill="#ffffff" transform="rotate(135 180 180) rotate(-90 180 72)">oops...</text>
-                <text x="180" y="72" fill="#1f1f1f" transform="rotate(180 180 180) rotate(-90 180 72)">10% off</text>
+                <text x="180" y="72" fill="#152853" transform="rotate(180 180 180) rotate(-90 180 72)">FREE SHIP</text>
                 <text x="180" y="72" fill="#ffffff" transform="rotate(225 180 180) rotate(-90 180 72)">So Close!</text>
-                <text x="180" y="72" fill="#1f1f1f" transform="rotate(270 180 180) rotate(-90 180 72)">5% off</text>
+                <text x="180" y="72" fill="#1f1f1f" transform="rotate(270 180 180) rotate(-90 180 72)">Free Gift</text>
                 <text x="180" y="72" fill="#ffffff" transform="rotate(315 180 180) rotate(-90 180 72)">Try again!</text>
               </g>
             </g>
@@ -71,15 +71,15 @@
         <div class="ppl-wheel-entry">
           <div class="ppl-wheel-badge-row">
             <span class="ppl-wheel-hearts" aria-hidden="true">&#10084;&#10084;</span>
-            <span class="ppl-wheel-badge">Welcome Offer</span>
+            <span class="ppl-wheel-badge">First Order Gift</span>
             <span class="ppl-wheel-hearts" aria-hidden="true">&#10084;&#10084;</span>
           </div>
           <h2 class="ppl-wheel-heading" id="PplWheelTitle">
-            Unlock your<br>special discount<br>On Your First Purchase
+            Unlock<br>FREE SHIPPING<br>On Your First Order
           </h2>
 
           {% form 'customer', id: 'PplWheelForm', class: 'ppl-wheel-form' %}
-            <input type="hidden" name="contact[tags]" value="newsletter,spin-wheel-10">
+            <input type="hidden" name="contact[tags]" value="newsletter,spin-wheel-freeship">
             <input
               type="email"
               name="contact[email]"
@@ -91,11 +91,11 @@
               aria-label="Email address"
             >
             <p class="ppl-wheel-error" id="PplWheelError" role="alert"></p>
-            <button type="submit" class="ppl-wheel-btn-primary" id="PplWheelSubmit">Unlock discount</button>
+            <button type="submit" class="ppl-wheel-btn-primary" id="PplWheelSubmit">Spin for Free Shipping</button>
           {% endform %}
 
-          <button type="button" class="ppl-wheel-btn-dismiss" id="PplWheelDismiss">No, I'll pay full price</button>
-          <p class="ppl-wheel-fineprint">10% off your first order &middot; Once per customer &middot; Unsubscribe anytime.</p>
+          <button type="button" class="ppl-wheel-btn-dismiss" id="PplWheelDismiss">No thanks, I’ll pay for shipping</button>
+          <p class="ppl-wheel-fineprint">Free standard shipping on your first order &middot; Once per customer &middot; Unsubscribe anytime.</p>
         </div>
 
         <div class="ppl-wheel-win" id="PplWheelWin">
@@ -104,20 +104,20 @@
             <span class="ppl-wheel-badge">Winner!</span>
             <span class="ppl-wheel-hearts" aria-hidden="true">&#127881;</span>
           </div>
-          <h2 class="ppl-wheel-heading">Congrats!<br>You won 10% OFF!</h2>
+          <h2 class="ppl-wheel-heading">Congrats!<br>You won FREE SHIPPING!</h2>
           <p class="ppl-wheel-fineprint" style="margin:0 0 6px;font-size:13.5px;color:#374151;">
-            Use code below at checkout (automatically applied when you click the button):
+            Your free shipping code is ready (automatically applied at checkout):
           </p>
           <div class="ppl-wheel-code-box">
-            <span class="ppl-wheel-code" id="PplWheelCode">WELCOME10</span>
+            <span class="ppl-wheel-code" id="PplWheelCode">FREESHIP</span>
             <button type="button" class="ppl-wheel-copy" id="PplWheelCopy">Copy</button>
           </div>
           <a
-            href="/discount/WELCOME10?redirect={{ request.path | url_encode }}"
+            href="/discount/FREESHIP?redirect={{ request.path | url_encode }}"
             class="ppl-wheel-btn-primary"
             id="PplWheelApply"
-          >Apply 10% off &amp; shop</a>
-          <p class="ppl-wheel-fineprint">Valid on all kits &amp; tutorials &middot; One use per customer.</p>
+          >Apply Free Shipping &amp; Shop</a>
+          <p class="ppl-wheel-fineprint">Valid on your first physical order &middot; No minimum spend required.</p>
         </div>
       </div>
     </div>
@@ -125,8 +125,8 @@
 
   <script>
     (function () {
-      var KEY = 'ppl_wheel_v1';
-      var CODE = 'WELCOME10';
+      var KEY = 'ppl_wheel_v2';
+      var CODE = 'FREESHIP';
       var DISMISS_MS = 14 * 24 * 60 * 60 * 1000;
       var backdrop = document.getElementById('PplWheelBackdrop');
       var modal = document.getElementById('PplWheelModal');
@@ -226,11 +226,13 @@
             headers: { 'Accept': 'text/html' },
             credentials: 'same-origin'
           }).catch(function () {});
+          // Also apply FREESHIP discount cookie immediately
+          fetch('/discount/' + CODE, { credentials: 'same-origin', keepalive: true }).catch(function () {});
         } catch (err) {}
 
-        // Always land cleanly on a "10% off" slice (index 0 at 0deg or index 4 at 180deg)
+        // Always land cleanly on a "FREE SHIP" slice (index 0 at 0deg or index 4 at 180deg)
         var targetSlice = Math.random() < 0.5 ? 0 : 180;
-        var jitter = (Math.random() - 0.5) * 18; // stay well inside the 45° slice
+        var jitter = (Math.random() - 0.5) * 18;
         var finalDeg = 360 * 5 + targetSlice + jitter;
         rotor.style.transform = 'rotate(' + finalDeg.toFixed(1) + 'deg)';
 
@@ -249,7 +251,7 @@
       if (forceOpen) {
         openPopup();
       } else if (st.status === 'won') {
-        // Already claimed WELCOME10 — stay quiet
+        // Already claimed FREESHIP — stay quiet
       } else if (st.status === 'dismissed' && st.ts && (Date.now() - st.ts) < DISMISS_MS) {
         tabBtn.classList.add('is-visible');
       } else {

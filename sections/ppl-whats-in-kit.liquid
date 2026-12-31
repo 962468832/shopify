@@ -1,0 +1,381 @@
+{%- comment -%}
+  PetPartyLab v2.2 — "What's in Your Kit" Visual Showcase Section
+  Renders automatically below the main product fold on physical DIY Kit pages.
+  - Dynamically pairs the current product's own real photos (left) with our
+    Matte Black PetPartyLab Pouch flatlay graphic (right) tailored to Crochet vs Macramé kits.
+  - Automatically skips digital-only Video Tutorials and Tools-only products.
+{%- endcomment -%}
+{%- liquid
+  assign should_show = true
+  if product == blank
+    assign should_show = false
+  endif
+
+  if should_show
+    assign ptype_low = product.type | default: '' | downcase
+    assign phandle_low = product.handle | default: '' | downcase
+
+    if ptype_low == 'video tutorial' or phandle_low contains 'video-tutorial' or product.selected_or_first_available_variant.requires_shipping == false
+      assign should_show = false
+    elsif ptype_low contains 'tool'
+      assign should_show = false
+    endif
+
+    for t in product.tags
+      assign tl = t | downcase | strip
+      if tl == 'format:video-only' or tl == 'video-tutorial' or tl == 'digital-only' or tl == 'format:tool' or tl == 'cat:tools'
+        assign should_show = false
+        break
+      endif
+    endfor
+  endif
+
+  assign is_macrame = false
+  if should_show
+    if ptype_low contains 'leash' or ptype_low contains 'macrame' or phandle_low contains 'leash'
+      assign is_macrame = true
+    endif
+    for t in product.tags
+      assign tl = t | downcase | strip
+      if tl == 'palette-macrame4mm' or tl == 'craft:macrame' or tl == 'cat:leashes-collars' or tl contains 'leash'
+        assign is_macrame = true
+        break
+      endif
+    endfor
+  endif
+
+  assign photo_1 = blank
+  assign photo_2 = blank
+  if should_show
+    if product.selected_or_first_available_variant.featured_media != blank and product.selected_or_first_available_variant.featured_media.media_type == 'image'
+      assign photo_1 = product.selected_or_first_available_variant.featured_media
+    endif
+    for m in product.media
+      if m.media_type != 'image'
+        continue
+      endif
+      if photo_1 != blank and m.id == photo_1.id
+        continue
+      endif
+      assign m_url = m.preview_image | image_url: width: 100 | downcase
+      assign m_alt = m.alt | default: '' | downcase
+      if m_url contains 'pdp-info' or m_url contains 'beginner-friendly' or m_url contains 'what-if-stuck' or m_url contains 'meet-your-yarn' or m_url contains 'meet-your-cord' or m_url contains 'how-to-measure' or m_url contains 'size-guide' or m_url contains 'size-chart' or m_alt contains 'new to crochet' or m_alt contains 'what if i get stuck' or m_alt contains 'meet your yarn' or m_alt contains 'how to measure'
+        continue
+      endif
+      if photo_1 == blank
+        assign photo_1 = m
+      elsif photo_2 == blank
+        assign photo_2 = m
+        break
+      endif
+    endfor
+  endif
+-%}
+
+{%- if should_show -%}
+  <section class="ppl-kit-box" id="PplWhatsInKit-{{ section.id }}" aria-labelledby="PplWhatsInKitHeading-{{ section.id }}">
+    <div class="page-width">
+      <div class="ppl-kit-box__head">
+        <p class="ppl-kit-box__eyebrow">ALL-IN-ONE DIY CRAFT POUCH</p>
+        <h2 class="ppl-kit-box__title" id="PplWhatsInKitHeading-{{ section.id }}">What’s Inside Your Kit</h2>
+        <p class="ppl-kit-box__sub">
+          {%- if is_macrame -%}
+            Packed inside our signature matte black reusable pouch — pre-cut 4mm cotton cord, sturdy metal clasps, tools &amp; step-by-step HD English video tutorials.
+          {%- else -%}
+            Packed inside our signature matte black reusable pouch — selected soft yarn, ergonomic crochet hook, tools &amp; step-by-step HD English video tutorials.
+          {%- endif -%}
+        </p>
+      </div>
+
+      <div class="ppl-kit-box__card{% if photo_1 == blank %} ppl-kit-box__card--single{% endif %}">
+        {%- if photo_1 != blank -%}
+          <div class="ppl-kit-box__left{% if photo_2 != blank %} ppl-kit-box__left--stack{% endif %}">
+            <div class="ppl-kit-box__photo">
+              {{
+                photo_1.preview_image
+                | image_url: width: 1000
+                | image_tag:
+                  loading: 'lazy',
+                  widths: '400, 600, 800, 1000',
+                  sizes: '(min-width: 990px) 45vw, 100vw',
+                  alt: product.title
+              }}
+              <span class="ppl-kit-box__badge">What You’ll Make</span>
+            </div>
+            {%- if photo_2 != blank -%}
+              <div class="ppl-kit-box__photo">
+                {{
+                  photo_2.preview_image
+                  | image_url: width: 1000
+                  | image_tag:
+                    loading: 'lazy',
+                    widths: '400, 600, 800, 1000',
+                    sizes: '(min-width: 990px) 45vw, 100vw',
+                    alt: product.title
+                }}
+              </div>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        <div class="ppl-kit-box__right">
+          {%- if is_macrame -%}
+            <img
+              src="{{ 'ppl-kit-flatlay-macrame-black-bag.jpg' | asset_url }}"
+              alt="What's inside every Pet PartyLab Macramé Kit: signature matte black pouch, 4mm cotton cord, metal clasps, whipping cord, tape measure, and HD video tutorial card"
+              loading="lazy"
+              width="1200"
+              height="1200"
+            >
+          {%- else -%}
+            <img
+              src="{{ 'ppl-kit-flatlay-crochet-black-bag.jpg' | asset_url }}"
+              alt="What's inside every Pet PartyLab Crochet Kit: signature matte black pouch, soft yarn, crochet hook, yarn needle, tape measure, stitch markers, and HD video tutorial card"
+              loading="lazy"
+              width="1200"
+              height="1200"
+            >
+          {%- endif -%}
+        </div>
+      </div>
+
+      <ul class="ppl-kit-box__pills" role="list">
+        <li>
+          <span class="ppl-kit-box__pill-ico" aria-hidden="true">🖤</span>
+          <span>Signature Matte Black Pouch</span>
+        </li>
+        <li>
+          <span class="ppl-kit-box__pill-ico" aria-hidden="true">{% if is_macrame %}🪢{% else %}🧶{% endif %}</span>
+          <span>{% if is_macrame %}Pre-Cut 4mm Cotton Cord &amp; Brass Clasps{% else %}Pre-Measured Soft Yarn &amp; Ergonomic Hook{% endif %}</span>
+        </li>
+        <li>
+          <span class="ppl-kit-box__pill-ico" aria-hidden="true">🎁</span>
+          <span>Free Hand-Embroidered Pet Name Label</span>
+        </li>
+        <li>
+          <span class="ppl-kit-box__pill-ico" aria-hidden="true">▶</span>
+          <span>Step-by-Step HD English Video Course</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <style>
+    .ppl-kit-box {
+      padding: 44px 0 48px;
+      background: var(--ppl-bg, #F2F0ED);
+    }
+
+    .ppl-kit-box__head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 28px;
+    }
+
+    .ppl-kit-box__eyebrow {
+      margin: 0 0 8px;
+      font-family: var(--ppl-font-sans, inherit);
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ppl-navy, #152853);
+      opacity: 0.78;
+    }
+
+    .ppl-kit-box__title {
+      margin: 0 0 10px;
+      font-family: var(--ppl-font-serif, Georgia, serif);
+      font-size: clamp(2.4rem, 3.2vw, 3.4rem);
+      line-height: 1.15;
+      color: var(--ppl-red, #AA3829);
+    }
+
+    .ppl-kit-box__sub {
+      margin: 0;
+      font-size: 1.55rem;
+      line-height: 1.55;
+      color: var(--ppl-muted, #4A5A78);
+    }
+
+    .ppl-kit-box__card {
+      display: grid;
+      grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+      border-radius: 16px;
+      overflow: hidden;
+      background: #D6E2ED;
+      border: 1px solid rgba(21, 40, 83, 0.10);
+      box-shadow: 0 12px 32px rgba(21, 40, 83, 0.08);
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    .ppl-kit-box__card--single {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 680px;
+    }
+
+    .ppl-kit-box__left {
+      display: grid;
+      grid-template-columns: 1fr;
+      background: #ffffff;
+      min-height: 0;
+    }
+
+    .ppl-kit-box__left--stack {
+      grid-template-rows: 1fr 1fr;
+      gap: 4px;
+      background: #F2F0ED;
+    }
+
+    .ppl-kit-box__photo {
+      position: relative;
+      overflow: hidden;
+      min-height: 220px;
+      background: #ffffff;
+    }
+
+    .ppl-kit-box__photo img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .ppl-kit-box__badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 2;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(21, 40, 83, 0.82);
+      color: #ffffff;
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      backdrop-filter: blur(4px);
+    }
+
+    .ppl-kit-box__right {
+      background: #D6E2ED;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ppl-kit-box__right img {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+    }
+
+    .ppl-kit-box__pills {
+      list-style: none;
+      margin: 20px auto 0;
+      padding: 0;
+      max-width: 1160px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .ppl-kit-box__pills li {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid rgba(21, 40, 83, 0.10);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--ppl-navy, #152853);
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .ppl-kit-box__pill-ico {
+      flex-shrink: 0;
+      font-size: 1.5rem;
+    }
+
+    @media screen and (max-width: 989px) {
+      .ppl-kit-box__pills {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media screen and (max-width: 749px) {
+      .ppl-kit-box {
+        padding: 28px 0 34px;
+      }
+
+      .ppl-kit-box__head {
+        margin-bottom: 18px;
+      }
+
+      .ppl-kit-box__sub {
+        font-size: 1.4rem;
+      }
+
+      .ppl-kit-box__card {
+        grid-template-columns: 1fr;
+        border-radius: 14px;
+      }
+
+      .ppl-kit-box__right {
+        order: -1;
+      }
+
+      .ppl-kit-box__left--stack {
+        grid-template-rows: auto;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .ppl-kit-box__photo {
+        min-height: 0;
+        aspect-ratio: 4 / 5;
+      }
+
+      .ppl-kit-box__badge {
+        top: 8px;
+        left: 8px;
+        font-size: 1.05rem;
+        padding: 3px 9px;
+      }
+
+      .ppl-kit-box__pills {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .ppl-kit-box__pills li {
+        padding: 10px 10px;
+        font-size: 1.2rem;
+        justify-content: flex-start;
+        text-align: left;
+      }
+    }
+  </style>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "PPL What's in Your Kit",
+  "tag": "section",
+  "settings": [],
+  "presets": [
+    {
+      "name": "PPL What's in Your Kit"
+    }
+  ]
+}
+{% endschema %}
