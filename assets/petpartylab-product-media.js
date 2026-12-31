@@ -143,6 +143,9 @@
 
     function activeImage(target) {
       if (!target || !target.closest) return null;
+      if (target.closest('.ppl-gallery-nav, .ppl-gallery-counter, .ppl-thumbs-rail, .thumbnail-slider, button, video, iframe')) {
+        return null;
+      }
       const slide = target.closest('.product__media-item.is-active');
       return slide ? slide.querySelector('img') : null;
     }
@@ -193,6 +196,7 @@
 
     gallery.addEventListener('mousemove', onMove);
     gallery.addEventListener('mouseleave', hide);
+    gallery.addEventListener('ppl:mediaChanged', hide);
     window.addEventListener('scroll', hide, { passive: true });
   }
 

@@ -79,19 +79,34 @@
   elsif section.settings.media_size == 'small'
     assign media_width = 0.45
   endif
+
+  assign is_not_limited_to_single_item = false
+  if limit == null or limit > 1
+    assign is_not_limited_to_single_item = true
+  endif
+
+  assign has_multiple_media = false
+  if is_not_limited_to_single_item and media_count > 1
+    assign has_multiple_media = true
+  endif
+
+  assign show_thumbnails = false
+  if has_multiple_media
+    if section.settings.gallery_layout contains 'thumbnail' or section.settings.mobile_thumbnails == 'show'
+      assign show_thumbnails = true
+    endif
+  endif
 -%}
 
 <media-gallery
   id="MediaGallery-{{ section.id }}"
   role="region"
-  {% if section.settings.enable_sticky_info %}
-    class="product__column-sticky"
-  {% endif %}
+  class="ppl-gallery{% if section.settings.enable_sticky_info %} product__column-sticky{% endif %}{% if has_multiple_media %} ppl-gallery--multi{% endif %}{% if show_thumbnails %} ppl-gallery--has-thumbs{% endif %}"
   aria-label="{{ 'products.product.media.gallery_viewer' | t }}"
   data-desktop-layout="{{ section.settings.gallery_layout }}"
 >
   <div id="GalleryStatus-{{ section.id }}" class="visually-hidden" role="status"></div>
-  <slider-component id="GalleryViewer-{{ section.id }}" class="slider-mobile-gutter">
+  <slider-component id="GalleryViewer-{{ section.id }}" class="slider-mobile-gutter ppl-gallery__viewer">
     <a class="skip-to-content-link button visually-hidden quick-add-hidden" href="#ProductInfo-{{ section.id }}">
       {{ 'accessibility.skip_to_product_info' | t }}
     </a>
@@ -212,7 +227,32 @@
         </li>
       {%- endif -%}
     </ul>
-    <div class="slider-buttons quick-add-hidden{% if hide_mobile_slider %} small-hide{% endif %}">
+    {%- if has_multiple_media -%}
+      <button
+        type="button"
+        class="ppl-gallery-nav ppl-gallery-nav--prev quick-add-hidden"
+        data-gallery-nav="prev"
+        aria-label="{{ 'general.slider.previous_slide' | t }}"
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="ppl-gallery-nav ppl-gallery-nav--next quick-add-hidden"
+        data-gallery-nav="next"
+        aria-label="{{ 'general.slider.next_slide' | t }}"
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+      <div class="ppl-gallery-counter quick-add-hidden" aria-hidden="true">
+        <span data-gallery-current>1</span> / <span data-gallery-total>{{ media_count }}</span>
+      </div>
+    {%- endif -%}
+    <div class="slider-buttons ppl-gallery__legacy-buttons quick-add-hidden{% if hide_mobile_slider %} small-hide{% endif %}">
       <button
         type="button"
         class="slider-button slider-button--prev"
@@ -257,24 +297,14 @@
       {{ 'products.product.xr_button' | t }}
     </button>
   {%- endif -%}
-  {%- liquid
-    assign is_not_limited_to_single_item = false
-    if limit == null or limit > 1
-      assign is_not_limited_to_single_item = true
-    endif
-  -%}
-  {%- if is_not_limited_to_single_item
-    and media_count > 1
-    and section.settings.gallery_layout contains 'thumbnail'
-    or section.settings.mobile_thumbnails == 'show'
-  -%}
+  {%- if show_thumbnails -%}
     <slider-component
       id="GalleryThumbnails-{{ section.id }}"
-      class="thumbnail-slider slider-mobile-gutter quick-add-hidden{% unless section.settings.gallery_layout contains 'thumbnail' %} medium-hide large-up-hide{% endunless %}{% if section.settings.mobile_thumbnails != 'show' %} small-hide{% endif %}{% if media_count <= 3 %} thumbnail-slider--no-slide{% endif %}"
+      class="thumbnail-slider ppl-gallery__thumbs slider-mobile-gutter quick-add-hidden{% unless section.settings.gallery_layout contains 'thumbnail' %} medium-hide large-up-hide{% endunless %}{% if section.settings.mobile_thumbnails != 'show' %} small-hide{% endif %}{% if media_count <= 3 %} thumbnail-slider--no-slide{% endif %}"
     >
       <button
         type="button"
-        class="slider-button slider-button--prev{% if media_count <= 3 %} small-hide{% endif %}{% if media_count <= 4 %} medium-hide large-up-hide{% endif %}"
+        class="slider-button slider-button--prev ppl-gallery__legacy-thumb-btn{% if media_count <= 3 %} small-hide{% endif %}{% if media_count <= 4 %} medium-hide large-up-hide{% endif %}"
         name="previous"
         aria-label="{{ 'general.slider.previous_slide' | t }}"
         aria-controls="GalleryThumbnails-{{ section.id }}"
@@ -284,10 +314,21 @@
           {{- 'icon-caret.svg' | inline_asset_content -}}
         </span>
       </button>
-      <ul
-        id="Slider-Thumbnails-{{ section.id }}"
-        class="thumbnail-list list-unstyled slider slider--mobile{% if section.settings.gallery_layout == 'thumbnail_slider' %} slider--tablet-up{% endif %}"
-      >
+      <div class="ppl-thumbs-rail">
+        <button
+          type="button"
+          class="ppl-thumb-scroll ppl-thumb-scroll--up"
+          data-thumb-scroll="up"
+          aria-label="Scroll thumbnails up"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="18 15 12 9 6 15"></polyline>
+          </svg>
+        </button>
+        <ul
+          id="Slider-Thumbnails-{{ section.id }}"
+          class="thumbnail-list list-unstyled slider slider--mobile{% if section.settings.gallery_layout == 'thumbnail_slider' %} slider--tablet-up{% endif %}"
+        >
         {%- capture sizes -%}
           (min-width: {{ settings.page_width }}px) calc(({{ settings.page_width | minus: 100 | times: media_width | round }} - 4rem) / 4),
           (min-width: 990px) calc(({{ media_width | times: 100 }}vw - 4rem) / 4),
@@ -431,10 +472,21 @@
             </button>
           </li>
         {%- endif -%}
-      </ul>
+        </ul>
+        <button
+          type="button"
+          class="ppl-thumb-scroll ppl-thumb-scroll--down"
+          data-thumb-scroll="down"
+          aria-label="Scroll thumbnails down"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+      </div>
       <button
         type="button"
-        class="slider-button slider-button--next{% if media_count <= 3 %} small-hide{% endif %}{% if media_count <= 4 %} medium-hide large-up-hide{% endif %}"
+        class="slider-button slider-button--next ppl-gallery__legacy-thumb-btn{% if media_count <= 3 %} small-hide{% endif %}{% if media_count <= 4 %} medium-hide large-up-hide{% endif %}"
         name="next"
         aria-label="{{ 'general.slider.next_slide' | t }}"
         aria-controls="GalleryThumbnails-{{ section.id }}"
